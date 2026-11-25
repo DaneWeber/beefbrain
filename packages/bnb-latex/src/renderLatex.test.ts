@@ -234,7 +234,7 @@ describe('renderLatex', () => {
       )
     const { latex } = renderLatex({ yaml: editedYaml })
     expect(latex).toContain(
-      '\\blocknotes{1/day +4 Will Vs Fear (+3 total)}\n\\end{sheetblock}',
+      '\\blocknotes{1/day +4 Will vs Fear (+3 total)}\n\\end{sheetblock}',
     )
     expect(latex).toContain(
       '\\blocknotes{Boots (3 charges)\\notesep Jump 1/day}\n\\end{sheetblock}',
@@ -242,7 +242,7 @@ describe('renderLatex', () => {
     expect(latex).toContain(
       '\\blocknotes{Sneak Attack +1d6\\notesep Favored Enemy: Orcs}',
     )
-    expect(latex).not.toContain('{Will Vs Fear}')
+    expect(latex).not.toContain('{Will vs Fear}')
     expect(latex).not.toContain('{Sneak Attack}')
   })
 
@@ -496,10 +496,15 @@ character:
 
     it('lists each equipped slotless item on its own row after the body slots', () => {
       const rows = renderField(yaml, 'inventory.slotsTable').split('\n')
-      expect(rows.slice(12)).toEqual([
+      expect(rows.slice(12, 14)).toEqual([
         "\\slotlessrow{Slotless}{\\slotitem{Heward's Haversack}}",
         '\\slotlessrow{Slotless}{\\slotitem{Ioun Stone}}',
       ])
+    })
+
+    it('explains the warning mark after the rows when a slot is over-filled', () => {
+      const rows = renderField(yaml, 'inventory.slotsTable').split('\n')
+      expect(rows.at(-1)).toContain('More than one item claims this slot')
     })
   })
 })

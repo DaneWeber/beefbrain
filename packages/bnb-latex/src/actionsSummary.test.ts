@@ -31,7 +31,7 @@ describe('weapon rows', () => {
     // The base (_) is the Attack block's to explain, and tags that only
     // repeat the name are dropped.
     expect(rows).toBe(
-      '\\meleerow{Sickle 1 Two Weapon}{+17}{1d6+6}{x2}{Enhancement +1, Two Weapon -2, Weapon Focus +1; Dmg Str +5, Enhancement +1}',
+      '\\meleerow{Sickle +1 Two Weapon}{+17}{1d6+6}{x2}{Enhancement +1, Two Weapon -2, Weapon Focus +1; Dmg Str +5, Enhancement +1}',
     )
   })
 
@@ -136,7 +136,7 @@ describe('buildFullAttackBlock', () => {
       [
         '\\blockrule',
         '\\begin{actionblock}{Full Attack}',
-        '\\actionrow{Helm And Two Sickles}{Main +10/+5/+0, Offhand +10/+5/+0, Helm +7}',
+        '\\actionrow{Helm and Two Sickles}{Main +10/+5/+0, Offhand +10/+5/+0, Helm +7}',
         '\\actionrow{Melee}{Bite +13 (1d8+6, x2), Claw +8 (1d6+3, x2)}',
         '\\end{actionblock}',
       ].join('\n'),
@@ -157,7 +157,7 @@ describe('buildSpecialAttackRows', () => {
       },
     })
     expect(rows).toBe(
-      '\\statrow{collision}{Line Of Force}{4d8}{60ft line; DC 19 Reflex half}',
+      '\\statrow{collision}{Line of Force}{4d8}{60ft line; DC 19 Reflex half}',
     )
   })
 })
@@ -258,7 +258,7 @@ describe('buildAbilitySummaryRows', () => {
     expect(read(rows)).toEqual([
       '\\listrow{Ranger Bonus}{Rapid Shot}',
       '\\listrow{Storm Giant}{Enhanced Swimming}',
-      '\\listrow{Cleric 9}{Turn Undead (+3) 4/day, 2d6+10 HD\\notesep Domains (Good, Trickery)\\notesep Blessing Of The Silver Heaven\\notesep Celestial Spells}',
+      '\\listrow{Cleric 9}{Turn Undead (+3) 4/day, 2d6+10 HD\\notesep Domains (Good, Trickery)\\notesep Blessing of the Silver Heaven\\notesep Celestial Spells}',
     ])
   })
 

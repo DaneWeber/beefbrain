@@ -1,7 +1,7 @@
 ---
 character:
   description:
-    name: '“Burley” Darkburle Blue'
+    name: “Burley” Darkburle Blue
     player: Hibl
     race: Elf
     alignment: CN
@@ -10,11 +10,11 @@ character:
     age: 127 years
   abilities:
     strength: [7, str: -2]
-    dexterity: [18, dex: 4, {base: 14, gloves-item: 2, racial: 2}]
+    dexterity: [18, dex: 4, {base: 14, racial: 2, gloves-enhancement: 2}]
     constitution: [10, con: 0, {base: 11, racial: -1}]
     intelligence: [10, int: 0]
     wisdom: [8, wis: -1]
-    charisma: [22, cha: 6, {base: 19, item-enhancement: 1, racial: 2}]
+    charisma: [23, cha: 6, {base: 19, racial: 2, cloak-enhancement: 2}]
   levels:
     xp: 79305
     hd: [13, 4]
@@ -44,13 +44,14 @@ character:
       spell-resistance: 18
   movement:
     speed: [30, base: 30]
-    load: [13.6 lbs, equipped: 13.6 lbs]
+    run: [120, base: x4]
+    load: [12.5 lbs, equipped: 12.5 lbs]
     capacity: {light: 23 lbs, medium: 46 lbs, heavy: 70 lbs, lift: 140 lbs, drag: 350 lbs}
   skills:
     _points: [32, {sorcerer: 26, first-level: 6}]
     _acp: [0]
     appraise: [0, int: 0]
-    balance: [5, {dex: 5, acp: 0}]
+    balance: [4, {dex: 4, acp: 0}]
     bluff: [8, {cha: 6, ranks: [2, sorcerer: 2]}]
     climb: [-2, {str: -2, acp: 0}]
     concentration: [11, {con: 0, ranks: [11, sorcerer: 11]}]
@@ -59,32 +60,32 @@ character:
     diplomacy: [6, cha: 6]
     disable-device: [.nan, {int: 0, not-trained: .nan}]
     disguise: [6, cha: 6]
-    escape-artist: [5, {dex: 5, acp: 0}]
+    escape-artist: [4, {dex: 4, acp: 0}]
     forgery: [0, int: 0]
     gather-information: [6, cha: 6]
     handle-animal: [.nan, {cha: 6, not-trained: .nan}]
     heal: [-1, wis: -1]
-    hide: [5, {dex: 5, acp: 0}]
+    hide: [4, {dex: 4, acp: 0}]
     intimidate: [6, cha: 6]
     jump: [-2, {str: -2, acp: 0}]
     knowledge: [.nan, {int: 0, not-trained: .nan}]
-    listen: [-1, wis: -1]
-    move-silently: [5, {dex: 5, acp: 0}]
-    open-lock: [.nan, {dex: 5, not-trained: .nan}]
+    listen: [1, {wis: -1, racial: 2}]
+    move-silently: [4, {dex: 4, acp: 0}]
+    open-lock: [.nan, {dex: 4, not-trained: .nan}]
     perform: [6, cha: 6]
     profession: [.nan, {wis: -1, not-trained: .nan}]
-    ride: [5, dex: 5]
-    search: [0, int: 0]
+    ride: [4, dex: 4]
+    search: [2, {int: 0, racial: 2}]
     sense-motive: [-1, wis: -1]
-    sleight-of-hand: [.nan, {dex: 5, acp: 0, not-trained: .nan}]
+    sleight-of-hand: [.nan, {dex: 4, acp: 0, not-trained: .nan}]
     speak-language: [.nan, not-trained: .nan]
     spellcraft: [11, {int: 0, ranks: [11, sorcerer: 11]}]
-    spot: [-1, wis: -1]
+    spot: [1, {wis: -1, racial: 2}]
     survival: [-1, wis: -1]
     swim: [-2, {str: -2, acp: 0}]
-    tumble: [6, {dex: 5, ranks: [1, sorcerer: 2], acp: 0}]
+    tumble: [5, {dex: 4, ranks: [1, sorcerer: 2], acp: 0}]
     use-magic-device: [7, {cha: 6, ranks: [1, sorcerer: 2]}]
-    use-rope: [5, dex: 5]
+    use-rope: [4, dex: 4]
   special:
     feats:
       - [Improved Initiative, level: 1, [combat.initiative, 4]]
@@ -118,13 +119,13 @@ character:
       - [Dagger, 1, weapon, 1 lb, 92, {damage: 1d4, crit: 19-20/x2}]
       - [Heward's Handy Haversack, 1, container, 5 lbs, 93, [magic, other-slot]]
       - [Robe of the Archmagi, 1, armor, 0 lbs, 94, {ac: 5, sr: 18, saves-resistance: 4, spell-resistance: 2}, [magic, body-slot]]
-      - [+2 Gloves of Dexterity, 1, gear, 0 lbs, 95, dex-enhancement: 2, [magic, hands-slot]]
+      - [+2 Gloves of Dexterity, 1, gear, 0 lbs, 95, {}, [magic, hands-slot], [[abilities.dexterity, gloves-enhancement: 2]]]
       - [+3 Amulet of Natural Armor, 1, gear, 0 lbs, 96, natural: 3, [magic, throat-slot]]
       - [+2 Ring of Protection, 1, gear, 0 lbs, 97, deflection: 2, [magic, left-ring-slot]]
-      - [+2 Charisma Cloak, 1, gear, 0 lbs, 98, cha-enhancement: 2, [magic, shoulders-slot]]
+      - [+2 Charisma Cloak, 1, gear, 0 lbs, 98, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
       - [Light Crossbow, 1, weapon, 4 lbs, 99, {damage: 1d8, crit: 19-20/x2, range: 80ft}]
       - [Bolts, 20, supplies, 0.1 lbs, 100]
-      - [Dimension Stride Boots, 1, gear, 0 lbs, 101, {charges: "1/20ft, 3/40ft, 5/60ft"}, [magic, feet-slot]]
+      - [Dimension Stride Boots, 1, gear, 0 lbs, 101, charges: "1/20ft, 3/40ft, 5/60ft", [magic, feet-slot]]
       - [Healing Belt, 1, gear, 0.1 lbs, 102, {charges: "1: 2d8, 2: 3d8, 3: 4d8", heal-bonus: 2}, [magic, waist-slot]]
       - [Wand of Floating Disk, 1, wand, 0.1 lbs, 103, charges: 7, [magic]]
       - [Wand of Non Detection, 1, wand, 0.1 lbs, 104, charges: 30, [magic]]

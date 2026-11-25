@@ -1,6 +1,7 @@
 import { YAMLSeq, YAMLMap } from 'yaml'
 
-// Paths to apply flow style (wildcards supported for arrays)
+// Paths to apply flow style. * matches any key or index; # only an index
+// (an entry of a list)
 const flowStylePaths = [
   'character.abilities.*',
   'character.levels.*',
@@ -15,7 +16,11 @@ const flowStylePaths = [
   'character.movement.capacity',
   'character.skills.*',
   'character.special.senses',
-  'character.special.*.*',
+  // One entry of a special group per line, compact: feats[0], or
+  // class-abilities.rogue[0] when the group is split by source. The group's
+  // lists and maps themselves stay one item per line.
+  'character.special.*.#',
+  'character.special.*.*.#',
   'character.spell-like-abilities.*.*',
   'character.inventory._on',
   'character.inventory.*.*',
@@ -48,7 +53,12 @@ export function setSelectiveFlowStyle(node: unknown, path: string[] = []) {
     const pathParts = path
     if (
       patternParts.length === pathParts.length &&
-      patternParts.every((part, i) => part === '*' || part === pathParts[i])
+      patternParts.every(
+        (part, i) =>
+          part === '*' ||
+          (part === '#' && /^\d+$/.test(pathParts[i]!)) ||
+          part === pathParts[i],
+      )
     ) {
       if (node instanceof YAMLSeq || node instanceof YAMLMap) {
         const isNamedSpellbook =

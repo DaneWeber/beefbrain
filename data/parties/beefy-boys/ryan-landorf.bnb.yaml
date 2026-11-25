@@ -50,16 +50,17 @@ character:
       ac: [24, {base: 10, armor: 9, shield: 4, dex: 1}]
       touch-ac: [15, {base: 10, shield-ward: 4, dex: 1}]
       flat-footed-ac: [23, {base: 10, armor: 9, shield: 4}]
+      max-dex: [3, armor: 3]
   movement:
-    speed: [20, {base: 30, heavy-armor: -10}]
+    speed: [20, {base: 30, medium-armor: -10}]
     run: [80, base: x4]
-    load: [129.16 lbs, {equipped: 72.2 lbs, pack: 56.96 lbs}]
+    load: [127.2 lbs, {equipped: 66.2 lbs, pack: 57 lbs, horse: 4 lbs}]
     capacity: {light: 173 lbs, medium: 346 lbs, heavy: 520 lbs, lift: 1040 lbs, drag: 2600 lbs}
   skills:
     _points: [48, {fighter: 26, human: 13, first-level: 9}]
     _acp: [-4, {armor: -2, shield: -2}]
     appraise: [0, int: 0]
-    balance: [-3, {dex: 1, acp: -4}]
+    balance: [-1, {dex: 1, acp: -4, synergy-tumble: 2}]
     bluff: [-1, cha: -1]
     climb: [15, {str: 6, ranks: [13, fighter: 13], acp: -4}]
     concentration: [2, con: 2]
@@ -129,7 +130,7 @@ character:
       - [Dagger, 1, weapon, 1 lb, 208, {damage: 1d4, crit: 19-20/x2}]
       - [Bastard Sword +2 Giant-Bane, 1, weapon, 6 lbs, 209, {damage: 1d10, crit: 19-20/x2, enhancement: 2, bane: giant}]
       - [Frost Brand Greatsword +3, 1, weapon, 6 lbs, 210, {damage: 2d6+1d6 cold, crit: 19-20/x2, enhancement: 3, frost: true}, [party-loot]]
-      - [Mithril Plate of Speed +1, 1, armor, 20 lbs, 211, {ac: 9, acp: -2, asfc: 15%, haste: 10 rounds/day}, [combat-defense, body-slot]]
+      - [Mithril Plate of Speed +1, 1, armor, 20 lbs, 211, {ac: 9, max-dex: 3, acp: -2, asfc: 15%, haste: 10 rounds/day}, [combat-defense, body-slot, medium-armor]]
       - [Lion Shield +2, 1, shield, 15 lbs, 212, {ac: 4, acp: -2, attack: "3/day, 2d6"}, [combat-defense, other-slot]]
       - [MW Mighty +4 Composite Long Bow, 1, weapon, 3 lbs, 213, {damage: 1d8, crit: x3, mighty: 4}, [mw]]
       - [Winged Boots, 1, gear, 0 lbs, 214, fly: 3/day 5 mins, [movement, feet-slot]]
@@ -143,7 +144,7 @@ character:
       - [Life Saver, 1, supplies, 0.1 lbs, 222]
       - [Vigor, 5, potion, 0.1 lbs, 223]
       - [Ornate Iron Key, 1, gear, 0.25 lbs, 224]
-      - [Belt of Giant's Strength +4, 1, gear, 1 lb, 225, str-enhancement: 4, [magic, waist-slot]]
+      - [Belt of Giant's Strength +4, 1, gear, 1 lb, 225, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
     pack:
       - [Backpack, 1, container, 2 lbs, 226]
       - [Bedroll, 1, gear, 5 lbs, 227]

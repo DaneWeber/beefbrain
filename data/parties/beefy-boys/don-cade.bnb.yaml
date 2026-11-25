@@ -31,42 +31,43 @@ character:
       melee:
         _: [7, {bab: 6, str: 0, size: 1}]
         dagger: [7, 1d3, 19-20/x2, _: 7, str: 0, [dagger]]
-        spear: [7, 1d6, 19-20/x2, _: 7, str: 0, [spear]]
+        spear: [7, 1d6, x3, _: 7, str: 0, [spear]]
       ranged:
         _: [9, {bab: 6, dex: 2, size: 1}]
         light-crossbow: [9, 1d6, 19-20/x2, _: 9, {}, [crossbow, light, 80ft]]
         dagger: [9, 1d3, 19-20/x2, _: 9, str: 0, [dagger, 10ft]]
       grapple: [2, {bab: 6, str: 0, size: -4}]
     defense:
-      ac: [14, {base: 10, deflection: 2, dex: 2}]
-      touch-ac: [14, {base: 10, deflection: 2, dex: 2}]
-      flat-footed-ac: [12, {base: 10, deflection: 2}]
+      ac: [15, {base: 10, deflection: 2, dex: 2, size: 1}]
+      touch-ac: [15, {base: 10, deflection: 2, dex: 2, size: 1}]
+      flat-footed-ac: [13, {base: 10, deflection: 2, size: 1}]
+      max-dex: [3, medium-load: 3]
   movement:
-    speed: [20, base: 20]
-    run: [80, base: x4]
-    load: [26.42 lbs, {equipped: 9.42 lbs, pack: 17 lbs}]
+    speed: [15, {base: 20, medium-load: -5}]
+    run: [60, base: x4]
+    load: [26.4 lbs, {equipped: 9.4 lbs, pack: 17 lbs}]
     capacity: {light: 25 lbs, medium: 50 lbs, heavy: 75 lbs, lift: 150 lbs, drag: 375 lbs}
   skills:
     _points: [87, {wizard: 75, first-level: 12}]
-    _acp: [0]
+    _acp: [-3, medium-load: -3]
     appraise: [5, int: 5]
-    balance: [2, {dex: 2, acp: 0}]
+    balance: [-1, {dex: 2, acp: -3}]
     bluff: [-2, cha: -2]
-    climb: [0, {str: 0, acp: 0}]
+    climb: [-3, {str: 0, acp: -3}]
     concentration: [16, {con: 1, ranks: [15, wizard: 15]}]
     craft: [5, int: 5]
     decipher-script: [15, {int: 5, ranks: [10, wizard: 10]}]
     diplomacy: [-2, cha: -2]
     disable-device: [.nan, {int: 5, not-trained: .nan}]
     disguise: [-2, cha: -2]
-    escape-artist: [2, {dex: 2, acp: 0}]
+    escape-artist: [-1, {dex: 2, acp: -3}]
     forgery: [5, int: 5]
     gather-information: [-2, cha: -2]
     handle-animal: [.nan, {cha: -2, not-trained: .nan}]
     heal: [3, {wis: 1, healer-kit: 2}]
-    hide: [2, {dex: 2, acp: 0}]
+    hide: [3, {dex: 2, size: 4, acp: -3}]
     intimidate: [-2, cha: -2]
-    jump: [0, {str: 0, acp: 0}]
+    jump: [-3, {str: 0, acp: -3}]
     know-arcana: [13, {int: 5, ranks: [8, wizard: 8]}]
     know-arch-eng: [6, {int: 5, ranks: [1, wizard: 1]}]
     know-dungeoneering: [15, {int: 5, ranks: [10, wizard: 10]}]
@@ -77,21 +78,21 @@ character:
     know-nobility: [6, {int: 5, ranks: [1, wizard: 1]}]
     know-religion: [6, {int: 5, ranks: [1, wizard: 1]}]
     know-planes: [20, {int: 5, ranks: [15, wizard: 15]}]
-    listen: [1, wis: 1]
-    move-silently: [2, {dex: 2, acp: 0}]
+    listen: [3, {wis: 1, racial: 2}]
+    move-silently: [-1, {dex: 2, acp: -3}]
     open-lock: [.nan, {dex: 2, not-trained: .nan}]
     perform: [-2, cha: -2]
     profession: [.nan, {wis: 1, not-trained: .nan}]
     ride: [2, dex: 2]
     search: [7, {int: 5, racial: 2}]
     sense-motive: [1, wis: 1]
-    sleight-of-hand: [.nan, {dex: 2, not-trained: .nan, acp: 0}]
+    sleight-of-hand: [.nan, {dex: 2, not-trained: .nan, acp: -3}]
     speak-language: [.nan, not-trained: .nan]
     spellcraft: [22, {int: 5, ranks: [15, wizard: 15], knowledge-arcana-synergy: 2}]
     spot: [1, wis: 1]
     survival: [1, wis: 1]
-    swim: [0, {str: 0, acp: 0}]
-    tumble: [.nan, {dex: 2, not-trained: .nan, acp: 0}]
+    swim: [-6, {str: 0, acp: -6}]
+    tumble: [.nan, {dex: 2, not-trained: .nan, acp: -3}]
     use-magic-device: [.nan, {cha: -2, not-trained: .nan}]
     use-rope: [2, dex: 2]
   special:
@@ -101,7 +102,7 @@ character:
       - [Improved Initiative, wizard: 5, [combat.initiative, 4]]
       - [Silent Spell, level: 6]
       - [Spell Penetration, level: 9, [caster-level-sr-check, 2]]
-      - [Greater Spell Penetration, wizard: 10, [caster-level-sr-check, 4]]
+      - [Greater Spell Penetration, wizard: 10, [caster-level-sr-check, 2]]
       - [Sudden Maximize, level: 12]
       - [Scribe Scroll, wizard: 1]
       - [Summon Familiar, wizard: 1]
@@ -110,9 +111,9 @@ character:
       - +1 DC on Illusion spells cast by Cade
       - +1 attack vs kobolds and goblinoids
       - +4 dodge bonus to AC vs giants
-      - +2 racial bonus to Listen and Craft (alchemy)
+      - +2 racial bonus to Listen (included in skills) and Craft (alchemy)
       - +2 racial bonus to Search (keen senses, included in skills)
-      - +4 racial bonus to Hide (size, not included in skill total above)
+      - +4 size bonus to Hide (included in skills)
       - Speak with burrowing mammals 1/day (1 minute)
       - "Spell-Like Abilities (Cha 10+ required): 1/day dancing lights, ghost sound, prestidigitation. CL 1st, DC 10 + Cha mod + spell level."
       - Low-light vision
@@ -203,7 +204,7 @@ character:
         - Mage Armor
         - Protection vs. Evil
         - Ray of Enfeeblement
-        - Sheild
+        - Shield
       "2":
         - Blur
         - Invisibility
@@ -332,7 +333,7 @@ character:
         - Mass Suggestion
         - Shadow Walk
   notes:
-    spell-resistance-check: +16 total vs SR (BAB 6 + Spell Penetration 2 + Greater Spell Penetration 4 + caster level adjustments)
+    spell-resistance-check: d20 +16 vs SR (caster level 12 + Spell Penetration 2 + Greater Spell Penetration 2)
     ring-of-protection: +2 deflection bonus to AC
     cloak-of-resistance: +2 resistance bonus to all saves
     value: 91500 gp

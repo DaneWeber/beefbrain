@@ -8,6 +8,7 @@ import {
 import { LatexGenerationError } from './errors'
 import { DEFAULT_TEMPLATE_KEY, getTemplateRecord } from './templates/registry'
 import { renderTemplate, escapeLatexText } from './renderTemplate'
+import { macro } from './actionsSummary'
 import { getSkillIcon } from './skillIcons'
 import { formatTitleKey } from './text'
 import { BNB_LATEX_VERSION } from './version'
@@ -468,7 +469,13 @@ function buildSlotsTableRows(inventory: Record<string, unknown>): string {
   const slotlessRows = slotless.map(
     (item) => `\\slotlessrow{Slotless}{${formatSlotItem(item)}}`,
   )
-  return [...slotRows, ...slotlessRows].join('\n')
+  // Explain the warning mark the first time a slot holds two items
+  const conflictNote = [...bySlot.values()].some((items) => items.length > 1)
+    ? [
+        '\\slotlessrow{}{\\footnotesize\\ifsheetemoji\\emoji{warning}\\else\\textbf{(!)}\\fi{} More than one item claims this slot}',
+      ]
+    : []
+  return [...slotRows, ...slotlessRows, ...conflictNote].join('\n')
 }
 
 function hasMagicIndicators(
@@ -638,6 +645,18 @@ function getClassSummary(characterData: Record<string, unknown>): string {
   return classPairs.length > 0 ? classPairs.join(' / ') : 'Unknown'
 }
 
+/** A detailed-sheet `\statrow`, or nothing when the data has no value. */
+function optionalStatRow(icon: string, label: string, value: unknown): string {
+  const total = getArrayFirst(value)
+  if (total === '') return ''
+  return macro('statrow', [
+    icon,
+    label,
+    ` ${String(total)} `,
+    formatSources(value),
+  ])
+}
+
 function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
   const characterData =
     ((data.character ?? {}) as Record<string, unknown>) || {}
@@ -675,7 +694,8 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
   return {
     'sheet.generated': `bnb-latex ${BNB_LATEX_VERSION}, ${formatDate(generatedAt)}`,
     'character.name': String(description.name ?? 'Unknown'),
-    'character.player': String(description.player ?? 'Unknown'),
+    // No "Unknown" for a sheet without a player, such as an NPC's.
+    'character.player': String(description.player ?? ''),
     'character.race': String(description.race ?? 'Unknown'),
     'character.alignment': String(description.alignment ?? 'Unknown'),
     'character.size': String(description.size ?? 'Unknown'),
@@ -743,6 +763,12 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'combat.acp.sources': formatSources(skillsContainer._acp),
     'combat.maxDex': getArrayFirst(defense['max-dex']),
     'combat.maxDex.sources': formatSources(defense['max-dex']),
+    // Only when armor or load limits Dex
+    'combat.maxDexRow': optionalStatRow(
+      'anchor',
+      'Max Dex',
+      defense['max-dex'],
+    ),
     'combat.initiative': formatSignedTotal(combat.initiative),
     'combat.initiative.breakdown': formatBreakdown(combat.initiative),
     'combat.initiative.sources': formatSources(combat.initiative),
@@ -814,6 +840,7 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'movement.speed.sources': formatSources(movement.speed),
     'movement.run': getArrayFirst(movement.run),
     'movement.run.sources': formatSources(movement.run),
+    'movement.runRow': optionalStatRow('person-running', 'Run', movement.run),
     'movement.load': getArrayFirst(movement.load),
     'movement.capacity': formatEffects(movement.capacity),
     'movement.capacity.light': getArrayFirst(capacity.light),

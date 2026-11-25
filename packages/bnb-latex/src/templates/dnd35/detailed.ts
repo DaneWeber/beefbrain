@@ -45,7 +45,7 @@ export const DND35_DETAILED_TEMPLATE =
 \statrow{shield}{AC}{ {{combat.ac}} }{ {{combat.ac.sources}} }
 \statrow{raised-hand}{Touch AC}{ {{combat.touchAc}} }{ {{combat.touchAc.sources}} }
 \statrow{astonished-face}{Flat-Footed AC}{ {{combat.flatFootedAc}} }{ {{combat.flatFootedAc.sources}} }
-\statrow{anchor}{Max Dex}{ {{combat.maxDex}} }{ {{combat.maxDex.sources}} }
+{{{combat.maxDexRow}}}
 {{{combat.defenseSpecialRows}}}
 \end{tabular}
 {{{combat.defenseNotes}}}
@@ -54,7 +54,7 @@ export const DND35_DETAILED_TEMPLATE =
 \begin{sheetblock}{Movement}
 \begin{tabular}{L{0.30\linewidth}R{0.12\linewidth}Q{0.51\linewidth}}
 \statrow{person-walking}{Speed}{ {{movement.speed}} }{ {{movement.speed.sources}} }
-\statrow{person-running}{Run}{ {{movement.run}} }{ {{movement.run.sources}} }
+{{{movement.runRow}}}
 {{{movement.specialRows}}}
 \end{tabular}
 {{{movement.notes}}}
@@ -194,7 +194,8 @@ Current load & {{movement.load}} \\
 Light load & up to {{movement.capacity.light}} \\
 Medium load & up to {{movement.capacity.medium}} \\
 Heavy load & up to {{movement.capacity.heavy}} \\
-Lift over head & {{movement.capacity.lift}} \\
+Lift over head & {{movement.capacity.heavy}} \\
+Lift off ground & {{movement.capacity.lift}} \\
 Push or drag & {{movement.capacity.drag}} \\
 \end{tabular}
 \end{sheetblock}

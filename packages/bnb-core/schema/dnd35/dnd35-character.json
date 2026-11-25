@@ -100,7 +100,8 @@
       { "name": "eyes", "type": "string", "optional": true },
       { "name": "hair", "type": "string", "optional": true },
       { "name": "complexion", "type": "string", "optional": true },
-      { "name": "build", "type": "string", "optional": true }
+      { "name": "build", "type": "string", "optional": true },
+      { "name": "legs", "type": "number", "optional": true }
     ]
   },
   "SizeCategory": {

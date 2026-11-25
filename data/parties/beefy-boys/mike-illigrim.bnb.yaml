@@ -19,7 +19,7 @@ character:
   levels:
     xp: 83067
     ecl: 13
-    hd: [11, {rogue: 6, were-rat: 8}]
+    hd: [11, {d6: 10, d8: 1}]
     hp: [45, {max-hp: 67, damage: -22}]
     max-hp: [67, {con: 22, rolls: 45}]
     rogue: [10, hp: [45], {hd: 6, bab: average, fort: poor, ref: good, will: poor}]
@@ -31,7 +31,7 @@ character:
       reflex: [18, {rogue: 7, were-rat: 2, dex: 6, cloak-resistance: 3}]
       will: [12, {rogue: 3, wis: 2, iron-will: 2, cloak-resistance: 3, alertness: 2}]
     attack:
-      bab: [7, rogue: 7]
+      bab: [7, {rogue: 7, were-rat: 0}]
       melee:
         _: [11, {bab: 7, str: 4}]
         rapier-1-ghost-touch: [14, 1d6+5, 18-20/x2, {_: 11, enhancement: 1, weapon-finesse: 2}, {str: 4, enhancement: 1}, [rapier, ghost-touch, finesse]]
@@ -48,8 +48,10 @@ character:
       touch-ac: [17, {base: 10, deflection: 1, dex: 6}]
       flat-footed-ac: [21, {base: 10, armor: 8, deflection: 1, natural: 2}]
       dr: 10/silver
+      max-dex: [8, armor: 8]
   movement:
     speed: [30, base: 30]
+    run: [120, base: x4]
     load: [97.2 lbs, {equipped: 51.2 lbs, pack: 46 lbs}]
     capacity: {light: 100 lbs, medium: 200 lbs, heavy: 300 lbs, lift: 600 lbs, drag: 1500 lbs}
   skills:
@@ -168,7 +170,7 @@ character:
       - [Rogue's Vest, 1, gear, 0 lbs, 130, {}, [magic, torso-slot]]
       - [Gloves of Dex +2, 1, gear, 0 lbs, 131, dex-enhancement: 2, [magic, hands-slot]]
       - [Belt of Battle (3 charges/day extra actions), 1, gear, 0 lbs, 132, {}, [magic, waist-slot]]
-      - [Celestial Armor (5 AC +3 2 ACP fly 1/day), 1, armor, 0 lbs, 133, {ac: 8, acp: -2, asfc: 15%, fly: 1/day}, [magic, body-slot]]
+      - [Celestial Armor (5 AC +3 2 ACP fly 1/day), 1, armor, 0 lbs, 133, {ac: 8, max-dex: 8, acp: -2, asfc: 15%, fly: 1/day}, [magic, body-slot, light-armor]]
       - [Ring of Use Magic Device, 1, gear, 0 lbs, 134, use-magic-device: 5, [magic, left-ring-slot]]
       - [Ring of Protection +1, 1, gear, 0 lbs, 135, deflection: 1, [magic, right-ring-slot]]
       - [Dagger Punching, 1, weapon, 1 lb, 136, {damage: 1d4, crit: x3}]

@@ -1,5 +1,5 @@
 import { escapeLatexText } from './renderTemplate'
-import { formatTitleKey } from './text'
+import { formatTitleKey, formatWeaponName } from './text'
 import {
   formatComponentKey,
   getArrayFirst,
@@ -116,7 +116,7 @@ function summarizeWeapon(key: string, weapon: unknown[]): WeaponSummary {
   ].filter((part) => part)
 
   return {
-    name: formatTitleKey(key),
+    name: formatWeaponName(key),
     attack: formatAttackBonus(weapon[0]),
     damage: String(weapon[1] ?? ''),
     crit: String(weapon[2] ?? ''),

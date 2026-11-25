@@ -173,8 +173,16 @@ function walkAndBind(
     }
   } else if (node && typeof node === 'object') {
     // Recurse into object values
-    for (const value of Object.values(node as Record<string, unknown>)) {
+    for (const [key, value] of Object.entries(
+      node as Record<string, unknown>,
+    )) {
+      // Template effects (e.g. a were-rat's hybrid form) are deltas applied
+      // on top of the character: their "dex: 3" means "+3 from the form's
+      // Dex change", not the character's own Dex modifier.
+      if (UNBOUND_SUBTREES.has(key)) continue
       walkAndBind(value, bindings, onChange)
     }
   }
 }
+
+const UNBOUND_SUBTREES = new Set(['templates'])

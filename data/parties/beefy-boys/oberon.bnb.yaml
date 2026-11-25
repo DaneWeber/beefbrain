@@ -6,6 +6,7 @@ character:
     race: Dwarven Mastiff (Riding Dog)
     type: Animal
     size: M
+    legs: 4
   abilities:
     strength: [16, str: 3, {base: 15, animal-companion: 1}]
     dexterity: [16, dex: 3, {base: 15, animal-companion: 1}]
@@ -44,6 +45,7 @@ character:
         - if it fails, opponent cannot react to trip Oberon
   movement:
     speed: [40, base: 40]
+    run: [160, base: x4]
   skills:
     jump: [11, {str: 3, speed-bonus: 4, dwarven-mastiff-racial: 4}]
     listen: [5, {wis: 1, ranks: 2, alertness: 2}]

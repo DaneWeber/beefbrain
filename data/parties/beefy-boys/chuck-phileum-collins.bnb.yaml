@@ -16,7 +16,7 @@ character:
     charisma: [12, cha: 1]
   levels:
     xp: 0
-    hd: [12, {cleric: 8, mystic-theurge: 4}]
+    hd: [12, {d8: 9, d4: 3}]
     hp: [66, {max-hp: 90, damage: -24}]
     max-hp: [90, {con: 24, rolls: 66}]
     cleric: [9, hp: [66], {hd: 8, bab: average, fort: good, ref: poor, will: good}]
@@ -28,25 +28,27 @@ character:
       reflex: [2, {cleric: 3, dex: -1}]
       will: [10, {cleric: 6, wis: 4}]
     attack:
-      bab: [8, {cleric: 6, mystic-theurge: 2}]
+      bab: [7, {cleric: 6, mystic-theurge: 1}]
       melee:
-        _: [6, {bab: 8, str: -2}]
-        mace: [6, 1d6-2, 17-20/x2, _: 6, str: -2, [mace]]
-        bastard-sword: [6, 1d10, 17-20/x2, _: 6, {}, [bastard-sword]]
-        dagger: [6, 1d4-2, 19-20/x2, _: 6, str: -2, [dagger]]
+        _: [5, {bab: 7, str: -2}]
+        mace: [5, 1d6-2, 17-20/x2, _: 5, str: -2, [mace]]
+        bastard-sword: [5, 1d10, 17-20/x2, _: 5, {}, [bastard-sword]]
+        dagger: [5, 1d4-2, 19-20/x2, _: 5, str: -2, [dagger]]
       ranged:
-        _: [7, {bab: 8, dex: -1}]
-        longbow: [7, 1d8, x3, _: 7, {}, [longbow]]
-        dagger: [7, 1d4-2, 19-20/x2, _: 7, str: -2, [dagger, 10ft/50ft]]
-      grapple: [6, {bab: 8, str: -2}]
+        _: [6, {bab: 7, dex: -1}]
+        longbow: [6, 1d8, x3, _: 6, {}, [longbow]]
+        dagger: [6, 1d4-2, 19-20/x2, _: 6, str: -2, [dagger, 10ft/50ft]]
+      grapple: [5, {bab: 7, str: -2}]
     defense:
       ac: [19, {base: 10, armor: 9, deflection: 1, dex: -1}]
       touch-ac: [10, {base: 10, deflection: 1, dex: -1}]
-      flat-footed-ac: [19, {base: 10, armor: 9, deflection: 1}]
+      flat-footed-ac: [19, base: 10, armor: 9, deflection: 1, dex: -1]
+      max-dex: [1, armor: 1]
   movement:
-    speed: [20, {base: 30, heavy-armor: -10}]
+    speed: [20, {base: 30, heavy-load: -10}]
+    run: [60, base: x3]
     load: [50.3 lbs, {equipped: 30.8 lbs, pack: 19.5 lbs}]
-    capacity: {light: 100 lbs, medium: 200 lbs, heavy: 300 lbs, lift: 600 lbs, drag: 1500 lbs}
+    capacity: {light: 23 lbs, medium: 46 lbs, heavy: 70 lbs, lift: 140 lbs, drag: 350 lbs}
   skills:
     _points: [51, {cleric: 36, mystic-theurge: 15}]
     _acp: [-6, heavy-load: -6]
@@ -140,7 +142,7 @@ character:
       - [USED: Diamond dust (200gp/casting), 2, supplies, 0.1 lbs, 71, {}, [used]]
       - [USED: Powdered silver (25gp/casting), 1, supplies, 0.1 lbs, 72, {}, [used]]
       - [Walking cane (light mace), 1, weapon, 0.1 lbs, 73]
-      - [+1 Blurring Full Plate (+9 AC; -5 ACP; 5 rounds 3/day), 1, armor, 0.1 lbs, 74, {ac: 9, acp: -5, blurring: 5 rounds 3/day}, [magic, body-slot]]
+      - [+1 Blurring Full Plate (+9 AC; -5 ACP; 5 rounds 3/day), 1, armor, 0.1 lbs, 74, {ac: 9, max-dex: 1, acp: -5, blurring: 5 rounds 3/day}, [magic, body-slot, heavy-armor]]
       - [+2 Ring of Protection, 1, gear, 0 lbs, 75, deflection: 2, [magic, left-ring-slot]]
     pack:
       - []

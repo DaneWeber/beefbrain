@@ -45,8 +45,10 @@ character:
       ac: [16, {base: 10, armor: 6, dex: 0}]
       touch-ac: [10, {base: 10, dex: 0}]
       flat-footed-ac: [16, {base: 10, armor: 6}]
+      max-dex: [3, medium-load: 3]
   movement:
-    speed: [30, base: 30]
+    speed: [20, {base: 30, medium-load: -10}]
+    run: [80, base: x4]
     load: [42.5 lbs, {equipped: 17 lbs, pack: 25.5 lbs}]
     capacity: {light: 26 lbs, medium: 53 lbs, heavy: 80 lbs, lift: 160 lbs, drag: 400 lbs}
   skills:

@@ -17,4 +17,30 @@ describe('dataToCompactYAML', () => {
     // Languages stay a block list, one to a line, as the data writes them.
     expect(yaml).toContain('    languages:\n      - Common\n      - Elven\n')
   })
+
+  it('writes special abilities one per line, even when grouped by source', () => {
+    const yaml = dataToCompactYAML({
+      character: {
+        special: {
+          feats: [['Alertness', [['skills.listen', { alertness: 2 }]]]],
+          'class-abilities': {
+            rogue: [
+              'Sneak Attack +5d6',
+              ['Evasion', [['combat.saves.reflex', { note: 'no damage' }]]],
+            ],
+          },
+          domains: { good: '+1 Caster Level (Good)', trickery: 'Bluff' },
+        },
+      },
+    })
+    expect(yaml).toContain(
+      '    feats:\n      - [Alertness, [[skills.listen, alertness: 2]]]\n',
+    )
+    expect(yaml).toContain(
+      '    class-abilities:\n      rogue:\n        - Sneak Attack +5d6\n        - [Evasion, [[combat.saves.reflex, note: no damage]]]\n',
+    )
+    expect(yaml).toContain(
+      '    domains:\n      good: +1 Caster Level (Good)\n      trickery: Bluff\n',
+    )
+  })
 })

@@ -185,6 +185,7 @@ export function updateCalculatedFields(yamlContent: string): string {
     updatedLoadEffects,
     hasChanges,
   )
+  hasChanges = propagateToRun(data, equipStats, updatedLoadEffects, hasChanges)
   hasChanges = propagateToSpellSlots(data, abilityMods, hasChanges)
 
   if (hasChanges) {
@@ -716,7 +717,13 @@ function propagateToMeleeWeaponDetails(
       Array.isArray(melee._) &&
       typeof (melee._ as unknown[])[0] === 'number'
     ) {
-      if (weaponArr[3] && typeof weaponArr[3] === 'object') {
+      // An attack that lists its own BAB is self-contained (e.g. a shield's
+      // special attack at "bab: 13"); the generic melee bonus doesn't apply.
+      if (
+        weaponArr[3] &&
+        typeof weaponArr[3] === 'object' &&
+        !('bab' in (weaponArr[3] as Record<string, unknown>))
+      ) {
         const atkMods = weaponArr[3] as Record<string, number>
         if (atkMods._ !== (melee._ as unknown[])[0]) {
           atkMods._ = (melee._ as unknown[])[0] as number
@@ -747,13 +754,12 @@ function propagateToMeleeWeaponDetails(
       const isOffHand = tags.includes('off-hand') || tags.includes('oh')
       const isSecondary = tags.includes('secondary')
 
-      // Calculate str component for damage based on wielding mode
+      // Calculate str component for damage based on wielding mode. Only a
+      // Str bonus is multiplied; a Str penalty always applies in full.
       let strDamageMod = strMod
-      if (isTwoHanded) {
+      if (strMod > 0 && isTwoHanded) {
         strDamageMod = Math.floor(strMod * 1.5)
-      } else if (isOffHand) {
-        strDamageMod = Math.floor(strMod * 0.5)
-      } else if (isSecondary) {
+      } else if (strMod > 0 && (isOffHand || isSecondary)) {
         strDamageMod = Math.floor(strMod * 0.5)
       }
 
@@ -766,7 +772,7 @@ function propagateToMeleeWeaponDetails(
         'str-half-again' in weaponArr[4]
       ) {
         const damageMods = weaponArr[4] as Record<string, number>
-        const halfAgain = Math.floor(strMod * 1.5)
+        const halfAgain = strMod > 0 ? Math.floor(strMod * 1.5) : strMod
         if (damageMods['str-half-again'] !== halfAgain) {
           damageMods['str-half-again'] = halfAgain
           hasChanges = true
@@ -788,7 +794,7 @@ function propagateToMeleeWeaponDetails(
           (key) => key in damageMods,
         )
         if (splitKey) {
-          const extra = Math.floor(strMod * 1.5) - strMod
+          const extra = strMod > 0 ? Math.floor(strMod * 1.5) - strMod : 0
           if (damageMods[splitKey] !== extra) {
             damageMods[splitKey] = extra
             hasChanges = true
@@ -873,6 +879,17 @@ function propagateToRangedWeaponDetails(
     }
   }
   return hasChanges
+}
+
+function maxDexIsDerived(maxDex: unknown[]): boolean {
+  const keys = maxDex
+    .slice(1)
+    .flatMap((el) =>
+      el && typeof el === 'object' && !Array.isArray(el) ? Object.keys(el) : [],
+    )
+  return (
+    keys.length > 0 && keys.every((k) => k === 'armor' || k.endsWith('-load'))
+  )
 }
 
 function propagateToDefense(
@@ -1019,27 +1036,63 @@ function propagateToDefense(
     }
   }
 
-  // Max-dex: update from effective max-dex
-  if (
-    defense['max-dex'] &&
-    Array.isArray(defense['max-dex']) &&
-    effectiveMaxDex.value !== null
-  ) {
-    const mdArr = defense['max-dex'] as unknown[]
-    if (mdArr.length >= 2) {
-      const currentTotal = mdArr[0]
-      if (currentTotal !== effectiveMaxDex.value) {
-        mdArr.length = 0
-        mdArr.push(effectiveMaxDex.value)
-        for (const [k, v] of Object.entries(effectiveMaxDex.sources)) {
-          mdArr.push({ [k]: v })
-        }
-        hasChanges = true
-      }
+  // Max-dex: the lower of armor's and load's limit. Written whenever one
+  // applies; a derived entry is removed once nothing limits Dex any more.
+  // A hand-entered max-dex (no equipped armor, e.g. a monster's stat block)
+  // is left alone.
+  const currentMaxDex = defense['max-dex']
+  if (effectiveMaxDex.value !== null) {
+    const next: unknown[] = [effectiveMaxDex.value]
+    for (const [k, v] of Object.entries(effectiveMaxDex.sources)) {
+      next.push({ [k]: v })
     }
+    if (JSON.stringify(currentMaxDex) !== JSON.stringify(next)) {
+      defense['max-dex'] = next
+      hasChanges = true
+    }
+  } else if (Array.isArray(currentMaxDex) && maxDexIsDerived(currentMaxDex)) {
+    delete defense['max-dex']
+    hasChanges = true
   }
 
   return hasChanges
+}
+
+// Official D&D 3.5e carrying capacity table (heavy load) for STR 1–29
+const HEAVY_LOAD_BY_STRENGTH = [
+  10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 115, 130, 150, 175, 200, 230, 260,
+  300, 350, 400, 460, 520, 600, 700, 800, 920, 1040, 1200, 1400,
+]
+
+/** Heavy load for a Medium biped; above 29, ×4 for every 10 points. */
+function heavyLoadForStrength(strength: number): number {
+  if (strength < 1) return 0
+  if (strength <= 29) return HEAVY_LOAD_BY_STRENGTH[strength - 1]!
+  return heavyLoadForStrength(strength - 10) * 4
+}
+
+// Carrying capacity multipliers by size: [biped, quadruped]
+const SIZE_CAPACITY_MULTIPLIER: Record<string, [number, number]> = {
+  F: [1 / 8, 1 / 4],
+  D: [1 / 4, 1 / 2],
+  T: [1 / 2, 3 / 4],
+  S: [3 / 4, 1],
+  M: [1, 1.5],
+  L: [2, 3],
+  H: [4, 6],
+  G: [8, 12],
+  C: [16, 24],
+}
+
+function carryingCapacityMultiplier(data: {
+  character?: Record<string, unknown>
+}): number {
+  const description = data.character?.description as
+    Record<string, unknown> | undefined
+  const size = typeof description?.size === 'string' ? description.size : 'M'
+  const legs = typeof description?.legs === 'number' ? description.legs : 2
+  const multipliers = SIZE_CAPACITY_MULTIPLIER[size] ?? [1, 1.5]
+  return legs >= 4 ? multipliers[1] : multipliers[0]
 }
 
 function propagateToCarryingCapacity(
@@ -1058,27 +1111,13 @@ function propagateToCarryingCapacity(
   }
   if (typeof strengthScore !== 'number') return hasChanges
 
-  // Official D&D 3.5e carrying capacity table for STR 1–29
-  const heavyTable = [
-    10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 115, 130, 150, 175, 200, 230, 260,
-    300, 350, 400, 460, 520, 600, 700, 800, 920, 1040, 1200, 1400,
-  ]
-  let heavy = 10
-  if (strengthScore >= 1 && strengthScore <= 29) {
-    heavy = heavyTable[strengthScore - 1] ?? 10
-  } else if (strengthScore >= 30) {
-    const base = 400 // STR 20 heavy load
-    const extra = strengthScore - 20
-    const factor = Math.floor(extra / 10)
-    heavy = base * Math.pow(2, factor)
-    const remainder = extra % 10
-    if (remainder > 0) {
-      const nextHeavy = base * Math.pow(2, factor + 1)
-      heavy = Math.floor(heavy + (nextHeavy - heavy) * (remainder / 10))
-    }
-  }
+  const heavy = Math.floor(
+    heavyLoadForStrength(strengthScore) * carryingCapacityMultiplier(data),
+  )
   const medium = Math.floor((2 * heavy) / 3)
   const light = Math.floor(heavy / 3)
+  // "lift" is lifting off the ground (2× heavy); lifting over the head is
+  // the heavy load itself.
   const lift = heavy * 2
   const drag = heavy * 5
   const cap = movement.capacity as Record<string, string>
@@ -1519,7 +1558,10 @@ function propagateToInventoryWeight(
 }
 
 // Synergy bonus pairs: [sourceSkill, minRanks, targetSkill, bonus]
-// Only unconditional synergies are listed here
+// Only unconditional synergies are listed here. Conditional ones (Search →
+// Survival when tracking, Spellcraft/Decipher Script → Use Magic Device with
+// scrolls, Use Rope ↔ Climb/Escape Artist with ropes, Knowledge (nature) →
+// Survival above ground, …) belong in a skill's notes, not its total.
 const SYNERGY_BONUSES: Array<[string, number, string, number]> = [
   // Bluff synergies
   ['bluff', 5, 'diplomacy', 2],
@@ -1532,25 +1574,14 @@ const SYNERGY_BONUSES: Array<[string, number, string, number]> = [
   ['tumble', 5, 'jump', 2],
   // Jump synergy
   ['jump', 5, 'tumble', 2],
-  // Use Rope synergies
-  ['use-rope', 5, 'climb', 2],
-  ['use-rope', 5, 'escape-artist', 2],
-  // Escape Artist synergy
-  ['escape-artist', 5, 'use-rope', 2],
   // Knowledge synergies
   ['knowledge-arcana', 5, 'spellcraft', 2],
   ['knowledge-local', 5, 'gather-information', 2],
   ['knowledge-nobility', 5, 'diplomacy', 2],
-  // Search/Survival synergies
-  ['search', 5, 'survival', 2],
+  // Survival synergy
   ['survival', 5, 'knowledge-nature', 2],
   // Handle Animal synergy
   ['handle-animal', 5, 'ride', 2],
-  // Spellcraft synergy
-  ['spellcraft', 5, 'use-magic-device', 2],
-  // Concentration — no unconditional synergies
-  // Decipher Script synergy
-  ['decipher-script', 5, 'use-magic-device', 2],
 ]
 
 function propagateToSynergy(
@@ -1567,15 +1598,27 @@ function propagateToSynergy(
     const mods = skillArr[1]
     if (!mods || typeof mods !== 'object' || Array.isArray(mods)) continue
     const modsObj = mods as Record<string, number>
-    if ('ranks' in modsObj && typeof modsObj.ranks === 'number') {
-      rankMap[skillName] = modsObj.ranks
+    // Ranks are either a number or [total, {class: n, ...}]
+    const ranks = (modsObj as Record<string, unknown>).ranks
+    if (typeof ranks === 'number') {
+      rankMap[skillName] = ranks
+    } else if (Array.isArray(ranks) && typeof ranks[0] === 'number') {
+      rankMap[skillName] = ranks[0]
+    }
+    // "know-arcana" is shorthand for "knowledge-arcana"
+    if (skillName.startsWith('know-') && skillName in rankMap) {
+      rankMap[`knowledge-${skillName.slice(5)}`] = rankMap[skillName]!
     }
   }
 
   // Apply synergy bonuses
   for (const [source, minRanks, target, bonus] of SYNERGY_BONUSES) {
     const sourceRanks = rankMap[source] ?? 0
-    const targetArr = skills[target]
+    const targetArr =
+      skills[target] ??
+      (target.startsWith('knowledge-')
+        ? skills[`know-${target.slice(10)}`]
+        : undefined)
     if (!Array.isArray(targetArr) || targetArr.length < 2) continue
     const targetMods = targetArr[1]
     if (
@@ -1610,6 +1653,12 @@ function propagateToSynergy(
   return hasChanges
 }
 
+/** Speed in medium/heavy armor or under a medium/heavy load (PHB table 7-6). */
+function reducedSpeed(base: number): number {
+  const remainder: Record<number, number> = { 0: 0, 10: 10, 20: 15 }
+  return 20 * Math.floor(base / 30) + (remainder[base % 30] ?? 0)
+}
+
 function propagateToSpeed(
   data: { character?: Record<string, unknown> },
   equipStats: EquipmentStats,
@@ -1631,8 +1680,8 @@ function propagateToSpeed(
   if (typeof baseSpeed !== 'number') return hasChanges
 
   // Determine speed reduction: use the worse of armor or load
-  // Medium/heavy armor or medium/heavy load: 30ft→20ft (-10), 20ft→15ft (-5)
-  const speedRed30 = baseSpeed >= 30 ? -10 : -5
+  // Medium/heavy armor or medium/heavy load: 20→15, 30→20, 40→30, 50→35, …
+  const speedRed30 = reducedSpeed(baseSpeed) - baseSpeed
 
   const armorReduces =
     equipStats.armorCategory === 'medium' ||
@@ -1691,6 +1740,38 @@ function propagateToSpeed(
   }
 
   return hasChanges
+}
+
+/**
+ * Run speed: ×4 speed, or ×3 in heavy armor or with a heavy load.
+ * Written as [total, {base: x4}] right after speed.
+ */
+function propagateToRun(
+  data: { character?: Record<string, unknown> },
+  equipStats: EquipmentStats,
+  loadEffects: LoadEffects,
+  hasChanges: boolean,
+): boolean {
+  const movement = data.character?.movement as
+    Record<string, unknown> | undefined
+  if (!movement || !Array.isArray(movement.speed)) return hasChanges
+  const speed = movement.speed[0]
+  if (typeof speed !== 'number') return hasChanges
+
+  const multiplier =
+    equipStats.armorCategory === 'heavy' || loadEffects.category === 'heavy'
+      ? 3
+      : 4
+  const next = [speed * multiplier, { base: `x${multiplier}` }]
+  if (JSON.stringify(movement.run) === JSON.stringify(next)) return hasChanges
+
+  // Keep run next to speed when adding it
+  const entries = Object.entries(movement).filter(([k]) => k !== 'run')
+  const speedIdx = entries.findIndex(([k]) => k === 'speed')
+  entries.splice(speedIdx + 1, 0, ['run', next])
+  for (const k of Object.keys(movement)) delete movement[k]
+  Object.assign(movement, Object.fromEntries(entries))
+  return true
 }
 
 /**

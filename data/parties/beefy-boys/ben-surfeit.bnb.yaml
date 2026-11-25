@@ -14,13 +14,14 @@ character:
     hair: Graying
     complexion: Weathered
     build: Medium
+    legs: 4
   abilities:
-    strength: [22, str: 6, {base: 14, racial: 4, enhancement: 4}]
+    strength: [22, str: 6, {base: 14, racial: 4, belt-enhancement: 4}]
     dexterity: [20, dex: 5, {base: 18, enhancement: 2}]
     constitution: [18, con: 4, {base: 15, racial: -1, enhancement: 4}]
     intelligence: [15, int: 2]
     wisdom: [16, wis: 3, {base: 15, enhancement: 1}]
-    charisma: [12, cha: 1, {base: 10, enhancement: 2}]
+    charisma: [12, cha: 1, {base: 10, cloak-enhancement: 2}]
   levels:
     xp: 93830
     ecl: 14
@@ -61,16 +62,17 @@ character:
         - can be subdual
   movement:
     speed: [40, base: 40]
+    run: [160, base: x4]
     fly: [150, poor]
     burrow: [20]
     swim: [10]
-    load: [13.29 lbs, {equipped: 11.21 lbs, pack: 2.08 lbs}]
-    capacity: {light: 116 lbs, medium: 232 lbs, heavy: 350 lbs, lift: 700 lbs, drag: 1750 lbs}
+    load: [56.1 lbs, {equipped: 54 lbs, pack: 2.1 lbs}]
+    capacity: {light: 173 lbs, medium: 346 lbs, heavy: 520 lbs, lift: 1040 lbs, drag: 2600 lbs}
   skills:
     _points: [84, {amethyst-dragon: 70, psionic-fist: 14}]
     _acp: [0]
     appraise: [2, int: 2]
-    balance: [15, {dex: 5, ranks: [8, dragon: 8], racial: 2, acp: 0}]
+    balance: [17, {dex: 5, ranks: [8, dragon: 8], racial: 2, acp: 0, synergy-tumble: 2}]
     bluff: [3, {cha: 1, ranks: [2, dragon: 4]}]
     climb: [14, {str: 6, ranks: [8, dragon: 8], acp: 0}]
     concentration: [15, {con: 4, ranks: [11, {dragon: 9, psionic-fist: 2}]}]
@@ -86,7 +88,7 @@ character:
     heal: [4, {wis: 3, ranks: [1, psionic-fist: 2]}]
     hide: [12, {dex: 5, ranks: [7, dragon: 7], acp: 0}]
     intimidate: [1, cha: 1]
-    jump: [19, {str: 6, ranks: [5, dragon: 5], speed: 8, acp: 0}]
+    jump: [21, {str: 6, ranks: [5, dragon: 5], speed: 8, acp: 0, synergy-tumble: 2}]
     knowledge: [.nan, {int: 2, not-trained: .nan}]
     listen: [7, {wis: 3, ranks: [2, psionic-fist: 2], racial: 2}]
     move-silently: [8, {dex: 5, ranks: [3, dragon: 3], acp: 0}]
@@ -146,7 +148,7 @@ character:
       - [Amulet of Natural Armor +1, 1, gear, 0.1 lbs, 47, natural: 1, [magic, throat-slot]]
       - [Everburning Candle, 1, gear, 1 lb, 48, [magic]]
       - [Turkey bone, 1, gear, 0.1 lbs, 49]
-      - [Cloak of Charisma +2, 1, gear, 0 lbs, 50, cha-enhancement: 2, [magic, shoulders-slot]]
+      - [Cloak of Charisma +2, 1, gear, 0 lbs, 50, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
       - [Sling Ammo Adamantine, 5, supplies, 0.5 lbs, 51, [adamantine]]
       - [Sling Ammo Silvered, 18, supplies, 0.5 lbs, 52, [silver]]
       - [Sling Ammo Cold Iron, 58, supplies, 0.5 lbs, 53, [cold-iron]]
@@ -156,7 +158,7 @@ character:
       - [Potion Cure Light Wounds 1d8+1, 2, potion, 0.1 lbs, 57]
       - [Potion Reduce Person, 1, potion, 0.1 lbs, 58]
       - [Resurrection Gem, 1, gear, 0.1 lbs, 59, [magic]]
-      - [Belt of Giant's Strength +4, 1, gear, 1 lb, 60, str-enhancement: 4, [magic, waist-slot]]
+      - [Belt of Giant's Strength +4, 1, gear, 1 lb, 60, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
     pack: []
   notes:
     devotee: Obad-Hai

@@ -34,7 +34,7 @@ character:
       bab: [14, giant-hd: 14]
       melee:
         _: [26, {bab: 14, str: 14, size-huge: -2}]
-        greatsword: [26, 4d6+21, 19-20, _: 26, {str: 14, two-handed: 7}, {}, [greatsword]]
+        greatsword: [26, 4d6+21, 19-20/x2, _: 26, {str: 14, two-handed: 7}, {}, [greatsword]]
       ranged:
         _: [14, {bab: 14, dex: 2, size-huge: -2}]
       grapple: [36, {bab: 14, str: 14, size-huge: 8}]
@@ -42,7 +42,11 @@ character:
       ac: [27, {base: 10, dex: 2, size-huge: -2, natural: 12, breastplate: 5}]
       touch-ac: [10, {base: 10, dex: 2, size-huge: -2}]
       flat-footed-ac: [25, {base: 10, size-huge: -2, natural: 12, breastplate: 5}]
-      max-dex: [3, breastplate: 4]
+      max-dex: [3, breastplate: 3]
+  movement:
+    speed: [35, {base: 50, breastplate: -15}]
+    run: [140, base: x4]
+    swim: [30, {base: 40, breastplate: -10}]
   spell-like-abilities:
     storm-giant:
       _: {cl: 20, save: cha}
@@ -58,6 +62,9 @@ character:
       - Rock Catching (Ex)
       - Water Breathing (Ex)
     senses: [Low-light Vision]
+    languages:
+      - Common
+      - Giant
     feats:
       - Awesome Blow
       - Cleave
@@ -93,7 +100,7 @@ character:
     move-silently: [-2, {dex: 2, acp: -4}]
     open-lock: [.nan, {dex: 2, not-trained: .nan}]
     perform: [2, cha: 2]
-    performm-sing: [15, {wis: 5, ranks: 10}]
+    perform-sing: [12, {cha: 2, ranks: 10}]
     profession-fisherman: [15, {wis: 5, ranks: 10}]
     ride: [2, dex: 2]
     search: [3, int: 3]
