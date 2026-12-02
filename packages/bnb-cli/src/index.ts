@@ -6,6 +6,7 @@ import {
   addExpectedFields,
   formatSkillPointMismatch,
   getSkillPointMismatch,
+  getSpellcastingIssues,
   validateBeefBrainData,
   updateCalculatedFields,
 } from 'bnb-core'
@@ -270,11 +271,15 @@ async function main(): Promise<void> {
     if (doCalc) {
       try {
         output = updateCalculatedFields(output)
-        const mismatch = getSkillPointMismatch(parseYAML(output))
+        const calculated = parseYAML(output)
+        const mismatch = getSkillPointMismatch(calculated)
         if (mismatch) {
           console.warn(
             `Warning: ${formatSkillPointMismatch(mismatch)} File: "${file}".`,
           )
+        }
+        for (const issue of getSpellcastingIssues(calculated?.character)) {
+          console.warn(`Warning: ${issue.message} File: "${file}".`)
         }
       } catch (err) {
         console.error(

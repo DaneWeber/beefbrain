@@ -158,18 +158,18 @@ Matches `src/**/*.svelte.{test,spec}.{js,ts}` and runs the `client` Vitest proje
 which renders components in a real headless Chromium via the Playwright provider.
 Kept out of `test:unit` so it only runs where a browser is installed.
 
-The only component test today is the scaffold example in `src/lib/vitest-examples/`.
+There are no component tests yet, so `pnpm test:browser` exits with "No test files
+found" until the first one is added; it isn't part of `test:e2e` or CI.
 
 **Needs**: Component tests for the sheet views
 
 ### E2E Tests (Playwright)
 
 ```bash
-pnpm test:e2e         # Component tests + all e2e tests
+pnpm test:e2e         # All e2e tests
 ```
 
-Matches `**/*.e2e.{ts,js}`. Because this step already requires Chromium, it runs
-`test:browser` first, then the Playwright suite.
+Matches `**/*.e2e.{ts,js}`.
 
 It does _not_ build `bnb-core` and `bnb-latex` -- the caller does, so that the
 root `pnpm test:e2e` can build them once and run this suite alongside bnb-ext's
@@ -178,12 +178,12 @@ root) first if their `dist/` may be stale. The `test:e2e:headed`, `:debug`, and
 `:ui` variants still build both, since they only ever run on their own.
 
 Suites: `live-editing`, `pdf-export`, `dm-metadata` (under `routes/parties/[party]/…`) and
-`party-switching`, plus the scaffold example in `src/routes/demo/playwright/`.
+`party-switching`.
 
 ### Run All Tests
 
 ```bash
-pnpm test:all  # Unit tests + component tests + e2e tests
+pnpm test:all  # Unit tests + component tests (once there are any) + e2e tests
 ```
 
 Note that `pnpm test` (and the root `pnpm test`) runs only the browser-free unit

@@ -1341,8 +1341,6 @@ function propagateToBab(
   return hasChanges
 }
 
-// propagateBabToAttacks removed — componentBindings handle "bab" key propagation
-
 /**
  * Derive base saves from class levels using progression rates defined in class entries
  */
@@ -1834,21 +1832,6 @@ function propagateToSpellSlots(
         modsObj[bonusKey] = bonus
         slotArr[0] = sumValues(modsObj)
         hasChanges = true
-      }
-    }
-
-    // Validate prepared count against slot count
-    const prepared = spellBlock.prepared as Record<string, unknown> | undefined
-    if (prepared && slots) {
-      for (const [levelStr, prepList] of Object.entries(prepared)) {
-        if (!Array.isArray(prepList)) continue
-        const slotArr = (slots as Record<string, unknown>)[levelStr]
-        if (!Array.isArray(slotArr)) continue
-        const totalSlots = slotArr[0]
-        if (typeof totalSlots === 'number' && prepList.length > totalSlots) {
-          // Over-prepared: we could warn, but for now just note it
-          // Future: add warnings/errors to output
-        }
       }
     }
   }

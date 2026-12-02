@@ -3,6 +3,7 @@ import type { Actions } from './$types';
 import {
 	loadCharacter,
 	getSkillPointWarning,
+	getSpellcastingWarnings,
 	saveCharacterMagicItem,
 	moveCharacterMagicItem,
 	getInventoryLocations,
@@ -18,6 +19,7 @@ export async function load({ params }) {
 	return {
 		character: data.character,
 		skillPointWarning: getSkillPointWarning(data),
+		spellcastingWarnings: getSpellcastingWarnings(data),
 		slug: params.slug,
 		inventoryLocations: locations,
 		latexTemplates: getLatexTemplateOptions(),
@@ -63,7 +65,8 @@ const nodeActions: Actions = {
 		return {
 			success: true,
 			character: data?.character,
-			skillPointWarning: getSkillPointWarning(data)
+			skillPointWarning: getSkillPointWarning(data),
+			spellcastingWarnings: getSpellcastingWarnings(data)
 		};
 	},
 
@@ -95,7 +98,8 @@ const nodeActions: Actions = {
 			success: true,
 			character: data?.character,
 			inventoryLocations: locations,
-			skillPointWarning: getSkillPointWarning(data)
+			skillPointWarning: getSkillPointWarning(data),
+			spellcastingWarnings: getSpellcastingWarnings(data)
 		};
 	}
 };

@@ -92,6 +92,53 @@ This corresponds to YAML like:
 strength: [15, str: 2, { base: 11, racial: 2, level: 2 }]
 ```
 
+### Open-Ended Children (`additionalChildren`)
+
+Use `additionalChildren` alongside `children` when an object has a few fixed keys plus any number of keys you can't list in advance. It gives the type of every key not named in `children`:
+
+```json
+"Levels": {
+  "children": [
+    { "name": "xp", "type": "number" },
+    { "name": "hd", "type": "HitDice" }
+  ],
+  "additionalChildren": {
+    "type": "ClassLevel",
+    "description": "Each class the character has levels in (e.g., fighter, wizard)"
+  }
+}
+```
+
+This corresponds to YAML like:
+
+```yaml
+levels:
+  xp: 66000
+  hd: [12, d4: 12]
+  wizard: [12, { hp: [4, 3, 2] }]
+```
+
+The calculation engine doesn't read `additionalChildren` yet: it documents the shape for people and tools, and nothing validates against it.
+
+### Alternative Types (`oneOf`)
+
+Use `oneOf` instead of `type` when a value can take more than one shape. It works anywhere `type` does: in `children`, array positions, `items`, and `additionalChildren`.
+
+```json
+"HitDice": {
+  "array": {
+    "0": { "type": "number" },
+    "1": { "oneOf": ["number", "HitDiceBySize"] }
+  }
+},
+"SpellList": {
+  "type": "array",
+  "items": { "oneOf": ["string", "SpellState"] }
+}
+```
+
+Where the engine needs a single type for an array position (ability score arrays), it uses `type`, falling back to the first `oneOf` entry. Otherwise `oneOf` is documentation only.
+
 ### Simple Types
 
 For scalar values:
@@ -315,6 +362,35 @@ This sums all values in the third array element, like `{base: 11, racial: 2, lev
 ```
 
 This sums all ability scores from anywhere in the character and doubles the result.
+
+## Component Bindings
+
+`componentBindings` is a top-level map from a modifier key to the path of the value it should always equal. It keeps keys like `str` or `bab` in sync wherever they appear, without a calculation on every type:
+
+```json
+"componentBindings": {
+  "str": ".character.abilities.strength[1].str",
+  "dex": ".character.abilities.dexterity[1].dex",
+  "bab": ".character.combat.attack.bab[0]"
+}
+```
+
+The engine walks every `[total, {modifiers}]` array in the data. When the modifier object already has a numeric key named in `componentBindings`, it sets that key to the bound value and re-sums the total (using the bonus stacking rules). With the bindings above:
+
+```yaml
+abilities:
+  strength: [16, str: 3]
+skills:
+  climb: [5, { str: 1, ranks: 4 }] # becomes [7, {str: 3, ranks: 4}]
+```
+
+Details:
+
+- Bindings only update keys that are already there; they never add one. A skill gets `str` because the character file (or `--add-missing`) put it there.
+- A path ending in a single-key object (`strength[1]` is `{str: 3}`) resolves to that key's value. The source must resolve to a number, or the binding is skipped.
+- Anything under a `templates` key is skipped: a template's `dex: 3` is a change applied on top of the character, not the character's own modifier.
+- Bindings run after class-based values (hit dice, BAB, base saves) are derived, and again after feat and item effects are applied, so a key an effect adds (e.g. Divine Grace's `cha` on saves) also converges.
+- Only string paths work. The `Schema` type also allows a `{formula, variables}` binding, but the engine ignores it for now.
 
 ## Validation
 
@@ -760,5 +836,6 @@ Current schema format version: **1.0**
 Future versions may add:
 
 - String manipulation functions
-- Lookup tables and custom function definitions (the `Schema` type already has `lookupTables` and `functions`, and `dnd35-character.json` defines `functions`, but the calculation engine doesn't read them yet)
+- Lookup tables and custom function definitions (the `Schema` type already has `lookupTables` and `functions`, and `dnd35-character.json` defines `functions`, but the calculation engine doesn't read them yet; the TypeScript code implements the same rules directly)
+- Conditional components (`conditionalComponents` is in the `Schema` type, but no schema uses it and the engine doesn't read it)
 - Validation helpers

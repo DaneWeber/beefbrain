@@ -2,7 +2,7 @@ deflog:
 	tail -f /tmp/devcontainer-deferred-setup.log
 
 check:
-	pnpm format
+	pnpm format:check
 	pnpm lint
 	pnpm test
 

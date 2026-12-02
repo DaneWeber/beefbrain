@@ -6,6 +6,7 @@
 	let { data } = $props();
 	const character = $derived(data.character);
 	const skillPointWarning = $derived(data.skillPointWarning);
+	const spellcastingWarnings = $derived(data.spellcastingWarnings ?? []);
 	const name = $derived(character?.description?.name ?? 'Character');
 	const latexTemplates = $derived(data.latexTemplates ?? []);
 
@@ -94,11 +95,18 @@
 {/if}
 
 {#if skillPointWarning}
-	<div class="skill-point-warning no-print" role="status">
+	<div class="sheet-warning no-print" role="status">
 		<strong>Skill points:</strong>
 		{skillPointWarning}
 	</div>
 {/if}
+
+{#each spellcastingWarnings as warning (warning)}
+	<div class="sheet-warning no-print" role="status">
+		<strong>Spells:</strong>
+		{warning}
+	</div>
+{/each}
 
 {#if viewMode === 'streamlined'}
 	<StreamlinedSheet {character} />
@@ -205,7 +213,7 @@
 	.print-btn:hover {
 		background: #555;
 	}
-	.skill-point-warning {
+	.sheet-warning {
 		max-width: 1100px;
 		margin: 0 auto 1rem;
 		padding: 0.75rem 1rem;

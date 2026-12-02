@@ -105,23 +105,23 @@ The YAML is the primary artifact; the PDFs only present it.
 ## 5. Cleanup
 
 ### Delete
-- [ ] `docs/bnb-latex-roadmap.md` — plan fully implemented, and its details are now wrong (Jest, `pdflatex`, modules that never existed)
-- [ ] `SKILL-POINTS-RESTRUCTURE.md` — historical record of a finished migration; its script is already gone
-- [ ] `reference_material/beefy_boys_spreadsheets/yaml/CALC-FINDINGS.md` — one-time bug report against YAMLs that have since moved; nearly all fixed (open leftover moved to section 2 below)
-- [ ] `reference_material/beefy_boys_spreadsheets/yaml/npc-runa.yaml` — superseded by `data/parties/beefy-boys/runa-frostwhisper.bnb.yaml`
-- [ ] `scripts/populate-aura-data.js` — one-off, already applied to `dm/item-metadata.yaml`; nothing runs it. It's the only user of the root `js-yaml` devDependency, so drop that too
-- [ ] `init-update.sh` — unused; the DevContainer's pnpm-store feature and `.tool-versions` replace it
-- [ ] bnb-core commit/release tooling nobody runs: `commitlint.config.js`, the `commit`/`commitlint`/`release` scripts, the `config.commitizen` block, and the `@commitlint/*`, `commitizen`, `cz-conventional-changelog`, `semantic-release` devDependencies
-- [ ] bnb-web SvelteKit scaffold: `src/routes/demo/` and `src/lib/vitest-examples/`, and `src/lib/index.ts` (scaffold comment only). `Welcome.svelte.spec.ts` is the only `client`-project test, so also drop `test:browser` from `test:e2e` (or set `passWithNoTests`), or CI breaks
-- [ ] `packages/bnb-web/src/lib/paraglide/` — untracked, gitignored leftover from an i18n experiment; nothing imports it (local `rm -rf` only)
-- [ ] `packages/bnb-web/.npmrc` (`engine-strict=true`) — bnb-web has no `engines` field, and pnpm reads the workspace-root `.npmrc`; move it to the root if strictness matters
-- [ ] `packages/bnb-ext/.vscodeignore` entries for files that don't exist (`.eslintrc.cjs`, `.eslintignore`, `tsup.config.ts`, `jest.config.js`, `test-fixtures/**`)
-- [ ] `packages/bnb-core/.editorconfig` — near-duplicate of the root file, but its `root = true` hides the root one; fold its indent rule into the root file first
-- [ ] Dead code in `bnb-core/src/updateCalculatedFields.ts`: the no-op "over-prepared … for now just note it" loop (~line 1840; `getSpellcastingIssues` now does this) and the `propagateBabToAttacks removed` tombstone comment (~line 1344)
+- [x] `docs/bnb-latex-roadmap.md` — plan fully implemented, and its details are now wrong (Jest, `pdflatex`, modules that never existed)
+- [x] `SKILL-POINTS-RESTRUCTURE.md` — historical record of a finished migration; its script is already gone
+- [x] `reference_material/beefy_boys_spreadsheets/yaml/CALC-FINDINGS.md` — one-time bug report against YAMLs that have since moved; nearly all fixed (open leftover moved to section 2 below)
+- [x] `reference_material/beefy_boys_spreadsheets/yaml/npc-runa.yaml` — superseded by `data/parties/beefy-boys/runa-frostwhisper.bnb.yaml`
+- [x] `scripts/populate-aura-data.js` — one-off, already applied to `dm/item-metadata.yaml`; nothing runs it. It's the only user of the root `js-yaml` devDependency, so drop that too
+- [x] `init-update.sh` — unused; the DevContainer's pnpm-store feature and `.tool-versions` replace it
+- [x] bnb-core commit/release tooling nobody runs: `commitlint.config.js`, the `commit`/`commitlint`/`release` scripts, the `config.commitizen` block, and the `@commitlint/*`, `commitizen`, `cz-conventional-changelog`, `semantic-release` devDependencies
+- [x] bnb-web SvelteKit scaffold: `src/routes/demo/` and `src/lib/vitest-examples/`, and `src/lib/index.ts` (scaffold comment only). `Welcome.svelte.spec.ts` is the only `client`-project test, so also drop `test:browser` from `test:e2e` (or set `passWithNoTests`), or CI breaks
+- [x] `packages/bnb-web/src/lib/paraglide/` — untracked, gitignored leftover from an i18n experiment; nothing imports it (local `rm -rf` only)
+- [x] `packages/bnb-web/.npmrc` (`engine-strict=true`) — bnb-web has no `engines` field, and pnpm reads the workspace-root `.npmrc`; move it to the root if strictness matters. pnpm wasn't reading it at all; now `engineStrict: true` in `pnpm-workspace.yaml`
+- [x] `packages/bnb-ext/.vscodeignore` entries for files that don't exist (`.eslintrc.cjs`, `.eslintignore`, `tsup.config.ts`, `jest.config.js`, `test-fixtures/**`). Also fixed `.yarn.vscode/**` → `.vscode/**` and excluded `esbuild.mjs`/`eslint.config.mjs`, which were shipping in the VSIX
+- [x] `packages/bnb-core/.editorconfig` — near-duplicate of the root file, but its `root = true` hides the root one; fold its indent rule into the root file first (now `[packages/bnb-core/**.{js,py,md}]` in the root file, so bnb-web's tabs aren't affected)
+- [x] Dead code in `bnb-core/src/updateCalculatedFields.ts`: the no-op "over-prepared … for now just note it" loop (~line 1840; `getSpellcastingIssues` now does this) and the `propagateBabToAttacks removed` tombstone comment (~line 1344)
 
 ### Fix
-- [ ] Root `pnpm format` runs `format:fix`, so `test.yml`'s "Check formatting" step can never fail and `make check` rewrites files; CI should call `pnpm format:check`
-- [ ] `.github/workflows/test.yml` duplicates bnb-core coverage and the codecov upload from `bnb-core-prs.yml`. Don't delete it outright: it's the only workflow that runs bnb-web's unit tests, lint, and format
-- [ ] `getSpellcastingIssues` (prepared-over-slots warnings) isn't shown by the CLI or web app
-- [ ] bnb-web pages show the stored YAML without recalculating; `loadCharacterWithValidation` is exported but never called
-- [ ] `SCHEMA-GUIDE.md` doesn't document `componentBindings`, `oneOf`, or `additionalChildren`, and the schema's `functions`/`lookupTables` are never read by the engine
+- [x] Root `pnpm format` runs `format:fix`, so `test.yml`'s "Check formatting" step can never fail and `make check` rewrites files; CI should call `pnpm format:check` (`test.yml` and `make check` now do)
+- [x] `.github/workflows/test.yml` duplicates bnb-core coverage and the codecov upload from `bnb-core-prs.yml`. Don't delete it outright: it's the only workflow that runs bnb-web's unit tests, lint, and format (dropped its coverage and codecov steps)
+- [x] `getSpellcastingIssues` (prepared-over-slots warnings) isn't shown by the CLI or web app (now a `Warning:` from `--calc`/`--write`, and a banner on the character page)
+- [x] bnb-web pages show the stored YAML without recalculating; `loadCharacterWithValidation` is exported but never called (pages now recalculate on load, falling back to stored values on error; removed the unused function)
+- [x] `SCHEMA-GUIDE.md` doesn't document `componentBindings`, `oneOf`, or `additionalChildren`, and the schema's `functions`/`lookupTables` are never read by the engine (documented all three; the unread `functions`/`lookupTables`/`conditionalComponents` are noted under Schema Version)
