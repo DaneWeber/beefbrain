@@ -2,7 +2,9 @@
 
 ## Local Development
 
-Do not use Windows tooling. Use WSL and ASDF for development tasks, especially node and pnpm.
+Do not use Windows tooling. The DevContainer (`.devcontainer/`) is the primary environment; outside it, use WSL and ASDF (`.tool-versions`) for node and pnpm.
+
+Every package tests with Vitest (`pnpm test`); `make check` formats, lints, and tests everything. Character data lives in `data/parties/<party>/*.bnb.yaml`.
 
 ## Continuous Improvement
 

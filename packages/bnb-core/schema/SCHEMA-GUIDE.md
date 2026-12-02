@@ -430,7 +430,7 @@ Add one calculation at a time and verify it works before adding more.
 
 ### Minimal Example
 
-See `mnm3-character.json` for a simple schema with basic calculations.
+See `mnm3-character.json` for a simple schema with basic calculations (not yet used by `updateCalculatedFields()`).
 
 ### Complex Example
 
@@ -541,7 +541,9 @@ Add any derived fields with their calculation formulas:
 
 ### Step 5: Register the Schema
 
-The schema is automatically discovered by the `loadSchema()` function using the directory name. Update `src/schemaLoader.ts` if needed to add system-specific handling.
+Schemas are not discovered automatically. Import the JSON file at the top of `src/schemaLoader.ts` and add it to the `SCHEMAS` map (keyed by name, e.g. `'pathfinder1e-character'`) so `loadSchema()` can find it.
+
+Note that `updateCalculatedFields()` currently always loads `dnd35-character`, so a new system's calculations won't run until it selects the schema per file.
 
 ### Step 6: Create Test Files
 
@@ -592,7 +594,7 @@ describe('Pathfinder 1e Schema', () => {
 
 ### Step 8: Document System-Specific Rules
 
-Create a documentation file explaining system-specific rules:
+Create a documentation file explaining system-specific rules (for D&D 3.5 so far there is only `schema/dnd35/carrying-capacity.md`):
 
 ```bash
 touch packages/bnb-core/schema/pathfinder1e/RULES.md
@@ -758,6 +760,5 @@ Current schema format version: **1.0**
 Future versions may add:
 
 - String manipulation functions
-- Lookup tables
-- Custom function definitions
+- Lookup tables and custom function definitions (the `Schema` type already has `lookupTables` and `functions`, and `dnd35-character.json` defines `functions`, but the calculation engine doesn't read them yet)
 - Validation helpers

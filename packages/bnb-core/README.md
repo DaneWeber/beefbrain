@@ -6,23 +6,23 @@
 
 The foundation of the BeefBrain ecosystem. This TypeScript library handles validation, automatic calculation, and formatting of YAML character data files for tabletop RPG systems.
 
-**Status**: ✅ Core functionality complete and well-tested (60+ tests)
+**Status**: ✅ Core functionality complete and well-tested (200 tests)
 
 ## Features
 
 ### ✅ Implemented
 
-- **YAML validation**: Validates YAML files for proper syntax and structure
+- **YAML validation**: Checks that files parse as YAML (no schema validation yet)
 - **Automatic calculations**: Computes derived fields like ability modifiers using game system rules
 - **YAML formatting**: Outputs compact, human-readable YAML with consistent styling
-- **D&D 3.5e support**: Complete calculation engine for D&D 3.5 edition with 60+ comprehensive tests
+- **D&D 3.5e support**: Complete calculation engine for D&D 3.5 edition
 - **Type safety**: Full TypeScript type definitions for character data
 - **Schema system**: Extensible schema framework for game system definitions
-- **Minimal dependencies**: Single runtime dependency (yaml library only)
+- **Minimal dependencies**: Two runtime dependencies (`yaml`, `mathjs`)
 
 ### 🚧 In Progress
 
-- M&M 3e schema and calculations
+- M&M 3e: a schema exists, but `updateCalculatedFields` always uses the D&D 3.5 schema
 - Enhanced validation error messages with field paths
 
 ### 📋 Planned
@@ -91,7 +91,7 @@ const spellcastingIssues = getSpellcastingIssues(spellcaster)
 
 ### `validateBeefBrainData(yaml: string): boolean`
 
-Validates a YAML string against the BeefBrain schema.
+Returns whether the string parses as YAML. It does not check the content against a schema.
 
 ### `updateCalculatedFields(yaml: string): string`
 
@@ -143,7 +143,7 @@ slots. It does not alter player-authored spell choices or usage.
 
 ## Testing
 
-Comprehensive test suite with 60+ tests:
+Comprehensive Vitest suite (200 tests):
 
 ```bash
 pnpm test          # Run once
@@ -160,7 +160,7 @@ Test coverage includes:
 - Combat stat calculations (AC, initiative, attacks)
 - Magic item bonuses
 - Equipment-derived stats
-- Integration tests with real character files
+- Integration tests with example character files (`src/examples/`)
 
 ## Schema System
 
@@ -169,7 +169,7 @@ Schemas define game system rules in JSON format. See [SCHEMA-GUIDE.md](schema/SC
 ### Supported Systems
 
 - **D&D 3.5e**: `schema/dnd35/` (complete)
-- **M&M 3e**: `schema/mnm3/` (in progress)
+- **M&M 3e**: `schema/mnm3/` (schema only; not yet used for calculation)
 
 ### Adding a New Game System
 
@@ -218,18 +218,20 @@ pnpm build         # Build once
 pnpm build:watch   # Build on changes
 pnpm test:watch    # Test on changes
 pnpm lint          # Check code style
-pnpm format        # Format code
+pnpm format        # Check formatting
+pnpm format:fix    # Format code
 ```
 
 ## Used By
 
 - [bnb-cli](../bnb-cli/README.md) - Command-line tool
-- [bnb-web](../bnb-web/README.md) - Web application (integration pending)
-- [bnb-ext](../bnb-ext/README.md) - VS Code extension (planned)
+- [bnb-latex](../bnb-latex/README.md) - LaTeX/PDF character sheets
+- [bnb-web](../bnb-web/README.md) - Web application
+- [bnb-ext](../bnb-ext/README.md) - VS Code extension
 
 ## Next Steps
 
-1. Complete M&M 3e schema and calculations
+1. Complete M&M 3e support (select the schema per file instead of always `dnd35-character`)
 2. Improve validation error messages with specific field paths
 3. Add modifier application API (`applyModifier`, `applyTemplate`)
 4. Document calculation formulas and rules

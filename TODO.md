@@ -26,19 +26,19 @@ The YAML is the primary artifact; the PDFs only present it.
 ### Needs your decision
 
 - [ ] Don: Spot was 3 in the spreadsheet, now 1 — source of the +2 unknown (familiar's Alertness would also add to Listen)
-- [ ] Hibl: Cha is 23 = base 19 + racial 2 + max(item-enhancement 1, cloak cha-enhancement 2). Spreadsheet had 22. What is the +1 "item-enhancement"? Elves don't get racial Cha either
-- [ ] Andy: two face-slot items (Pearl of Speech, Third Eye Improvisation) — confirm
+- [ ] Hibl: Cha is 23 = base 19 + racial 2 + cloak-enhancement 2. Spreadsheet had 22. Elves don't get racial Cha — remove the racial +2?
+- [ ] Andy: three face-slot items (Pearl of Speech, Third Eye Improvisation, Third Eye Clarity) — confirm
 - [ ] Andy: ranger spells have no per-day / DC / caster level
-- [ ] Skill points don't match ranks (from `--calc` warnings): Andy 114/119, Ben 80/84, Chuck 49/51, Hibl 26/32, Jason 102/83, Ryan 39/48
+- [ ] Distributed skill points don't match available (from `--calc` warnings, distributed/available): Andy 117/119, Ben 114/104, Hibl 28/32, Jason 105/83 (Chuck and Ryan now match)
 - [ ] Don: Search +2 "keen senses" (an elf trait, not gnome) — keep or remove?
 - [ ] Don: Jump had +2 in the spreadsheet with no source
 - [ ] Don: "Spells copied into spellbook" — move out of inventory, or keep?
 - [ ] Chuck: full plate weighs 0.1 lbs. At 50 lbs he'd carry ~100 lbs with a 70 lb heavy limit (Str 7) — over his maximum load
 - [ ] Chuck: BAB is now 7 (cleric 9 → 6, mystic theurge 3 → 1, both by the class tables); the spreadsheet had 8
-- [ ] Ben: dragon in a 5'7" form — biped or quadruped? Add `legs: 4` under description if quadruped (×1.5 capacity)
+- [x] Ben: dragon in a 5'7" form — biped or quadruped? Now `legs: 4` (×1.5 capacity)
 - [ ] Oberon: no load/capacity in the YAML (now has `legs: 4`, so ×1.5 applies once added)
 - [ ] Ryan: the horse container is in `_on`, so the saddle counts toward Ryan's load
-- [ ] Andy/Ben: Full Attack lines are hand-written and stale — rewrite, or calculate them
+- [ ] Andy/Ben: Full Attack lines are hand-written and stale — rewrite, or calculate them (Ben's is now structured, but bite 13 / claws 8 disagree with his melee lines, bite 16 / claws 14)
 - [ ] Voidan: SRD storm giant spell-like abilities are 2/day chain lightning, control weather, levitate; 1/day call lightning; CL 15 — sheet has chain lightning 1/day and CL 20
 
 ## 2. YAML calculations (bnb-core)
@@ -46,6 +46,7 @@ The YAML is the primary artifact; the PDFs only present it.
 - [x] Ryan, Ben, Hibl: ability items used `str-enhancement`-style properties, which the calculation copied in next to the hand-entered bonus (counted twice in the sources; hidden by stacking except Hibl's Dex). Converted to Andy's effect style (`[[abilities.strength, belt-enhancement: 4]]`) so each bonus comes only from its item
 - [x] Formatter wrote grouped special abilities (`special.class-abilities.rogue`, Andy's ranger/rogue, Chuck's domains) as one long line; now one entry per line, each entry compact
 - [ ] Formatter turns Andy's full-attack `helm: +7` into `helm: 7` and expands the routines onto several lines
+- [ ] Formatter writes Hibl's `spells-per-day` in block style with quoted `"0":` keys instead of a flow map (from the old CALC-FINDINGS.md)
 - [x] Template effects (Mike's were-rat forms) were overwritten with the character's own ability modifiers on every recalculation
 - [x] Synergy ignored ranks written as `[n, {class: n}]` (Andy's Handle Animal → Ride, Ben/Ryan Tumble → Balance/Jump)
 - [x] Synergy table included conditional synergies (Search → Survival, Spellcraft/Decipher Script → UMD, Use Rope/Escape Artist)
@@ -99,4 +100,29 @@ The YAML is the primary artifact; the PDFs only present it.
 ### Print
 - [ ] Source text 6pt and footer 5pt — check legibility on paper
 - [ ] Printer-friendly option (less background fill)
-- [ ] Put data version/date in footer to spot stale printouts
+- [ ] Put data version/date in footer to spot stale printouts (footer already shows bnb-latex version and generation date; nothing identifies the YAML's version)
+
+## 5. Cleanup
+
+### Delete
+- [ ] `docs/bnb-latex-roadmap.md` — plan fully implemented, and its details are now wrong (Jest, `pdflatex`, modules that never existed)
+- [ ] `SKILL-POINTS-RESTRUCTURE.md` — historical record of a finished migration; its script is already gone
+- [ ] `reference_material/beefy_boys_spreadsheets/yaml/CALC-FINDINGS.md` — one-time bug report against YAMLs that have since moved; nearly all fixed (open leftover moved to section 2 below)
+- [ ] `reference_material/beefy_boys_spreadsheets/yaml/npc-runa.yaml` — superseded by `data/parties/beefy-boys/runa-frostwhisper.bnb.yaml`
+- [ ] `scripts/populate-aura-data.js` — one-off, already applied to `dm/item-metadata.yaml`; nothing runs it. It's the only user of the root `js-yaml` devDependency, so drop that too
+- [ ] `init-update.sh` — unused; the DevContainer's pnpm-store feature and `.tool-versions` replace it
+- [ ] bnb-core commit/release tooling nobody runs: `commitlint.config.js`, the `commit`/`commitlint`/`release` scripts, the `config.commitizen` block, and the `@commitlint/*`, `commitizen`, `cz-conventional-changelog`, `semantic-release` devDependencies
+- [ ] bnb-web SvelteKit scaffold: `src/routes/demo/` and `src/lib/vitest-examples/`, and `src/lib/index.ts` (scaffold comment only). `Welcome.svelte.spec.ts` is the only `client`-project test, so also drop `test:browser` from `test:e2e` (or set `passWithNoTests`), or CI breaks
+- [ ] `packages/bnb-web/src/lib/paraglide/` — untracked, gitignored leftover from an i18n experiment; nothing imports it (local `rm -rf` only)
+- [ ] `packages/bnb-web/.npmrc` (`engine-strict=true`) — bnb-web has no `engines` field, and pnpm reads the workspace-root `.npmrc`; move it to the root if strictness matters
+- [ ] `packages/bnb-ext/.vscodeignore` entries for files that don't exist (`.eslintrc.cjs`, `.eslintignore`, `tsup.config.ts`, `jest.config.js`, `test-fixtures/**`)
+- [ ] `packages/bnb-core/.editorconfig` — near-duplicate of the root file, but its `root = true` hides the root one; fold its indent rule into the root file first
+- [ ] Dead code in `bnb-core/src/updateCalculatedFields.ts`: the no-op "over-prepared … for now just note it" loop (~line 1840; `getSpellcastingIssues` now does this) and the `propagateBabToAttacks removed` tombstone comment (~line 1344)
+- [ ] `reference_material/` CSVs and inspo PDFs — nothing reads them; keep as source material, or remove (your call)
+
+### Fix
+- [ ] Root `pnpm format` runs `format:fix`, so `test.yml`'s "Check formatting" step can never fail and `make check` rewrites files; CI should call `pnpm format:check`
+- [ ] `.github/workflows/test.yml` duplicates bnb-core coverage and the codecov upload from `bnb-core-prs.yml`. Don't delete it outright: it's the only workflow that runs bnb-web's unit tests, lint, and format
+- [ ] `getSpellcastingIssues` (prepared-over-slots warnings) isn't shown by the CLI or web app
+- [ ] bnb-web pages show the stored YAML without recalculating; `loadCharacterWithValidation` is exported but never called
+- [ ] `SCHEMA-GUIDE.md` doesn't document `componentBindings`, `oneOf`, or `additionalChildren`, and the schema's `functions`/`lookupTables` are never read by the engine

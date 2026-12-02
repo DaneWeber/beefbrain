@@ -15,7 +15,7 @@ Example "final" fixtures had long included a `special.feats` list with a trailin
 that looked like it declared effects (e.g. `["combat.attack.melee[longsword]", {atk: 1, note:
 weapon-focus-longsword}]`), but no code anywhere in `bnb-core`, `bnb-latex`, or `bnb-web` ever read
 that element — it was hand-authored, inert documentation. In real hand-authored character data
-(`reference_material/beefy_boys_spreadsheets/yaml/*.yaml`) the same idea had already drifted into
+(then under `reference_material/beefy_boys_spreadsheets/yaml/`, now `data/parties/`) the same idea had already drifted into
 more than ten mutually incompatible shapes with no engine to make any of them consistent.
 
 This document defines the one shape going forward, shared by feats and items, and the engine that
@@ -325,8 +325,9 @@ are plain numbers under a shared key), not something this pass solves.
 
 ## Out of scope
 
-- Migrating `reference_material/beefy_boys_spreadsheets/` — that's real player data outside this
-  repo's test/example scope, not fixtures this engine is validated against.
+- Migrating the real player data (then `reference_material/beefy_boys_spreadsheets/`) as part of
+  this pass. It has since moved to `data/parties/`, uses effects, and is exercised by the bnb-latex
+  and bnb-web tests.
 - Damage bonus and critical multiplier channels (see above).
 - Automatic governing-ability lookup for skills missing their ability-mod component key — this
   engine only ever adds/removes the keys it owns; it does not validate or backfill the rest of a
