@@ -118,7 +118,6 @@ The YAML is the primary artifact; the PDFs only present it.
 - [ ] `packages/bnb-ext/.vscodeignore` entries for files that don't exist (`.eslintrc.cjs`, `.eslintignore`, `tsup.config.ts`, `jest.config.js`, `test-fixtures/**`)
 - [ ] `packages/bnb-core/.editorconfig` — near-duplicate of the root file, but its `root = true` hides the root one; fold its indent rule into the root file first
 - [ ] Dead code in `bnb-core/src/updateCalculatedFields.ts`: the no-op "over-prepared … for now just note it" loop (~line 1840; `getSpellcastingIssues` now does this) and the `propagateBabToAttacks removed` tombstone comment (~line 1344)
-- [ ] `reference_material/` CSVs and inspo PDFs — nothing reads them; keep as source material, or remove (your call)
 
 ### Fix
 - [ ] Root `pnpm format` runs `format:fix`, so `test.yml`'s "Check formatting" step can never fail and `make check` rewrites files; CI should call `pnpm format:check`
