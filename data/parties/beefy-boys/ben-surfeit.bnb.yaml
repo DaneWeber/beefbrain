@@ -63,7 +63,7 @@ character:
         - 60ft line
         - DC 19 Reflex half
         - 1d4 rd recharge
-        - can be subdual
+        - can be non-lethal
   movement:
     speed: [40, base: 40]
     run: [160, base: x4]
@@ -126,7 +126,7 @@ character:
       - Planar Travel
       - Fire Resistance 15
       - Force Resistant (+4 saves vs force effects)
-      - Line of Force (can be subdual)
+      - Line of Force (can be non-lethal)
       - DR 5/magic
     proficiencies:
       - club, crossbow (light or heavy), dagger, handaxe, javelin, kama, nunchaku, quarterstaff, sai, shuriken, siangham, and sling
