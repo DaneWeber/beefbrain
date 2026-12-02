@@ -171,7 +171,7 @@ describe('bnb-cli integration tests', () => {
 
       expect(result.status).toBe(0)
       expect(result.stderr.toString()).toContain(
-        'Warning: Distributed skill ranks (5) do not match available skill points (6).',
+        'Warning: Distributed skill points (5) do not match available skill points (6).',
       )
       expect(result.stdout.toString()).toContain('_points')
     })

@@ -77,7 +77,7 @@ describe('computeDiagnostics', () => {
     expect(computeDiagnostics(content)).toEqual([
       {
         message:
-          'Distributed skill ranks (5) do not match available skill points (6).',
+          'Distributed skill points (5) do not match available skill points (6).',
         severity: 'warning',
         range: { startLine: 5, startCol: 14, endLine: 5, endCol: 30 },
       },
