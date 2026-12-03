@@ -33,7 +33,28 @@ export interface InventoryItem {
 	weightText: string; // Weight exactly as written in the YAML (e.g. "1 lb")
 	detailLines: string; // Props and effects as editable `key: value` lines
 	dmNotes: string; // DM-only notes from metadata
+	templateKey: string; // Standard item this ID is an instance of, or ''
 	legacyPrice: string | null; // A price string sitting where the ID belongs, if any
+}
+
+/**
+ * An ID's DM notes with its standard item (if any) filled in underneath: the
+ * template supplies description, value and aura; the entry's own fields win.
+ */
+export function resolveItemMetadata(
+	stored: Record<string, unknown>,
+	templates: Record<string, unknown> | undefined
+): Record<string, unknown> {
+	const { template, ...own } = stored;
+	const base = typeof template === 'string' ? templates?.[template] : undefined;
+	return { ...(base && typeof base === 'object' ? base : {}), ...own };
+}
+
+/** The parts of the DM metadata the table reads. */
+export interface DMMetadataView {
+	items: Record<number, unknown>;
+	itemMapping: Record<string, number>;
+	templates?: Record<string, unknown>;
 }
 
 /** Inventory keys that are not item lists. */
@@ -90,7 +111,7 @@ function parseItem(
 	characterName: string,
 	location: string,
 	itemIndex: number,
-	dmMetadata?: { items: Record<number, unknown>; itemMapping: Record<string, number> },
+	dmMetadata?: DMMetadataView,
 	unmappedIdCounter?: number
 ): InventoryItem | null {
 	if (!Array.isArray(itemArray) || itemArray.length < 4) return null;
@@ -111,8 +132,13 @@ function parseItem(
 
 	// Get metadata for this item
 	let enrichedMetadata = null;
+	let templateKey = '';
 	if (dmMetadata && itemId >= 0 && dmMetadata.items && itemId in dmMetadata.items) {
-		enrichedMetadata = dmMetadata.items[itemId] as unknown;
+		enrichedMetadata = resolveItemMetadata(
+			dmMetadata.items[itemId] as Record<string, unknown>,
+			dmMetadata.templates
+		);
+		templateKey = String((dmMetadata.items[itemId] as Record<string, unknown>).template ?? '');
 	}
 
 	// Extract metadata values with fallbacks to YAML/auto-detected values
@@ -175,6 +201,7 @@ function parseItem(
 		weightText: typeof weight === 'number' ? `${weight} lbs` : String(weight ?? ''),
 		detailLines: itemEditLines(itemArray).join('\n'),
 		dmNotes,
+		templateKey,
 		legacyPrice
 	};
 }
@@ -240,7 +267,7 @@ export function extractAuraType(description: string, metadata: unknown): string 
  */
 export function extractAllInventoryItems(
 	characters: { slug: string; character: CharacterData }[],
-	dmMetadata?: { items: Record<number, unknown>; itemMapping: Record<string, number> }
+	dmMetadata?: DMMetadataView
 ): InventoryItem[] {
 	const items: InventoryItem[] = [];
 	let unmappedIdCounter = -1; // Counter for items without mappings

@@ -103,9 +103,15 @@ linked to metadata. The DM inventory view shows a dash instead of an ID for thos
 which characters they belong to, so the gap is visible rather than silent. Its **Assign IDs** button
 gives each such row the next free ID and moves the price into that item's metadata `marketValue`.
 
+A **standard item** (silver arrows, a belt of giant strength +2) can be defined once under
+`templates:` in `item-metadata.yaml` (key → `description`, `marketValue`, `auraStrength`,
+`auraType`). An ID's entry then needs only `template: <key>` plus its own `origin` and `dmNotes`;
+fields the entry also writes override the template. In the DM editor, pick a standard item (or
+create one from the current item) and editing its shared fields updates every ID that uses it.
+
 The DM inventory lists every inventory location, not only the carried ones in `_on`, and on the
-Node server each row can be edited (`POST /parties/<party>/dm/inventory`). Edits write the
-character YAML (recalculated, as with sheet edits) and `item-metadata.yaml`; commit both. To keep
+Node server each row can be edited by clicking it (the editor opens under the row and Esc cancels;
+`POST /parties/<party>/dm/inventory`). Edits write the character YAML (recalculated, as with sheet edits) and `item-metadata.yaml`; commit both. To keep
 IDs safe:
 
 - An ID used by another row anywhere in the party is refused.

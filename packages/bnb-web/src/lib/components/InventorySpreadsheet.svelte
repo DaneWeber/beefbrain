@@ -11,6 +11,7 @@
 	} from '$lib/inventory';
 	import InventoryItemEditor, {
 		type EditorCharacter,
+		type EditorTemplate,
 		type IdContext
 	} from './InventoryItemEditor.svelte';
 
@@ -28,6 +29,8 @@
 		editing?: {
 			party: string;
 			characters: EditorCharacter[];
+			/** The party's standard items, without usage counts (those come from the rows). */
+			templates: Omit<EditorTemplate, 'usedBy'>[];
 			/** DM metadata: its own ID counter and the notes it holds, by ID. */
 			metadataNextId: number;
 			metadataDescriptions: Record<number, string>;
@@ -70,12 +73,37 @@
 		};
 	});
 
+	const editorTemplates: EditorTemplate[] = $derived(
+		(editing?.templates ?? []).map((template) => ({
+			...template,
+			usedBy: items.filter((item) => item.templateKey === template.key).length
+		}))
+	);
+
 	async function openEditor(target: string) {
+		if (editorTarget === target) return;
 		editorTarget = target;
 		statusMessage = null;
 		actionError = null;
 		await tick();
-		editorElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		// The editor opens under the clicked row, so usually this only nudges it into view.
+		editorElement?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+	}
+
+	/** Row clicks edit, but not when the click was on a control or a text selection. */
+	function rowClicked(event: MouseEvent, key: string) {
+		if (!editing) return;
+		if ((event.target as HTMLElement).closest('button, a, input, select, textarea')) return;
+		if (window.getSelection()?.toString()) return;
+		openEditor(key);
+	}
+
+	function rowKeydown(event: KeyboardEvent, key: string) {
+		if (!editing || event.target !== event.currentTarget) return;
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			openEditor(key);
+		}
 	}
 
 	function closeEditor(message?: string) {
@@ -271,20 +299,27 @@
 		<p class="action-error" role="alert">{actionError}</p>
 	{/if}
 
-	{#if editing && editorTarget}
-		<div bind:this={editorElement}>
-			{#key editorTarget}
-				<InventoryItemEditor
-					party={editing.party}
-					characters={editing.characters}
-					{categories}
-					{idContext}
-					item={editingItem}
-					onDone={(message) => closeEditor(message)}
-					onCancel={() => closeEditor()}
-				/>
-			{/key}
-		</div>
+	{#snippet editor()}
+		{#if editing}
+			<div bind:this={editorElement}>
+				{#key editorTarget}
+					<InventoryItemEditor
+						party={editing.party}
+						characters={editing.characters}
+						{categories}
+						{idContext}
+						templates={editorTemplates}
+						item={editingItem}
+						onDone={(message) => closeEditor(message)}
+						onCancel={() => closeEditor()}
+					/>
+				{/key}
+			</div>
+		{/if}
+	{/snippet}
+
+	{#if editing && editorTarget === 'new'}
+		{@render editor()}
 	{/if}
 
 	<div class="summary-panel">
@@ -400,7 +435,15 @@
 			</thead>
 			<tbody>
 				{#each sortedItems as item (item.key)}
-					<tr class:magic={item.tags.includes('magic')} class:editing={item.key === editorTarget}>
+					<tr
+						class:magic={item.tags.includes('magic')}
+						class:editing={item.key === editorTarget}
+						class:clickable={!!editing}
+						onclick={(event) => rowClicked(event, item.key)}
+						onkeydown={(event) => rowKeydown(event, item.key)}
+						tabindex={editing ? 0 : undefined}
+						aria-label={editing ? `Edit ${item.description} (${item.pcName})` : undefined}
+					>
 						<td class="id-cell">
 							{#if item.itemId > 0}
 								{item.itemId}
@@ -435,6 +478,11 @@
 							</td>
 						{/if}
 					</tr>
+					{#if editing && item.key === editorTarget}
+						<tr class="editor-row no-print">
+							<td colspan="15">{@render editor()}</td>
+						</tr>
+					{/if}
 				{/each}
 			</tbody>
 		</table>
@@ -501,6 +549,17 @@
 		background: #fdecea;
 		border: 1px solid #f5c2c0;
 		color: #c62828;
+	}
+	.inventory-table tbody tr.clickable {
+		cursor: pointer;
+	}
+	.inventory-table tbody tr.editor-row,
+	.inventory-table tbody tr.editor-row:hover {
+		background: #f5f9fd;
+		cursor: default;
+	}
+	.inventory-table tbody tr.editor-row > td {
+		padding: 0.75rem;
 	}
 	.row-edit-btn {
 		padding: 0.15rem 0.5rem;
