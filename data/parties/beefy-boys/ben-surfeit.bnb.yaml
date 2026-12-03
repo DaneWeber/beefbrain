@@ -112,10 +112,10 @@ character:
     use-rope: [5, dex: 5]
   special:
     feats:
-      - [Hover, hd: 1, [move action to hover then half speed or full attack]]
+      - [Hover, hd: 1, [begin turn hovering to full attack without wing attacks]]
       - [Flyby Attack, hd: 3, [move before and after standard action in flight]]
       - [Adroit Flyby Attack, hd: 6, [target has no attack of opportunity from flyby]]
-      - [Multiattack, hd: 9, [secondary natural attacks at only -2]]
+      - [Multiattack, hd: 9, [secondary natural weapons at only -2]]
     racial:
       - Immune to Sleep and Paralysis
       - Immune to Poison
@@ -162,7 +162,7 @@ character:
       - [Resurrection Gem, 1, gear, 0.1 lbs, 59, [magic]]
       - [Belt of Giant's Strength +4, 1, gear, 1 lb, 60, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
     pack: []
+  view-notes:
+    movement: "Hover: move action to halt in flight, then fly any direction at half speed"
   notes:
     devotee: Obad-Hai
-  conditionals:
-    force-resistant: +4 saves vs. force effects
