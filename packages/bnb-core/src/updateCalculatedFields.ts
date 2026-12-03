@@ -7,6 +7,7 @@ import { applyComponentBindings } from './genericEngine'
 import { propagateAbilityEffects, propagateEffects } from './propagateEffects'
 import { stackedValues, sumStacked } from './bonusStacking'
 import { splitItem } from './itemTuple'
+import { refreshWeaponCritical, refreshWeaponDamage } from './weaponTuple'
 import { bonusSpellSlots, parseCastingProfile } from './spellcasting'
 import {
   ACP_FIELD,
@@ -807,37 +808,17 @@ function propagateToMeleeWeaponDetails(
         }
       }
 
-      // Sum the damage breakdown to get total damage bonus
-      const damageObj = weaponArr[4]
-      let totalDamageMod: number | null = null
-      if (
-        damageObj &&
-        typeof damageObj === 'object' &&
-        !Array.isArray(damageObj)
-      ) {
-        totalDamageMod = sumValues(damageObj as Record<string, unknown>)
-      }
-
-      // Update damage string with the total damage modifier
-      if (totalDamageMod !== null) {
-        const sign = totalDamageMod >= 0 ? '+' : '-'
-        const absVal = Math.abs(totalDamageMod)
-        const newDamage = weaponArr[1].replace(
-          /(\d+d\d+(?:\+\d+d\d+[^+-]*)?)[+-]\d+/,
-          `$1${sign}${absVal}`,
-        )
-        if (newDamage !== weaponArr[1]) {
-          weaponArr[1] = newDamage
-          hasChanges = true
-        }
-      }
+      // Sum the damage breakdown into the damage string's modifier
+      if (refreshWeaponDamage(weaponArr)) hasChanges = true
     }
+    if (refreshWeaponCritical(weaponArr)) hasChanges = true
   }
   return hasChanges
 }
 
 /**
- * Handle named ranged weapon details: generic attack propagation.
+ * Handle named ranged weapon details: generic attack propagation, and the
+ * damage and critical strings from their component maps.
  * Ability mod and BAB binding to generic attacks is handled by componentBindings.
  */
 function propagateToRangedWeaponDetails(
@@ -877,6 +858,11 @@ function propagateToRangedWeaponDetails(
         hasChanges = true
       }
     }
+
+    // Damage components (Str is entered by hand here: a composite bow's
+    // rating caps it) and critical components, as for melee weapons.
+    if (refreshWeaponDamage(weaponArr)) hasChanges = true
+    if (refreshWeaponCritical(weaponArr)) hasChanges = true
   }
   return hasChanges
 }

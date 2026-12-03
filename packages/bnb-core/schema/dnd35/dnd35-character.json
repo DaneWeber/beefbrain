@@ -427,7 +427,7 @@
       "5": {
         "type": "object",
         "optional": true,
-        "description": "Extra properties"
+        "description": "Critical components: {base: 19-20/x2, improved-critical: x2}; derives the critical string"
       },
       "6": {
         "type": "array",
@@ -489,7 +489,7 @@
       "5": {
         "type": "object",
         "optional": true,
-        "description": "Extra properties"
+        "description": "Critical components: {base: 19-20/x2, improved-critical: x2}; derives the critical string"
       },
       "6": { "type": "array", "optional": true, "description": "Tags" }
     }

@@ -1,5 +1,12 @@
 import { splitItem } from './itemTuple'
 import { sumValues } from './updateCalculatedFields'
+import {
+  isCritComponentValue,
+  refreshWeaponCritical,
+  refreshWeaponDamage,
+  weaponCritMods,
+  weaponDamageMods,
+} from './weaponTuple'
 
 /**
  * Thrown when an effect's target path resolves to something the engine
@@ -433,16 +440,40 @@ function applyWithBracket(
     return true
   }
   if (bracketIndex === 1) {
-    throw new EffectTargetError(
-      `Effect target "${path}": damage-bonus channel ([1]) is not implemented yet. ` +
-        'See docs/bnb-core-item-feat-effects.md.',
-    )
+    for (const value of Object.values(effect.bonus ?? {})) {
+      if (typeof value !== 'number') {
+        throw new EffectTargetError(
+          `Effect target "${path}": damage bonuses must be numbers (got "${value}").`,
+        )
+      }
+    }
+    const damageMods = weaponDamageMods(existing, true)
+    if (!damageMods) {
+      throw new EffectTargetError(
+        `Effect target "${path}" has no damage component map at index 4.`,
+      )
+    }
+    const modsChanged = mergeIntoMods(damageMods, effect.bonus, effect.note)
+    return refreshWeaponDamage(existing) || modsChanged
   }
   if (bracketIndex === 2) {
-    throw new EffectTargetError(
-      `Effect target "${path}": critical-multiplier channel ([2]) is not implemented yet. ` +
-        'See docs/bnb-core-item-feat-effects.md.',
-    )
+    for (const value of Object.values(effect.bonus ?? {})) {
+      if (!isCritComponentValue(value)) {
+        throw new EffectTargetError(
+          `Effect target "${path}": a critical bonus is a threat-range multiplier ` +
+            `such as x2, or a whole number to widen the range by (got "${value}").`,
+        )
+      }
+    }
+    if (!effect.bonus) return false
+    const critMods = weaponCritMods(existing, true)
+    if (!critMods) {
+      throw new EffectTargetError(
+        `Effect target "${path}" has no room for a critical component map at index 5.`,
+      )
+    }
+    const modsChanged = mergeIntoMods(critMods, effect.bonus, undefined)
+    return refreshWeaponCritical(existing) || modsChanged
   }
   throw new EffectTargetError(
     `Effect target "${path}[${bracketIndex}]": only channels 0 (attack), 1 (damage), ` +
@@ -618,6 +649,30 @@ function removeInactiveBonusKeys(
     if (!resolved) continue
     const { parent, key } = resolved
     const existing = parent[key]
+
+    // Damage and critical: drop the stale keys, then rederive the string.
+    if (
+      (bracketIndex === 1 || bracketIndex === 2) &&
+      isNamedWeaponTuple(existing)
+    ) {
+      const channelMods =
+        bracketIndex === 1
+          ? weaponDamageMods(existing, false)
+          : weaponCritMods(existing, false)
+      if (!channelMods) continue
+      for (const bonusKey of staleKeys) {
+        if (bonusKey in channelMods) {
+          delete channelMods[bonusKey]
+          changed = true
+        }
+      }
+      const refreshed =
+        bracketIndex === 1
+          ? refreshWeaponDamage(existing)
+          : refreshWeaponCritical(existing)
+      changed = changed || refreshed
+      continue
+    }
 
     let mods: Record<string, unknown> | null = null
     let total: number | null = null

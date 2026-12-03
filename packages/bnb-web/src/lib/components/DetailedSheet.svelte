@@ -79,7 +79,8 @@
 		const dmgBreakdown: Record<string, unknown> = {};
 		const tags: string[] = [];
 
-		// Elements 3+ are atk breakdown, dmg breakdown, tags array
+		// Elements 3+ are atk breakdown, dmg breakdown, critical breakdown
+		// (which only feeds the crit string), tags array
 		let objIdx = 0;
 		for (let i = 3; i < val.length; i++) {
 			const item = val[i];
@@ -87,7 +88,7 @@
 				tags.push(...item.map(String));
 			} else if (item && typeof item === 'object') {
 				if (objIdx === 0) Object.assign(atkBreakdown, item);
-				else Object.assign(dmgBreakdown, item);
+				else if (objIdx === 1) Object.assign(dmgBreakdown, item);
 				objIdx++;
 			}
 		}

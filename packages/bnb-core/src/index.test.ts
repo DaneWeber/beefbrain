@@ -1121,7 +1121,7 @@ character:
             EffectTargetError,
           )
         })
-        it('should throw for an unimplemented damage-bonus channel', () => {
+        it('should merge a damage-channel bonus into the damage components and the damage string', () => {
           const yamlContent = `---
 character:
   abilities:
@@ -1129,10 +1129,169 @@ character:
   combat:
     attack:
       melee:
-        greatsword: [3, 2d6+3 slashing, 19-20/x2, {_: 3}, str: 3, {}, [greatsword]]
+        greatsword: [3, 2d6+3 slashing, 19-20/x2, {_: 3}, str: 3, {}, [greatsword, two-handed]]
   special:
     feats:
-      - [Weapon Specialization (Greatsword), fighter: 4, [["combat.attack.melee.greatsword[1]", {feat: 2}]]]
+      - [Weapon Specialization (Greatsword), fighter: 4, [["combat.attack.*.#greatsword[1]", {weapon-specialization: 2}]]]
+`
+          const output = parseYAML(updateCalculatedFields(yamlContent))
+          const greatsword = output.character.combat.attack.melee.greatsword
+          expect(greatsword[4]).toEqual({ str: 3, 'weapon-specialization': 2 })
+          expect(greatsword[1]).toBe('2d6+5 slashing')
+          // A second pass changes nothing.
+          const again = updateCalculatedFields(
+            updateCalculatedFields(yamlContent),
+          )
+          expect(again).toBe(updateCalculatedFields(yamlContent))
+        })
+        it('should add a damage modifier to a damage string that had none, on a ranged weapon too', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    dexterity: [14, dex: 2]
+  combat:
+    attack:
+      ranged:
+        _: [2, {bab: 0, dex: 2}]
+        light-crossbow: [2, 1d8, 19-20/x2, _: 2, {}, [crossbow, 80ft]]
+  inventory:
+    equipped:
+      - [bracers of archery, 1, gear, 1 lb, 1, {}, [], [["combat.attack.ranged.light-crossbow[1]", {bracers: 1}]]]
+`
+          const output = parseYAML(updateCalculatedFields(yamlContent))
+          const crossbow =
+            output.character.combat.attack.ranged['light-crossbow']
+          expect(crossbow[4]).toEqual({ bracers: 1 })
+          expect(crossbow[1]).toBe('1d8+1')
+        })
+        it('should take a damage bonus back off once its item is unequipped', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    dexterity: [14, dex: 2]
+  combat:
+    attack:
+      ranged:
+        _: [2, {bab: 0, dex: 2}]
+        light-crossbow: [2, 1d8+1, 19-20/x2, _: 2, {bracers: 1}, [crossbow, 80ft]]
+  inventory:
+    equipped: []
+    pack:
+      - [bracers of archery, 1, gear, 1 lb, 1, {}, [], [["combat.attack.ranged.light-crossbow[1]", {bracers: 1}]]]
+`
+          const output = parseYAML(updateCalculatedFields(yamlContent))
+          const crossbow =
+            output.character.combat.attack.ranged['light-crossbow']
+          expect(crossbow[4]).toEqual({})
+          expect(crossbow[1]).toBe('1d8+0')
+        })
+        it('should throw for a damage-channel bonus that is not a number', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [14, str: 2]
+  combat:
+    attack:
+      melee:
+        greatsword: [3, 2d6+2, 19-20/x2, {_: 3}, str: 2, [greatsword]]
+  special:
+    feats:
+      - [Flaming, level: 1, [["combat.attack.melee.greatsword[1]", {flaming: 1d6}]]]
+`
+          expect(() => updateCalculatedFields(yamlContent)).toThrow(
+            EffectTargetError,
+          )
+        })
+        it('should double the threat range through critical components, idempotently', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [14, str: 2]
+  combat:
+    attack:
+      melee:
+        longsword: [3, 1d8+2, 19-20/x2, {_: 3}, str: 2, [longsword]]
+        battleaxe: [3, 1d8+2, x3, {_: 3}, str: 2, [battleaxe]]
+  special:
+    feats:
+      - [Improved Critical (Longsword), fighter: 4, [["combat.attack.*.#longsword[2]", {improved-critical: x2}]]]
+      - [Improved Critical (Battleaxe), fighter: 8, [["combat.attack.*.#battleaxe[2]", {improved-critical: x2}]]]
+`
+          const once = updateCalculatedFields(yamlContent)
+          const output = parseYAML(once)
+          const { longsword, battleaxe } = output.character.combat.attack.melee
+          expect(longsword[2]).toBe('17-20/x2')
+          expect(longsword[5]).toEqual({
+            base: '19-20/x2',
+            'improved-critical': 'x2',
+          })
+          expect(longsword[6]).toEqual(['longsword'])
+          expect(battleaxe[2]).toBe('19-20/x3')
+          expect(updateCalculatedFields(once)).toBe(once)
+        })
+        it('should not stack two threat-range doublings', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [14, str: 2]
+  combat:
+    attack:
+      melee:
+        rapier: [3, 1d6+2, 18-20/x2, {_: 3}, str: 2, {}, [rapier]]
+  special:
+    feats:
+      - [Improved Critical (Rapier), fighter: 4, [["combat.attack.melee.rapier[2]", {improved-critical: x2}]]]
+  inventory:
+    equipped:
+      - [keen oil, 1, supplies, 0 lbs, 1, {}, [], [["combat.attack.melee.rapier[2]", {keen: x2}]]]
+`
+          const output = parseYAML(updateCalculatedFields(yamlContent))
+          const rapier = output.character.combat.attack.melee.rapier
+          expect(rapier[2]).toBe('15-20/x2')
+          expect(rapier[5]).toEqual({
+            base: '18-20/x2',
+            'improved-critical': 'x2',
+            keen: 'x2',
+          })
+        })
+        it('should restore the base critical once its last modifier is unequipped', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [14, str: 2]
+  combat:
+    attack:
+      melee:
+        rapier: [3, 1d6+2, 15-20/x2, {_: 3}, str: 2, {base: 18-20/x2, keen: x2}, [rapier]]
+  inventory:
+    equipped: []
+    pack:
+      - [keen oil, 1, supplies, 0 lbs, 1, {}, [], [["combat.attack.melee.rapier[2]", {keen: x2}]]]
+`
+          const output = parseYAML(updateCalculatedFields(yamlContent))
+          const rapier = output.character.combat.attack.melee.rapier
+          expect(rapier[2]).toBe('18-20/x2')
+          expect(rapier).toEqual([
+            3,
+            '1d6+2',
+            '18-20/x2',
+            { _: 3 },
+            { str: 2 },
+            ['rapier'],
+          ])
+        })
+        it('should throw for a critical bonus that is neither a multiplier nor a whole number', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [14, str: 2]
+  combat:
+    attack:
+      melee:
+        longsword: [3, 1d8+2, 19-20/x2, {_: 3}, str: 2, [longsword]]
+  special:
+    feats:
+      - [Typo, level: 1, [["combat.attack.melee.longsword[2]", {crit-range: double}]]]
 `
           expect(() => updateCalculatedFields(yamlContent)).toThrow(
             EffectTargetError,

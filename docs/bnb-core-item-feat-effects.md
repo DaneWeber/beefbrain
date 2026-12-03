@@ -178,12 +178,17 @@ the target.
    flat-footed-AC, ACP (`skills._acp`), and the mods element (index 1) of a generic attack tuple
    (`combat.attack.melee._`). No bracket needed. `bonusDict` merges into `mods`, the total is resummed
    via `sumValues` and written back to element 0.
-2. **Named weapon, attack channel** (`combat.attack.melee.longsword[0]`) — a named weapon tuple
-   (`[total, damage, critical, {atkMods}, {abilityMod}, {dmgMods}, [tags]]`) has three numeric
-   "slots" (attack/damage/critical), so a bonus there requires the `[0]` bracket to say which one:
-   merges into element 3 (`atkMods`), resums into element 0. `[1]` (damage) and `[2]` (critical) are
-   **not implemented** and throw `EffectTargetError` — see below. A bracket anywhere else (a
-   non-weapon target, or any index but 0/1/2) also throws.
+2. **Named weapon channel** (`combat.attack.melee.longsword[0]`) — a named weapon tuple
+   (`[total, damage, critical, {atkMods}, {dmgMods}, {critMods}?, [tags]]`) has three channels, so a
+   bonus there needs a bracket to say which one:
+   - `[0]` attack: merges into element 3 (`atkMods`), resums into element 0.
+   - `[1]` damage: merges into element 4 (`dmgMods`, created if missing), resums it and splices the
+     total into the damage string's flat modifier. Values must be numbers.
+   - `[2]` critical: merges into element 5 (`critMods`), which derives the critical string — see
+     "Damage and critical channels" below. Values are a threat-range multiplier (`x2`) or a whole
+     number.
+
+   A bracket anywhere else (a non-weapon target, or any index but 0/1/2) throws.
 3. **Ability score** (`abilities.strength`) — no bracket. `bonusDict` merges into the ability's
    component map (element 2 of `[score, {str: mod}, {components}]`); if the ability has no component
    map yet, one is created as `{base: <current score>}`. Values must be numbers, since ability scores
@@ -264,28 +269,40 @@ can't start with `*`.
 One gap: cleanup only reaches lines the selector matches now. If a tag is removed from a weapon
 line, a bonus the selector already wrote there stays until it is deleted by hand.
 
-### Why damage and critical channels are deferred
+### Damage and critical channels
 
-Unlike attack bonuses, damage and critical modifiers in this data model aren't simple numeric sums
-— damage is a dice-and-modifier string (`1d8+2 slashing`) and critical is a threat-range string
-(`19-20/x2`).
+Damage is a dice-and-modifier string (`1d8+2 slashing`) and critical a threat-range string
+(`19-20/x2`), so neither is a plain sum. Both are derived from a component map instead, by helpers
+in `packages/bnb-core/src/weaponTuple.ts` that the effects engine and the melee/ranged weapon passes
+share:
 
-For **melee** damage specifically, the splice mechanism to make this work already exists:
-`propagateToMeleeWeaponDetails` (`packages/bnb-core/src/updateCalculatedFields.ts`) already resums
-element 4 of a named melee weapon tuple (the damage component map, e.g. `{str: 2}`) and re-splices
-the total into the damage string. A future change could merge a bonus into that same element and get
-correct behavior for free. It's deferred in this pass anyway, to keep scope matched to what this
-engine was actually built for (skills and attack bonuses) rather than opportunistically wiring up a
-channel nothing currently asks for. **Ranged** weapons have no equivalent — `propagateToRangedWeaponDetails`
-never reads or resums a damage component map at all — so a damage channel there would need that
-splice mechanism built first, not just reused.
+- **Damage** (`[1]`): element 4's numbers are summed (with the usual stacking rules; dice strings
+  such as `slashing: 1d10` are ignored) and the total replaces the flat modifier after the leading
+  dice: `1d10+8+1d6 electricity` becomes `1d10+10+1d6 electricity`. A string with no modifier gets
+  one added after its first dice (`7d6 sonic` -> `7d6+2 sonic`) unless the total is 0. Melee and
+  ranged weapons both resum every pass; melee also keeps `str` in step with the Str modifier, while a
+  ranged weapon's `str` is entered by hand (a composite bow's rating caps it).
 
-Critical multiplier/threat-range changes have no supporting mechanism anywhere in the codebase for
-either melee or ranged weapons — no code parses or rewrites a critical string like `19-20/x2` today.
-That's genuinely new design work, not a matter of reusing something that already exists.
+  ```yaml
+  - [Weapon Specialization (Bastard Sword), fighter: 6, [["combat.attack.*.#bastard-sword[1]", weapon-specialization: 2]]]
+  ```
 
-Rather than guess at either design under time pressure, `[1]`/`[2]` fail loudly (`EffectTargetError`)
-so a future change can add them deliberately, informed by which weapon shape it's targeting.
+- **Critical** (`[2]`): the critical string can't hold its own base, since a recalculation would
+  double an already-doubled range. The first critical effect on a weapon therefore records the
+  current string as `base` in a component map at element 5 (filling an empty `{}` already there, or
+  inserting one before the tags), and the string is rederived from that map every pass:
+
+  ```yaml
+  # Improved Critical (Bastard Sword): [["combat.attack.*.#bastard-sword[2]", improved-critical: x2]]
+  bastard-sword: [22, 1d10+10, 17-20/x2, {_: 19, weapon-focus: 1}, {str: 6, weapon-specialization: 2}, {base: 19-20/x2, improved-critical: x2}, [bastard-sword]]
+  ```
+
+  A value `xN` multiplies the threat range; following D&D 3.5, multipliers don't stack (Improved
+  Critical and keen together still only double), so only the largest applies. A whole number then
+  widens the range by that many. A base without a range (`x3`) counts as `20/x3`, so doubling it
+  gives `19-20/x3`. When the last modifier goes (the item is unequipped or the effect removed), the
+  string returns to `base` and the map is taken away. The critical *multiplier* (`x2` -> `x3`) isn't
+  modelled; nothing asks for it yet.
 
 ## Cleanup on equip/unequip and feat changes
 
@@ -364,7 +381,7 @@ are plain numbers under a shared key), not something this pass solves.
 - Migrating the real player data (then `reference_material/beefy_boys_spreadsheets/`) as part of
   this pass. It has since moved to `data/parties/`, uses effects, and is exercised by the bnb-latex
   and bnb-web tests.
-- Damage bonus and critical multiplier channels (see above).
+- Changing a weapon's critical multiplier (`x2` -> `x3`); only the threat range is modelled.
 - Automatic governing-ability lookup for skills missing their ability-mod component key — this
   engine only ever adds/removes the keys it owns; it does not validate or backfill the rest of a
   skill's component map.

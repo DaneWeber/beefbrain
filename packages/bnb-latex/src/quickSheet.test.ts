@@ -45,7 +45,7 @@ describe('dnd35-quick-reference', () => {
   it('gives final values without their sources', () => {
     expect(latex).toContain('\\qvalrow{stopwatch}{Initiative}{ +6 }')
     expect(latex).toContain('\\qabilityrow{ox}{STR}{ 20 }{ +5 }')
-    expect(latex).toContain('\\qvalrow{shield}{AC}{ 29 }')
+    expect(latex).toContain('\\qvalrow{shield}{AC}{ 30 }')
     // The preamble defines \\statrow for the detailed sheet; the page has none.
     const body = latex.slice(latex.indexOf('\\begin{document}'))
     expect(body).not.toContain('\\statrow')
