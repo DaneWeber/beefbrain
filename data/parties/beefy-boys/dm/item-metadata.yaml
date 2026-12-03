@@ -304,8 +304,8 @@ items:
   '44':
     description: Monk's Robes
     marketValue: 0
-    auraStrength: moderate
-    auraType: transmutation
+    auraStrength: none
+    auraType: none
     origin: ''
     dmNotes: ''
   '45':
@@ -407,10 +407,10 @@ items:
     origin: ''
     dmNotes: ''
   '59':
-    description: Resurrection Gem
+    description: diamond for resurrection
     marketValue: 0
-    auraStrength: strong
-    auraType: conjuration
+    auraStrength: none
+    auraType: none
     origin: ''
     dmNotes: ''
   '60':

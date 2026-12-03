@@ -15,6 +15,7 @@ import * as yaml from 'js-yaml';
 import type { BeefBrainData } from 'bnb-core';
 import { editItemFromLines, joinItem, splitItem } from 'bnb-core/items';
 import {
+	AURA_TYPES,
 	extractAuraType,
 	getAuraStrength,
 	inventoryLocations,
@@ -240,11 +241,15 @@ function checkMetadata(input: ItemMetadata): ItemMetadata {
 	if (!AURA_STRENGTHS.has(auraStrength)) {
 		throw new InventoryEditError(`Unknown aura strength "${auraStrength}"`, 400);
 	}
+	const auraType = cleanText(input.auraType, 'Aura type') || 'universal';
+	if (!(AURA_TYPES as readonly string[]).includes(auraType)) {
+		throw new InventoryEditError(`Unknown aura type "${auraType}"`, 400);
+	}
 	return {
 		description: cleanText(input.description, 'Description'),
 		marketValue,
 		auraStrength: auraStrength as ItemMetadata['auraStrength'],
-		auraType: cleanText(input.auraType, 'Aura type') || 'universal',
+		auraType,
 		origin: cleanText(input.origin, 'Origin'),
 		dmNotes: String(input.dmNotes ?? '').trim()
 	};
@@ -385,7 +390,10 @@ function applySave(
 			const existing = snapshot.metadata.items[id];
 			if (existing) {
 				if (!request.linkExistingMetadata) {
-					const description = resolveItemMetadata(existing, snapshot.metadata.templates).description;
+					const description = resolveItemMetadata(
+						existing,
+						snapshot.metadata.templates
+					).description;
 					const label = description ? `"${description}"` : 'an unnamed item';
 					throw new InventoryEditError(
 						`ID ${id} isn't on any character, but the DM notes already describe it as ${label}. ` +

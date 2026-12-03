@@ -5,6 +5,26 @@
 
 import { itemEditLines, splitItem } from 'bnb-core/items';
 
+/** Aura types the DM can assign: magic schools and psionic disciplines. */
+export const AURA_TYPES = [
+	'none',
+	'universal',
+	'abjuration',
+	'conjuration',
+	'divination',
+	'enchantment',
+	'evocation',
+	'illusion',
+	'necromancy',
+	'transmutation',
+	'clairsentience',
+	'metacreativity',
+	'psychokinesis',
+	'psychometabolism',
+	'psychoportation',
+	'telepathy'
+] as const;
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type CharacterData = Record<string, any>;
 

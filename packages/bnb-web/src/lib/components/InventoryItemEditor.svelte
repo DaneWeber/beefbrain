@@ -29,7 +29,7 @@
 	import { base } from '$app/paths';
 	import { onMount, untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
-	import type { InventoryItem } from '$lib/inventory';
+	import { AURA_TYPES, type InventoryItem } from '$lib/inventory';
 
 	interface Props {
 		party: string;
@@ -50,17 +50,6 @@
 	const NEW = '__new__';
 
 	const AURA_STRENGTHS = ['none', 'faint', 'moderate', 'strong', 'overwhelming'];
-	const AURA_TYPES = [
-		'universal',
-		'abjuration',
-		'conjuration',
-		'divination',
-		'enchantment',
-		'evocation',
-		'illusion',
-		'necromancy',
-		'transmutation'
-	];
 
 	// The form is seeded once from the row (or blank). The parent re-creates the
 	// editor for a different row, so later prop updates (such as the refresh
@@ -117,6 +106,10 @@
 	let marketValue = $state(seed.marketValue);
 	let auraStrength = $state(seed.auraStrength);
 	let auraType = $state(seed.auraType);
+	// Keep an unlisted value already on file selectable rather than silently dropping it.
+	const auraTypeOptions = $derived(
+		(AURA_TYPES as readonly string[]).includes(auraType) ? AURA_TYPES : [...AURA_TYPES, auraType]
+	);
 	let origin = $state(seed.origin);
 	let dmNotes = $state(seed.dmNotes);
 
@@ -156,9 +149,7 @@
 			: (locationOptions[0] ?? NEW)
 	);
 	const location = $derived(
-		shownLocation === NEW
-			? newLocation.trim().toLowerCase().replace(/\s+/g, '-')
-			: shownLocation
+		shownLocation === NEW ? newLocation.trim().toLowerCase().replace(/\s+/g, '-') : shownLocation
 	);
 
 	function slugify(text: string): string {
@@ -457,12 +448,11 @@
 		</label>
 		<label>
 			Aura type
-			<input name="auraType" bind:value={auraType} list="editor-aura-types" />
-			<datalist id="editor-aura-types">
-				{#each AURA_TYPES as option (option)}
-					<option value={option}></option>
+			<select name="auraType" bind:value={auraType}>
+				{#each auraTypeOptions as option (option)}
+					<option value={option}>{option}</option>
 				{/each}
-			</datalist>
+			</select>
 		</label>
 		<label class="wide">
 			Origin

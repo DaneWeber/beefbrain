@@ -159,7 +159,7 @@ character:
       - [Potion Blur, 3, potion, 0.1 lbs, 56]
       - [Potion Cure Light Wounds 1d8+1, 2, potion, 0.1 lbs, 57]
       - [Potion Reduce Person, 1, potion, 0.1 lbs, 58]
-      - [Resurrection Gem, 1, gear, 0.1 lbs, 59, [magic]]
+      - [diamond for resurrection, 1, gear, 0.1 lbs, 59, {}, [magic]]
       - [Belt of Giant's Strength +4, 1, gear, 1 lb, 60, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
     pack: []
   view-notes:
