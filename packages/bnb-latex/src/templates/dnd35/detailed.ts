@@ -74,9 +74,10 @@ export const DND35_DETAILED_TEMPLATE =
 % laid out wider first so it still fills the column's width.
 \fitblock{\textheight}{%
 \begin{sheetblock}{Skills}
-\begin{tabular}{K}
-% The header is set small: it only names the columns.
-\footnotesize Skill & \footnotesize Bonus & \footnotesize w/o AC Penalty & \multicolumn{1}{L{\wsource}}{\footnotesize Sources} \\
+% \skillstable, or \skillstablenoacp for a character with no armor check
+% penalty: the table's opening and its header, set small since it only
+% names the columns.
+{{{skills.detailedTableStart}}}
 {{{skills.detailedTable}}}
 \end{tabular}
 \end{sheetblock}}
@@ -97,7 +98,6 @@ export const DND35_DETAILED_TEMPLATE =
 \statrow{dagger}{Melee}{ {{combat.melee}} }{ {{combat.melee.sources}} }
 {{{combat.rangedRow}}}
 \statrow{people-wrestling}{Grapple}{ {{combat.grapple}} }{ {{combat.grapple.sources}} }
-{{{actions.specialAttackRows}}}
 \end{tabular}
 {{{actions.attackNotes}}}
 \end{sheetblock}
@@ -115,6 +115,7 @@ export const DND35_DETAILED_TEMPLATE =
 {{{actions.ammoTable}}}
 \end{tabular}
 \end{sheetblock}
+{{{actions.specialAttacksBlock}}}
 {{{actions.fullAttackBlock}}}
 \blockrule
 \fitblock{\textheight}{%
@@ -142,7 +143,7 @@ export const DND35_DETAILED_TEMPLATE =
 \descrow{hourglass-not-done}{Age}{ {{character.age}} }{straight-ruler}{Height}{ {{character.height}} }
 \descrow{person-lifting-weights}{Weight}{ {{character.weight}} }{eye}{Eyes}{ {{character.eyes}} }
 \descrow{person-getting-haircut}{Hair}{ {{character.hair}} }{person-standing}{Build}{ {{character.build}} }
-\descrow{artist-palette}{Complexion}{ {{character.complexion}} }{}{}{}
+{{{character.descriptionRows}}}
 \end{tabular}
 \end{sheetblock}
 \blockrule
@@ -222,6 +223,9 @@ Push or drag & {{movement.capacity.drag}} \\
 {{{inventory.detailedTable}}}
 \end{multicols*}
 
+% Only for a character with spellcasting.
+{{{spells.pageSwitch}}}
+\ifsheetspells
 \newpage
 \renewcommand{\sheettitle}{Spells}
 \begin{multicols*}{2}
@@ -253,6 +257,7 @@ Push or drag & {{movement.capacity.drag}} \\
 \end{tabular}
 \end{sheetblock}
 \end{multicols*}
+\fi
 \end{document}
 `
 

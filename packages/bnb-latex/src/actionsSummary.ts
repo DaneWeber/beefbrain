@@ -320,30 +320,31 @@ export function getConditionalKeys(conditionals: unknown): Set<string> {
 }
 
 /**
- * One `\\statrow` per special attack, for the Attack block: every entry of
- * `combat.special-attacks` (`line-of-force: [4d8, 60ft line, ...]`), an
- * attack of its own with its damage. The first value is the attack's total,
- * the rest its detail.
+ * The Special Attacks block, after the Ammunition: one full-width row per
+ * entry of `combat.special-attacks`, its name and then everything it lists
+ * (`line-of-force: [4d8 force damage, 60ft line, ...]` -> "Line of Force:
+ * 4d8 force damage; 60ft line; ..."), all at body size. Nothing for a
+ * character without any.
  */
-export function buildSpecialAttackRows(
+export function buildSpecialAttacksBlock(
   combat: Record<string, unknown>,
 ): string {
-  const entries = Object.entries(toRecord(combat['special-attacks'])).filter(
-    ([key]) => !key.startsWith('_'),
-  )
-  return entries
-    .map(([name, value]) => {
-      const [total, ...detail] = Array.isArray(value) ? value : [value]
-      const shown = isRecord(total) ? '' : formatDetail(total)
-      // The icon is our own CLDR name, which escaping leaves as it is.
-      return macro('statrow', [
-        'collision',
-        formatTitleKey(name),
-        shown,
-        formatDetail(isRecord(total) ? [total, ...detail] : detail),
-      ])
-    })
-    .join('\n')
+  const rows = Object.entries(toRecord(combat['special-attacks']))
+    .filter(([key]) => !key.startsWith('_'))
+    .map(([name, value]) =>
+      macro('specialattackrow', [formatTitleKey(name), formatDetail(value)]),
+    )
+  if (rows.length === 0) {
+    return ''
+  }
+  return [
+    '\\blockrule',
+    '\\begin{sheetblock}{Special Attacks}',
+    '\\begin{tabular}{L{0.93\\linewidth}}',
+    ...rows,
+    '\\end{tabular}',
+    '\\end{sheetblock}',
+  ].join('\n')
 }
 
 /**

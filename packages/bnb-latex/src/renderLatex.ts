@@ -32,7 +32,8 @@ import {
   buildMeleeRows,
   buildRangedAttackRow,
   buildRangedBlock,
-  buildSpecialAttackRows,
+  buildSpecialAttacksBlock,
+  formatDetail,
   buildSpellLikeBlock,
   formatAttackNotes,
   getClassNames,
@@ -272,6 +273,82 @@ function buildSkillsTableRows(skills: Record<string, unknown>): string {
   if (Number.isFinite(acp) && acp !== 0) {
     const sources = escapeLatexText(formatSources(skills._acp))
     rows.unshift(`\\skillrow{anchor}{ACP}{${formatSigned(acp)}}{}{${sources}}`)
+  }
+  return rows.join('\n')
+}
+
+/**
+ * Whether anything imposes an armor check penalty: a non-zero `_acp`, or a
+ * non-zero `acp` in any skill's breakdown. Without one, the skills table
+ * leaves out its "w/o AC Penalty" column, which would only repeat the bonus.
+ */
+function hasArmorCheckPenalty(skills: Record<string, unknown>): boolean {
+  const isPenalty = (value: unknown) => {
+    const total = Number(getArrayFirst(value))
+    return Number.isFinite(total) && total !== 0
+  }
+  if (isPenalty(skills._acp)) {
+    return true
+  }
+  return Object.entries(skills).some(
+    ([key, value]) =>
+      !key.startsWith('_') && isPenalty(extractBreakdown(value).acp),
+  )
+}
+
+// The description fields the Build page always prints, each with its icon.
+// Complexion is printed by buildDescriptionRows, since it shares its row with
+// whatever comes after it.
+const FIXED_DESCRIPTION_KEYS = new Set([
+  'name',
+  'player',
+  'race',
+  'alignment',
+  'size',
+  'sex',
+  'age',
+  'height',
+  'weight',
+  'eyes',
+  'hair',
+  'build',
+  'complexion',
+])
+
+/**
+ * The Description block's rows from Complexion on: Complexion, then every
+ * description field the sheet has no fixed row for (Surfeit's wingspan and
+ * tail length), two to a row, without icons. An empty cell pair ends an odd
+ * count.
+ */
+function buildDescriptionRows(description: Record<string, unknown>): string {
+  const fields: [string, string, string][] = [
+    [
+      'artist-palette',
+      'Complexion',
+      String(description.complexion ?? 'Unknown'),
+    ],
+    ...Object.entries(description)
+      .filter(
+        ([key]) => !key.startsWith('_') && !FIXED_DESCRIPTION_KEYS.has(key),
+      )
+      .map(([key, value]): [string, string, string] => [
+        '',
+        formatTitleKey(key),
+        formatDetail(value),
+      ]),
+  ]
+  const rows: string[] = []
+  for (let index = 0; index < fields.length; index += 2) {
+    const pair = [fields[index], fields[index + 1] ?? ['', '', '']]
+    // Values go in with a space either side, as the template's fixed rows
+    // have them.
+    const cells = pair.flatMap(([icon, label, value]) => [
+      icon,
+      escapeLatexText(label),
+      value === '' ? '' : ` ${escapeLatexText(value)} `,
+    ])
+    rows.push(`\\descrow{${cells.join('}{')}}`)
   }
   return rows.join('\n')
 }
@@ -706,6 +783,7 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'character.eyes': String(description.eyes ?? 'Unknown'),
     'character.hair': String(description.hair ?? 'Unknown'),
     'character.complexion': String(description.complexion ?? 'Unknown'),
+    'character.descriptionRows': buildDescriptionRows(description),
     'character.build': String(description.build ?? 'Unknown'),
     'character.template': String(description.template ?? 'None'),
     'character.awarenessTable': buildAwarenessRows(
@@ -800,7 +878,7 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'actions.meleeTable': buildMeleeRows(attack),
     'actions.rangedBlock': buildRangedBlock(attack),
     'actions.fullAttackBlock': buildFullAttackBlock(attack),
-    'actions.specialAttackRows': buildSpecialAttackRows(combat),
+    'actions.specialAttacksBlock': buildSpecialAttacksBlock(combat),
     'actions.attackNotes': buildBlockNotes(
       formatAttackNotes(attack),
       viewNotes['combat-offense'],
@@ -851,6 +929,9 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
 
     'skills.summary': formatSkills(skillsContainer, false),
     'skills.summaryDetailed': formatSkills(skillsContainer, true),
+    'skills.detailedTableStart': hasArmorCheckPenalty(skillsContainer)
+      ? '\\skillstable'
+      : '\\skillstablenoacp',
     'skills.detailedTable': buildSkillsTableRows(skillsContainer),
 
     'inventory.equippedMagicItems':
@@ -865,6 +946,9 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'spells.preparedSummary': formatPreparedSpellsSummary(casters),
     'spells.castingTable': buildCastingTableRows(casters),
     'spells.levelBlocks': buildSpellLevelBlocks(casters),
+    // The detailed sheet's Spells page, only for a character who casts.
+    'spells.pageSwitch':
+      casters.length > 0 ? '\\sheetspellstrue' : '\\sheetspellsfalse',
 
     'quickRef.saveRows': quickSaves.rows,
     'quickRef.saveNotes': buildBlockNotes(quickSaves.notes),

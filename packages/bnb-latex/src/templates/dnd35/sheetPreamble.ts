@@ -28,6 +28,8 @@ export const SHEET_PREAMBLE = String.raw`\documentclass[12pt]{article}
 % With the switch off (the plain sheet) the package is not loaded, so neither
 % is the font, and every icon macro below prints nothing.
 \newif\ifsheetemoji
+% Whether the detailed sheet prints its Spells page.
+\newif\ifsheetspells
 ${EMOJI_ON}
 \ifsheetemoji
   \usepackage{emoji}
@@ -64,6 +66,9 @@ ${EMOJI_ON}
 \newcommand{\wbonus}{0.097\linewidth}
 \newcommand{\wsource}{0.24\linewidth}
 \newcolumntype{K}{L{\wskill}R{\wbonus}R{\wbonus}Q{\wsource}}
+% A character with no armor check penalty has no "w/o AC Penalty" column:
+% its sources take that column's room as well.
+\newcolumntype{U}{L{\wskill}R{\wbonus}Q{\dimexpr\wsource+\wbonus+2\tabcolsep\relax}}
 % Cell padding for every table on the sheet. No table has rules: the striping
 % separates rows.
 \setlength{\tabcolsep}{4pt}
@@ -128,6 +133,17 @@ ${EMOJI_ON}
 % #1 icon, #2 label, then the cells.
 % Skills: #3 bonus, #4 bonus without the armor check penalty, #5 sources.
 \newcommand{\skillrow}[5]{\rowstrut \rowicon{#1}#2 & #3 & #4 & \rowsources{#5} \\}
+% The skills table's opening, with its header row: \skillstable with the
+% "w/o AC Penalty" column, \skillstablenoacp without it, where \skillrow
+% drops its #4 (always the same as #3 when nothing imposes a penalty).
+\newcommand{\skillstable}{\begin{tabular}{K}
+  \footnotesize Skill & \footnotesize Bonus & \footnotesize w/o AC Penalty &
+  \multicolumn{1}{L{\wsource}}{\footnotesize Sources} \\}
+\newcommand{\skillstablenoacp}{%
+  \renewcommand{\skillrow}[5]{\rowstrut \rowicon{##1}##2 & ##3 & \rowsources{##5} \\}%
+  \begin{tabular}{U}
+  \footnotesize Skill & \footnotesize Bonus &
+  \multicolumn{1}{L{\dimexpr\wsource+\wbonus+2\tabcolsep\relax}}{\footnotesize Sources} \\}
 % Abilities: #3 score, #4 modifier, #5 what the score is built from.
 \newcommand{\abilityrow}[5]{\rowstrut \rowicon{#1}#2 & #3 & #4 & \rowsources{#5} \\}
 % Combat and saves: #3 total, #4 sources.
@@ -157,8 +173,11 @@ ${EMOJI_ON}
 % item slot is, so the row still shows there is nothing there.
 \newcommand{\awarerow}[3]{\rowstrut \rowicon{#1}#2 &
   \if\relax\detokenize{#3}\relax\textcolor{black!40}{\textemdash}\else #3\fi \\}
-% Character description, two fields per row: icon, label, value, twice.
-\newcommand{\descrow}[6]{\rowstrut \rowicon{#1}#2 & #3 & \rowicon{#4}#5 & #6 \\}
+% Character description, two fields per row: icon, label, value, twice. A
+% label that wraps (Surfeit's "Shoulder Width") wraps in line with its first
+% line's text, past the icon's room.
+\newcommand{\desclabel}[2]{\ifsheetemoji\hangindent1.4em\hangafter1\fi\rowicon{#1}#2}
+\newcommand{\descrow}[6]{\rowstrut \desclabel{#1}{#2} & #3 & \desclabel{#4}{#5} & #6 \\}
 % Stacked tables for the inventory page. Each row is its own one-row tabular,
 % stacked with no space between, so a long table can break across columns and
 % pages; one tabular cannot. The rows of a table share a column spec, so the
@@ -363,6 +382,9 @@ ${EMOJI_ON}
   \begin{tabular}{L{0.30\linewidth}N{0.63\linewidth}}}
   {\end{tabular}\end{sheetblock}}
 \newcommand{\actionrow}[2]{\rowstrut #1 & #2 \\}
+% Special attacks: one row each, the whole of it at body size in a single
+% column, #1 the attack's name and #2 what it does.
+\newcommand{\specialattackrow}[2]{\rowstrut #1\if\relax\detokenize{#2}\relax\else: #2\fi \\}
 % The Build page's abilities and feats: #1 the group ("Ranger 6"), #2 its
 % entries, parted by \notesep and set small. The right margin stretches only
 % a little and nothing is hyphenated, so the lines run nearly full rather
@@ -387,7 +409,8 @@ ${EMOJI_ON}
 \newcommand{\traitnone}{\stackopen\stackbody{T}{%
   \multicolumn{2}{L{\dimexpr\stackwidth-2\tabcolsep\relax}}{\rowstrut\textcolor{black!40}{None recorded}}}}
 
-% The spells page. Casting: one row per class, #1 class, #2 casting type,
+% The spells page, left out (\sheetspellsfalse) for a character with no
+% spellcasting. Casting: one row per class, #1 class, #2 casting type,
 % #3 key ability, #4 caster level, #5 domains.
 \newcommand{\castingrow}[5]{\rowstrut #1 & #2 & #3 & #4 & #5 \\}
 \newcommand{\castingnone}{\multicolumn{5}{L{\dimexpr\linewidth-2\tabcolsep\relax}}{\rowstrut\textcolor{black!40}{No spellcasting recorded}} \\}

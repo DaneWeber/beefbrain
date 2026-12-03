@@ -9,7 +9,7 @@ import {
   buildRangedAttackRow,
   buildRangedBlock,
   buildRangedRows,
-  buildSpecialAttackRows,
+  buildSpecialAttacksBlock,
   formatAttackNotes,
 } from './actionsSummary'
 
@@ -148,17 +148,29 @@ describe('buildFullAttackBlock', () => {
   })
 })
 
-describe('buildSpecialAttackRows', () => {
-  it('lists special attacks as Attack rows, but not extra attack keys', () => {
-    const rows = buildSpecialAttackRows({
+describe('buildSpecialAttacksBlock', () => {
+  it('gives special attacks a block of their own, one full-width row each', () => {
+    const block = buildSpecialAttacksBlock({
       attack: { bab: [12], 'sneak-attack': '+2d6' },
       'special-attacks': {
-        'line-of-force': ['4d8', '60ft line', 'DC 19 Reflex half'],
+        'line-of-force': ['4d8 force damage', '60ft line', 'DC 19 Reflex half'],
       },
     })
-    expect(rows).toBe(
-      '\\statrow{collision}{Line of Force}{4d8}{60ft line; DC 19 Reflex half}',
+    expect(block).toBe(
+      [
+        '\\blockrule',
+        '\\begin{sheetblock}{Special Attacks}',
+        '\\begin{tabular}{L{0.93\\linewidth}}',
+        '\\specialattackrow{Line of Force}{4d8 force damage; 60ft line; DC 19 Reflex half}',
+        '\\end{tabular}',
+        '\\end{sheetblock}',
+      ].join('\n'),
     )
+    expect(block).not.toContain('Sneak Attack')
+  })
+
+  it('leaves the block out when there are none', () => {
+    expect(buildSpecialAttacksBlock({ attack: { bab: [12] } })).toBe('')
   })
 })
 
