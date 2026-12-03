@@ -15,7 +15,7 @@ TEMPLATES ?= dnd35-detailed dnd35-quick-reference
 PDF_DIR ?= out/pdfs
 
 fix:
-	pnpm format:fix
+	pnpm format
 	pnpm lint:fix
 
 pdfs:
