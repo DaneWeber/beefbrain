@@ -65,5 +65,11 @@ export {
   getSkillPointMismatch,
   type SkillPointMismatch,
 } from './skillPoints'
+export {
+  findMisshapedEffects,
+  formatMisshapedEffect,
+  looksLikeTargetPath,
+  type MisshapedEffect,
+} from './effectShape'
 export { addExpectedFields } from './addExpectedFields'
 export { DND35_CORE_SKILLS, type CoreSkill } from './dnd35Skills'

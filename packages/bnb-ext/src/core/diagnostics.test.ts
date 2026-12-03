@@ -42,6 +42,8 @@ describe('computeDiagnostics', () => {
   it('surfaces bnb-core calculation errors as diagnostics', async () => {
     vi.resetModules()
     vi.doMock('bnb-core', () => ({
+      findMisshapedEffects: vi.fn(() => []),
+      formatMisshapedEffect: vi.fn(),
       formatSkillPointMismatch: vi.fn(),
       getSkillPointMismatch: vi.fn(() => undefined),
       updateCalculatedFields: () => {
@@ -95,5 +97,21 @@ describe('computeDiagnostics', () => {
 `
 
     expect(computeDiagnostics(content)).toEqual([])
+  })
+})
+
+describe('computeDiagnostics effect shape', () => {
+  it('warns on an effect missing its outer brackets, at the effects list', () => {
+    const content = `character:
+  special:
+    feats:
+      - [Lightning Reflexes, level: 1, [combat.saves.reflex, 2]]
+`
+    const diagnostics = computeDiagnostics(content)
+    expect(diagnostics).toHaveLength(1)
+    expect(diagnostics[0]?.severity).toBe('warning')
+    expect(diagnostics[0]?.message).toContain('[[combat.saves.reflex, ...]]')
+    expect(diagnostics[0]?.range.startLine).toBe(4)
+    expect(diagnostics[0]?.range.startCol).toBe(40)
   })
 })
