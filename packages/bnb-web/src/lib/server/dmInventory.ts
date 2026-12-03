@@ -19,7 +19,8 @@ import {
 	getAuraStrength,
 	inventoryLocations,
 	nextFreeItemId,
-	parsePriceGp
+	parsePriceGp,
+	resolveItemMetadata
 } from '$lib/inventory';
 import { listCharacterFiles, serializeCharacter } from './characters';
 import {
@@ -72,6 +73,13 @@ export interface SaveItemRequest {
 	item: ItemInput;
 	metadata: ItemMetadata;
 	/**
+	 * File the item under this standard item (see ItemTemplate). The template is
+	 * created if the key is new, otherwise updated from the shared fields of
+	 * `metadata`, so every item using it changes together. The ID's own entry
+	 * then keeps only origin and notes. Null or absent keeps the item standalone.
+	 */
+	templateKey?: string | null;
+	/**
 	 * When the chosen ID already has DM notes that no row points at, link the
 	 * item to those notes (keeping them as they are) instead of refusing.
 	 */
@@ -115,6 +123,7 @@ interface RowHolder {
 }
 
 const LOCATION_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+const TEMPLATE_KEY_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const AURA_STRENGTHS = new Set(['none', 'faint', 'moderate', 'strong', 'overwhelming']);
 
 async function loadParty(party: string): Promise<PartySnapshot> {
@@ -241,6 +250,18 @@ function checkMetadata(input: ItemMetadata): ItemMetadata {
 	};
 }
 
+function checkTemplateKey(value: string | null | undefined): string | null {
+	const key = cleanText(value, 'Standard item');
+	if (!key) return null;
+	if (!TEMPLATE_KEY_PATTERN.test(key)) {
+		throw new InventoryEditError(
+			`Standard item "${key}" should be lower-case words joined by hyphens, like "silver-arrow"`,
+			400
+		);
+	}
+	return key;
+}
+
 function parseDetailLines(details: string): Record<string, string> {
 	const entries: Record<string, string> = {};
 	for (const line of String(details ?? '').split('\n')) {
@@ -335,6 +356,7 @@ function applySave(
 	const target = findCharacter(snapshot, item.slug);
 	const location = checkLocation(item.location);
 	const metadata = checkMetadata(request.metadata);
+	const templateKey = checkTemplateKey(request.templateKey);
 	const previousId = source ? rowId(source.row) : null;
 
 	// Settle the ID before touching anything.
@@ -363,7 +385,8 @@ function applySave(
 			const existing = snapshot.metadata.items[id];
 			if (existing) {
 				if (!request.linkExistingMetadata) {
-					const label = existing.description ? `"${existing.description}"` : 'an unnamed item';
+					const description = resolveItemMetadata(existing, snapshot.metadata.templates).description;
+					const label = description ? `"${description}"` : 'an unnamed item';
 					throw new InventoryEditError(
 						`ID ${id} isn't on any character, but the DM notes already describe it as ${label}. ` +
 							'Linking keeps those notes as they are and ignores the notes in this form' +
@@ -412,7 +435,21 @@ function applySave(
 	if (!linkedExistingMetadata) {
 		if (previousId !== null && previousId !== id)
 			renumberMetadata(snapshot.metadata, previousId, id);
-		snapshot.metadata.items[id] = metadata;
+		if (templateKey) {
+			snapshot.metadata.templates[templateKey] = {
+				description: metadata.description || cleanText(item.name, 'Name'),
+				marketValue: metadata.marketValue,
+				auraStrength: metadata.auraStrength,
+				auraType: metadata.auraType
+			};
+			snapshot.metadata.items[id] = {
+				template: templateKey,
+				origin: metadata.origin,
+				dmNotes: metadata.dmNotes
+			};
+		} else {
+			snapshot.metadata.items[id] = metadata;
+		}
 	}
 	snapshot.metadata.nextId = Math.max(Number(snapshot.metadata.nextId) || 1, id + 1);
 

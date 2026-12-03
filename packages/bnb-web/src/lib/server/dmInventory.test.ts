@@ -136,6 +136,54 @@ describe.sequential('DM inventory editing', () => {
 		});
 	});
 
+	describe('standard items', () => {
+		it('stores shared fields once and lets several IDs point at them', async () => {
+			const arrows = (id: number | null, origin: string) =>
+				addInventoryItem(PARTY, {
+					item: item({ name: 'Silver Arrow', category: 'ammo', tags: [], details: '', id }),
+					metadata: meta({ description: 'Arrows', marketValue: 2, origin }),
+					templateKey: 'silver-arrow'
+				});
+			const first = await arrows(null, 'Crypt');
+			const second = await arrows(null, 'Shop');
+
+			const metadata = await readMetadata();
+			expect(metadata.templates['silver-arrow']).toMatchObject({
+				description: 'Arrows',
+				marketValue: 2
+			});
+			expect(metadata.items[first.id]).toEqual({
+				template: 'silver-arrow',
+				origin: 'Crypt',
+				dmNotes: ''
+			});
+			expect(metadata.items[second.id]).toMatchObject({ origin: 'Shop' });
+			expect(Object.keys(metadata.templates)).toEqual(['silver-arrow']);
+		});
+
+		it('changes every user when the standard item is edited, and rejects bad keys', async () => {
+			const { id } = await addInventoryItem(PARTY, {
+				item: item(),
+				metadata: meta({ marketValue: 5 }),
+				templateKey: 'wand'
+			});
+			await expect(
+				addInventoryItem(PARTY, { item: item(), metadata: meta(), templateKey: 'Bad Key' })
+			).rejects.toThrow(/lower-case/);
+			expect((await readMetadata()).templates.wand.marketValue).toBe(5);
+
+			const row = (await readCharacter('ryan-landorf')).character.inventory.pack.findIndex(
+				(r: unknown[]) => r[4] === id
+			);
+			await updateInventoryItem(
+				PARTY,
+				{ slug: 'ryan-landorf', location: 'pack', index: row, id, name: 'Wand of Magic Missile' },
+				{ item: item({ id }), metadata: meta({ marketValue: 9 }), templateKey: 'wand' }
+			);
+			expect((await readMetadata()).templates.wand.marketValue).toBe(9);
+		});
+	});
+
 	describe('adding items', () => {
 		it('adds a row with the next free ID, its props, and DM notes', async () => {
 			const result = await addInventoryItem(PARTY, {

@@ -11,6 +11,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import * as yaml from 'js-yaml';
 import { partyDir } from './parties';
+import { resolveItemMetadata } from '$lib/inventory';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type YAMLData = Record<string, any>;
@@ -33,17 +34,32 @@ export interface ItemMetadata {
 }
 
 /**
+ * A standard item defined once (silver arrows, a belt of giant strength +2) and
+ * shared by every item ID that names it. Only the fields an instance does not
+ * own live here: `origin` and `dmNotes` always belong to the individual item.
+ */
+export type ItemTemplate = Pick<
+	ItemMetadata,
+	'description' | 'marketValue' | 'auraStrength' | 'auraType'
+>;
+
+/** An ID's entry: everything, or just origin/notes plus the template that supplies the rest. */
+export type StoredItemMetadata = Partial<ItemMetadata> & { template?: string };
+
+/**
  * Complete DM metadata structure
  */
 export interface DMMetadata {
 	nextId: number;
-	items: Record<number, ItemMetadata>;
+	/** The reference list of standard items, by key such as `silver-arrow`. */
+	templates: Record<string, ItemTemplate>;
+	items: Record<number, StoredItemMetadata>;
 	itemMapping: Record<string, number>; // "pcName/location/index" -> itemId
 }
 
 /** Metadata for a party with nothing recorded yet. */
 function emptyMetadata(): DMMetadata {
-	return { nextId: 1, items: {}, itemMapping: {} };
+	return { nextId: 1, templates: {}, items: {}, itemMapping: {} };
 }
 
 /** Notes for an item the DM hasn't described yet. */
@@ -65,6 +81,7 @@ function parseMetadata(raw: string): DMMetadata {
 	}
 	return {
 		nextId: data.nextId ?? 1,
+		templates: data.templates ?? {},
 		items: data.items ?? {},
 		itemMapping: data.itemMapping ?? {}
 	};
@@ -118,6 +135,8 @@ export async function saveDMMetadata(party: string, metadata: DMMetadata): Promi
 	const yamlContent = yaml.dump(
 		{
 			nextId: metadata.nextId,
+			// Left out while empty so parties not using templates keep their file as is.
+			...(Object.keys(metadata.templates).length > 0 ? { templates: metadata.templates } : {}),
 			items: metadata.items,
 			itemMapping: metadata.itemMapping
 		},
@@ -171,7 +190,8 @@ export function getOrCreateItemId(
  * Get metadata for an item ID
  */
 export function getItemMetadata(itemId: number, metadata: DMMetadata): ItemMetadata | null {
-	return metadata.items[itemId] ?? null;
+	const stored = metadata.items[itemId];
+	return stored ? resolveItemMetadata(stored, metadata.templates) : null;
 }
 
 /**

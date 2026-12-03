@@ -10,8 +10,8 @@ import {
 
 /**
  * DM inventory changes. Body: `{ action, ... }` as JSON.
- * - `add`: `{ item, metadata, linkExistingMetadata? }`
- * - `update`: `{ ref, item, metadata, linkExistingMetadata? }`
+ * - `add`: `{ item, metadata, templateKey?, linkExistingMetadata? }`
+ * - `update`: `{ ref, item, metadata, templateKey?, linkExistingMetadata? }`
  * - `assignMissingIds`: no other fields
  */
 export async function POST({ request, params }) {
@@ -57,6 +57,7 @@ function toSaveRequest(body: Partial<SaveItemRequest>): SaveItemRequest {
 	return {
 		item: { ...body.item, tags: Array.isArray(body.item.tags) ? body.item.tags : [] },
 		metadata: body.metadata,
+		templateKey: typeof body.templateKey === 'string' ? body.templateKey : null,
 		linkExistingMetadata: body.linkExistingMetadata === true
 	};
 }

@@ -13,11 +13,21 @@
 		metadataDescriptions: Record<number, string>;
 		nextId: number;
 	}
+
+	/** A standard item from the party's reference list, with how many IDs use it. */
+	export interface EditorTemplate {
+		key: string;
+		description: string;
+		marketValue: number;
+		auraStrength: string;
+		auraType: string;
+		usedBy: number;
+	}
 </script>
 
 <script lang="ts">
 	import { base } from '$app/paths';
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { InventoryItem } from '$lib/inventory';
 
@@ -26,13 +36,18 @@
 		characters: EditorCharacter[];
 		categories: string[];
 		idContext: IdContext;
+		templates: EditorTemplate[];
 		/** The row being edited, or null to add a new item. */
 		item: InventoryItem | null;
 		onDone: (message: string) => void;
 		onCancel: () => void;
 	}
 
-	let { party, characters, categories, idContext, item, onDone, onCancel }: Props = $props();
+	let { party, characters, categories, idContext, templates, item, onDone, onCancel }: Props =
+		$props();
+
+	/** Select value meaning "type a new one" for locations and standard items. */
+	const NEW = '__new__';
 
 	const AURA_STRENGTHS = ['none', 'faint', 'moderate', 'strong', 'overwhelming'];
 	const AURA_TYPES = [
@@ -65,7 +80,8 @@
 		auraStrength: item?.auraStrength ?? 'none',
 		auraType: item?.auraType ?? 'universal',
 		origin: item?.origin ?? '',
-		dmNotes: item?.dmNotes ?? ''
+		dmNotes: item?.dmNotes ?? '',
+		templateChoice: item?.templateKey ?? ''
 	}));
 	/** The row as the page showed it, for the server's stale-page check. */
 	const original = untrack(() =>
@@ -85,7 +101,11 @@
 	);
 
 	let slug = $state(seed.slug);
-	let location = $state(seed.location);
+	let locationChoice = $state(seed.location);
+	let newLocation = $state('');
+	let templateChoice = $state(seed.templateChoice);
+	let newTemplateKey = $state('');
+	let nameInput: HTMLInputElement | undefined = $state();
 	let idText = $state(seed.idText);
 	let name = $state(seed.name);
 	let quantity = $state(seed.quantity);
@@ -106,7 +126,10 @@
 	$effect.pre(() => {
 		const first = characters[0];
 		slug = item?.slug ?? first?.slug ?? '';
-		location = item?.location ?? first?.locations[0] ?? 'equipped';
+		locationChoice = item?.location ?? first?.locations[0] ?? NEW;
+		newLocation = '';
+		templateChoice = item?.templateKey ?? '';
+		newTemplateKey = '';
 		idText = item && item.itemId > 0 ? String(item.itemId) : '';
 		name = item?.description ?? '';
 		quantity = item?.quantity ?? 1;
@@ -125,6 +148,43 @@
 
 	const originalId = original?.ref.id ?? null;
 	const locationOptions = $derived(characters.find((c) => c.slug === slug)?.locations ?? []);
+	// Changing character can leave the old choice meaningless; fall back to that
+	// character's first location, or to typing one when they have none.
+	const shownLocation = $derived(
+		locationChoice === NEW || locationOptions.includes(locationChoice)
+			? locationChoice
+			: (locationOptions[0] ?? NEW)
+	);
+	const location = $derived(
+		shownLocation === NEW
+			? newLocation.trim().toLowerCase().replace(/\s+/g, '-')
+			: shownLocation
+	);
+
+	function slugify(text: string): string {
+		return text
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-+|-+$/g, '');
+	}
+	const suggestedTemplateKey = $derived(slugify(name));
+	const templateKey = $derived(
+		templateChoice === NEW ? newTemplateKey.trim() || suggestedTemplateKey : templateChoice
+	);
+	const chosenTemplate = $derived(templates.find((t) => t.key === templateChoice));
+
+	/** Picking a standard item fills in what it defines; the DM can still adjust it for everyone. */
+	function chooseTemplate(choice: string) {
+		templateChoice = choice;
+		const picked = templates.find((t) => t.key === choice);
+		if (!picked) return;
+		description = picked.description;
+		marketValue = picked.marketValue;
+		auraStrength = picked.auraStrength;
+		auraType = picked.auraType;
+	}
+
+	onMount(() => nameInput?.focus());
 
 	/** How the typed ID stands: blocks saving only when the server would refuse it anyway. */
 	const idStatus = $derived.by((): { kind: 'ok' | 'warn' | 'error'; text: string } => {
@@ -180,6 +240,7 @@
 					.filter(Boolean),
 				details
 			},
+			templateKey: templateKey || null,
 			metadata: {
 				description,
 				marketValue: Number(marketValue),
@@ -200,6 +261,10 @@
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
 		if (idStatus.kind === 'error') return;
+		if (!location) {
+			error = 'Give the new location a name.';
+			return;
+		}
 		saving = true;
 		error = null;
 		try {
@@ -230,7 +295,14 @@
 	}
 </script>
 
-<form class="item-editor" onsubmit={save} aria-label={original ? 'Edit item' : 'Add item'}>
+<form
+	class="item-editor"
+	onsubmit={save}
+	onkeydown={(event) => {
+		if (event.key === 'Escape' && !saving) onCancel();
+	}}
+	aria-label={original ? 'Edit item' : 'Add item'}
+>
 	<header>
 		<h3>{original ? `Edit "${original.ref.name}"` : 'Add item'}</h3>
 		{#if original?.legacyPrice}
@@ -253,13 +325,34 @@
 		</label>
 		<label>
 			Location
-			<input name="location" bind:value={location} list="editor-locations" required />
-			<datalist id="editor-locations">
+			<select
+				name="location"
+				value={shownLocation}
+				onchange={(event) => (locationChoice = event.currentTarget.value)}
+			>
 				{#each locationOptions as option (option)}
-					<option value={option}></option>
+					<option value={option}>{option}</option>
 				{/each}
-			</datalist>
+				<option value={NEW}>Add another location…</option>
+			</select>
 		</label>
+		{#if shownLocation === NEW}
+			<label>
+				New location
+				<input
+					name="newLocation"
+					bind:value={newLocation}
+					placeholder="bag-of-holding"
+					aria-describedby="editor-new-location-hint"
+					required
+				/>
+				<span id="editor-new-location-hint" class="hint"
+					>Lower-case words joined by hyphens{location && location !== newLocation.trim()
+						? `; saved as "${location}"`
+						: ''}.</span
+				>
+			</label>
+		{/if}
 		<label class="id-field">
 			Item ID
 			<input
@@ -275,7 +368,7 @@
 		</label>
 		<label class="wide">
 			Name
-			<input name="name" bind:value={name} required />
+			<input name="name" bind:value={name} bind:this={nameInput} required />
 		</label>
 		<label>
 			Quantity
@@ -313,6 +406,39 @@
 
 	<fieldset>
 		<legend>DM notes (not on the player's sheet)</legend>
+		<label class="wide">
+			Standard item
+			<select
+				name="template"
+				value={templateChoice}
+				onchange={(event) => chooseTemplate(event.currentTarget.value)}
+			>
+				<option value="">None (this item only)</option>
+				{#each templates as template (template.key)}
+					<option value={template.key}>{template.description || template.key}</option>
+				{/each}
+				<option value={NEW}>New standard item from this…</option>
+			</select>
+			{#if templateChoice === NEW}
+				<input
+					name="templateKey"
+					bind:value={newTemplateKey}
+					placeholder={suggestedTemplateKey || 'silver-arrow'}
+					aria-label="Standard item key"
+				/>
+				<span class="hint"
+					>Other IDs can then share this description, value and aura. Key: <code
+						>{templateKey || '…'}</code
+					></span
+				>
+			{:else if chosenTemplate}
+				<span class="hint"
+					>Description, value and aura are shared by {chosenTemplate.usedBy}
+					{chosenTemplate.usedBy === 1 ? 'item' : 'items'}; changing them here changes all. Origin
+					and notes stay with this item.</span
+				>
+			{/if}
+		</label>
 		<label class="wide">
 			True description
 			<input name="description" bind:value={description} />

@@ -114,7 +114,7 @@ test.describe('editing the DM inventory', () => {
 
 		const editor = page.getByRole('form', { name: 'Add item' });
 		await editor.getByLabel('Character').selectOption({ label: 'Runa Frostwhisper' });
-		await editor.getByLabel('Location').fill('pack');
+		await editor.getByLabel('Location', { exact: true }).selectOption('pack');
 		await editor.getByLabel('Name', { exact: true }).fill('Cloak of Resistance +1');
 		await editor.getByLabel('Category').fill('gear');
 		await editor.getByLabel('Weight (each)').fill('1');

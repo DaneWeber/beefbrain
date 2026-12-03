@@ -9,6 +9,7 @@ import { dmMetadataPath, loadDMMetadata, saveDMMetadata, type DMMetadata } from 
 function metadataFor(description: string, dmNotes: string): DMMetadata {
 	return {
 		nextId: 2,
+		templates: {},
 		items: {
 			1: {
 				description,
@@ -79,14 +80,24 @@ describe('party-scoped DM metadata', () => {
 	});
 
 	it('returns empty metadata for a party that has none', async () => {
-		expect(await loadDMMetadata('beefy-boys')).toEqual({ nextId: 1, items: {}, itemMapping: {} });
+		expect(await loadDMMetadata('beefy-boys')).toEqual({
+			nextId: 1,
+			templates: {},
+			items: {},
+			itemMapping: {}
+		});
 	});
 
 	it('returns empty metadata rather than throwing on an unreadable file', async () => {
 		await mkdir(join(partiesRoot, 'beefy-boys', 'dm'), { recursive: true });
 		await writeFile(dmMetadataPath('beefy-boys'), ': not: valid: yaml:', 'utf-8');
 
-		expect(await loadDMMetadata('beefy-boys')).toEqual({ nextId: 1, items: {}, itemMapping: {} });
+		expect(await loadDMMetadata('beefy-boys')).toEqual({
+			nextId: 1,
+			templates: {},
+			items: {},
+			itemMapping: {}
+		});
 	});
 
 	it('refuses to read or write outside the parties root', async () => {

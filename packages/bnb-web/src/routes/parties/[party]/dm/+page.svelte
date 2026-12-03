@@ -6,6 +6,7 @@
 	import {
 		extractAllInventoryItems,
 		getInventorySummary,
+		resolveItemMetadata,
 		inventoryLocations
 	} from '$lib/inventory';
 
@@ -521,11 +522,20 @@
 							name: charName(c),
 							locations: inventoryLocations(c.inventory)
 						})),
+						templates: Object.entries(dmMetadata.templates ?? {}).map(([key, template]) => ({
+							key,
+							description: String(template?.description ?? ''),
+							marketValue: Number(template?.marketValue) || 0,
+							auraStrength: String(template?.auraStrength ?? 'none'),
+							auraType: String(template?.auraType ?? 'universal')
+						})),
 						metadataNextId: Number(dmMetadata.nextId) || 1,
 						metadataDescriptions: Object.fromEntries(
 							Object.entries(dmMetadata.items).map(([id, meta]) => [
 								Number(id),
-								String(meta?.description ?? '')
+								String(
+									resolveItemMetadata(meta ?? {}, dmMetadata.templates).description ?? ''
+								)
 							])
 						)
 					}}
