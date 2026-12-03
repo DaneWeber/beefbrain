@@ -1,4 +1,4 @@
-nextId: 246
+nextId: 315
 items:
   '1':
     description: Heward's Handy Haversack
@@ -1713,6 +1713,489 @@ items:
     marketValue: 20
     auraStrength: none
     auraType: none
+    origin: ''
+    dmNotes: ''
+  '246':
+    description: Backpack
+    marketValue: 2
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '247':
+    description: Bedroll
+    marketValue: 0.1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '248':
+    description: Clothes Spare Explorers
+    marketValue: 10
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '249':
+    description: Towel
+    marketValue: 0.4
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '250':
+    description: Soap Bar
+    marketValue: 0.5
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '251':
+    description: Candles
+    marketValue: 0.01
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '252':
+    description: Flint and Steel
+    marketValue: 1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '253':
+    description: Silk Rope 50 ft
+    marketValue: 10
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '254':
+    description: Sack (empty)
+    marketValue: 0.1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '255':
+    description: Flask Pint (empty)
+    marketValue: 0.03
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '256':
+    description: Torch
+    marketValue: 0.01
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '257':
+    description: Chalk Piece
+    marketValue: 0.01
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '258':
+    description: Books in Undercommon
+    marketValue: 0
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '259':
+    description: Flute reed MW
+    marketValue: 100
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '260':
+    description: Mirror small steel
+    marketValue: 10
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '261':
+    description: Bell small
+    marketValue: 1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '262':
+    description: Vial Anti-toxin
+    marketValue: 50
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '263':
+    description: Giant's sack
+    marketValue: 0
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '264':
+    description: Giant's head
+    marketValue: 0
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '265':
+    description: Giant's heart
+    marketValue: 0
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '266':
+    description: Map of path through Underdark
+    marketValue: 0
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '267':
+    description: Potion Cure Moderate Wounds
+    marketValue: 300
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '268':
+    description: Potion Endure Elements
+    marketValue: 50
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '269':
+    description: Potion Remove Fear
+    marketValue: 50
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '270':
+    description: Potion Lesser Restoration
+    marketValue: 300
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '271':
+    description: Potion Remove Paralysis
+    marketValue: 300
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '272':
+    description: Potion Glibness (1 used)
+    marketValue: 300
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '273':
+    description: Spell Component Pouch backup
+    marketValue: 5
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '274':
+    description: Spellbook A
+    marketValue: 15
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '275':
+    description: Spellbook B
+    marketValue: 15
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '276':
+    description: Spellbook C
+    marketValue: 15
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '277':
+    description: Spell Component Kit
+    marketValue: 50
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '278':
+    description: Ink vial
+    marketValue: 8
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '279':
+    description: Parchment
+    marketValue: 0.2
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '280':
+    description: Inkpen
+    marketValue: 0.1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '281':
+    description: Pearl (for identification)
+    marketValue: 100
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '282':
+    description: Bedroll
+    marketValue: 0.1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '283':
+    description: Clothes Explorers
+    marketValue: 10
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '284':
+    description: Towel
+    marketValue: 0.4
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '285':
+    description: Soap Bar
+    marketValue: 0.5
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '286':
+    description: Candles
+    marketValue: 0.01
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '287':
+    description: Flint and Steel
+    marketValue: 1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '288':
+    description: Rations Trail 5 days
+    marketValue: 0.5
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '289':
+    description: Waterskin 1 day
+    marketValue: 1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '290':
+    description: Rope Silk 50 ft
+    marketValue: 10
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '291':
+    description: Sack (empty)
+    marketValue: 0.1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '292':
+    description: Flask Pint (empty)
+    marketValue: 0.03
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '293':
+    description: Torch
+    marketValue: 0.01
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '294':
+    description: Chalk Piece
+    marketValue: 0.01
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '295':
+    description: Scroll Lesser Planar Binding
+    marketValue: 1125
+    auraStrength: moderate
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '296':
+    description: Mithril Breastplate MW
+    marketValue: 4200
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '297':
+    description: +1 Composite Shortbow
+    marketValue: 2400
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '298':
+    description: Dagger
+    marketValue: 2
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '299':
+    description: Throwing Axe
+    marketValue: 8
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '300':
+    description: Arrows
+    marketValue: 0.05
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '301':
+    description: Arrows Cold Iron
+    marketValue: 0.1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '302':
+    description: Arrows Silvered
+    marketValue: 2.05
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '303':
+    description: Traveler's Outfit
+    marketValue: 2
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '304':
+    description: Wand of Cure Light Wounds (50 charges)
+    marketValue: 750
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '305':
+    description: Cold Weather Outfit
+    marketValue: 8
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '306':
+    description: Backpack
+    marketValue: 2
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '307':
+    description: Bedroll
+    marketValue: 0.1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '308':
+    description: Fishhook
+    marketValue: 0.1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '309':
+    description: Lantern Bullseye
+    marketValue: 12
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '310':
+    description: Oil Smokeless 1 pint
+    marketValue: 0.1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '311':
+    description: Iron Pot
+    marketValue: 0.5
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '312':
+    description: Waterskin
+    marketValue: 1
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '313':
+    description: Silk Rope 50 ft
+    marketValue: 10
+    auraStrength: none
+    auraType: universal
+    origin: ''
+    dmNotes: ''
+  '314':
+    description: Sewing Needle
+    marketValue: 0.5
+    auraStrength: none
+    auraType: universal
     origin: ''
     dmNotes: ''
 itemMapping:
