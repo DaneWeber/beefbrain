@@ -38,7 +38,7 @@ character:
       full-bab: +13/+8/+3
       melee:
         _: [19, {bab: 13, str: 6}]
-        frost-brand-greatsword+3: [22, 2d6+12+1d6 cold, 19-20/x2, {_: 19, enhancement: 3}, {slashing: 2d6, cold: 1d6, str-half-again: 9, enhancement: 3}, [greatsword, 2-hand, frost]]
+        bastard-sword-2-shocking-burst: [22, 1d10+10+1d6 electricity, 17-20/x2, {_: 19, enhancement: 2, weapon-focus: 1}, {slashing: 1d10, electricity: 1d6, str: 6, enhancement: 2, weapon-specialization: 2}, {base: 19-20/x2, crit-range: x2}, [bastard-sword, shocking-burst, +1d10-electricity-on-crit]]
         dagger: [19, 1d4+6, 19-20/x2, _: 19, {piercing: 1d4, str: 6}, [dagger]]
         lion-shield: [13, 2d6, x2, bab: 13, biting-piercing-slashing: 2d6, [shield, 3/day]]
       ranged:
@@ -133,7 +133,6 @@ character:
     equipped:
       - [Dagger, 1, weapon, 1 lb, 208, {damage: 1d4, crit: 19-20/x2}]
       - [Bastard Sword +2 Giant-Bane, 1, weapon, 6 lbs, 209, {damage: 1d10, crit: 19-20/x2, enhancement: 2, bane: giant}]
-      - [Frost Brand Greatsword +3, 1, weapon, 6 lbs, 210, {damage: 2d6+1d6 cold, crit: 19-20/x2, enhancement: 3, frost: true}, [party-loot]]
       - [Mithril Plate of Speed +1, 1, armor, 20 lbs, 211, {ac: 9, max-dex: 3, acp: -2, asfc: 15%, haste: 10 rounds/day}, [combat-defense, body-slot, medium-armor]]
       - [Lion Shield +2, 1, shield, 15 lbs, 212, {ac: 4, acp: -2, attack: "3/day, 2d6"}, [combat-defense, other-slot]]
       - [MW Mighty +4 Composite Long Bow, 1, weapon, 3 lbs, 213, {damage: 1d8, crit: x3, mighty: 4}, [mw]]
@@ -149,6 +148,7 @@ character:
       - [Vigor, 5, potion, 0.1 lbs, 223]
       - [Ornate Iron Key, 1, gear, 0.25 lbs, 224]
       - [Belt of Giant's Strength +4, 1, gear, 1 lb, 225, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
+      - [Bastard Sword +2 Shocking Burst, 1, weapon, 6 lbs, 355, {damage: 1d10, crit: 19-20/x2, enhancement: 2, shocking-burst: +1d6 electricity (+1d10 on crit)}, [magic]]
     pack:
       - [Backpack, 1, container, 2 lbs, 226]
       - [Bedroll, 1, gear, 5 lbs, 227]

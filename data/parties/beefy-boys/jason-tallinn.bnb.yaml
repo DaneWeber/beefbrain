@@ -183,6 +183,11 @@ character:
       - Druidic
       - Sylvan
       - Elvish
+  inventory:
+    equipped:
+      - [Wildling Clasp, 2, gear, 0 lbs, 359, [magic, throat-slot]]
+      - [Druid's Vestments, 1, gear, 0 lbs, 360, [magic, torso-slot]]
+      - [Wand of Tiger's Tooth (20 charges), 1, wand, 0.1 lbs, 361, [magic]]
   notes:
     point-buy: 28
     quarterstaff-2: Contains mass Bull's Strength

@@ -1,4 +1,4 @@
-nextId: 315
+nextId: 362
 items:
   '1':
     description: Heward's Handy Haversack
@@ -29,26 +29,26 @@ items:
     origin: ''
     dmNotes: ''
   '5':
-    description: Weapon Crystal Energy Assault Greater (Acid)
-    marketValue: 3000
+    description: Weapon Crystal Energy Assault Lesser (Acid)
+    marketValue: 2000
     auraStrength: moderate
     auraType: conjuration
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Downgraded from Greater at Mercane for 1,000 gp credit (2026-12).'
   '6':
-    description: Weapon Crystal Energy Assault Greater (Shocking)
-    marketValue: 3000
+    description: Weapon Crystal Energy Assault Lesser (Shocking)
+    marketValue: 2000
     auraStrength: moderate
     auraType: evocation
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Downgraded from Greater at Mercane for 1,000 gp credit (2026-12).'
   '7':
-    description: Weapon Crystal Energy Assault Greater (Fire)
-    marketValue: 3000
+    description: Weapon Crystal Energy Assault Lesser (Fire)
+    marketValue: 2000
     auraStrength: moderate
     auraType: evocation
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Downgraded from Greater at Mercane for 1,000 gp credit (2026-12).'
   '8':
     description: Dagger
     marketValue: 2
@@ -76,7 +76,7 @@ items:
     auraStrength: moderate
     auraType: transmutation
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Traded in to Mercane for 2,550 gp credit (2026-12).'
   '12':
     description: Arrows
     marketValue: 0.05
@@ -104,7 +104,7 @@ items:
     auraStrength: faint
     auraType: abjuration
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Traded in to Mercane for 1,500 gp credit (2026-12).'
   '16':
     description: Gloves of Dexterity +2
     marketValue: 4000
@@ -146,7 +146,7 @@ items:
     auraStrength: faint
     auraType: transmutation
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Traded in to Mercane for 1,875 gp credit (2026-12).'
   '22':
     description: Flask Holy Water
     marketValue: 25
@@ -244,7 +244,7 @@ items:
     auraStrength: faint
     auraType: conjuration
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Traded in to Mercane for 4,725 gp credit (2026-12).'
   '36':
     description: Holy Symbol golden (Pelor)
     marketValue: 100
@@ -328,7 +328,7 @@ items:
     auraStrength: faint
     auraType: transmutation
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Given by Surfeit to Illigrim (Mercane spreadsheet, 2026-12).'
   '48':
     description: Everburning Candle
     marketValue: 0
@@ -545,7 +545,7 @@ items:
     auraStrength: moderate
     auraType: transmutation
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Traded in to Mercane for 6,750 gp credit (2026-12).'
   '79':
     description: Clothes Artisan Outfit
     marketValue: 0
@@ -615,7 +615,7 @@ items:
     auraStrength: moderate
     auraType: evocation
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Traded in to Mercane for 16,875 gp credit (2026-12).'
   '89':
     description: Spells copied into spellbook
     marketValue: 0
@@ -688,11 +688,11 @@ items:
     dmNotes: ''
   '99':
     description: Light Crossbow
-    marketValue: 0
+    marketValue: 35
     auraStrength: none
     auraType: none
     origin: ''
-    dmNotes: ''
+    dmNotes: Traded in to Mercane for 17.5 gp credit (2026-12).
   '100':
     description: Bolts
     marketValue: 0
@@ -1322,7 +1322,7 @@ items:
     auraStrength: moderate
     auraType: conjuration
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Traded in to Mercane for 6,240 gp credit (2026-12).'
   '190':
     description: Mithril Breastplate MW
     marketValue: 4200
@@ -1469,7 +1469,7 @@ items:
     auraStrength: strong
     auraType: evocation
     origin: ''
-    dmNotes: ''
+    dmNotes: 'Traded in to Mercane for 40,856.25 gp credit (2026-12).'
   '211':
     description: Mithril Plate of Speed +1
     marketValue: 26500
@@ -2197,6 +2197,335 @@ items:
     auraStrength: none
     auraType: universal
     origin: ''
+    dmNotes: ''
+  '315':
+    description: Sun Blade
+    marketValue: 51000
+    auraStrength: overwhelming
+    auraType: evocation
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '316':
+    description: Oathbow
+    marketValue: 25600
+    auraStrength: overwhelming
+    auraType: evocation
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03.
+  '317':
+    description: Ring of Protection +2
+    marketValue: 8000
+    auraStrength: strong
+    auraType: abjuration
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '318':
+    description: Weapon Crystal Energy Assault Lesser (Acid)
+    marketValue: 2000
+    auraStrength: moderate
+    auraType: conjuration
+    origin: Purchased from Mercane
+    dmNotes: 'On order from Mercane; not yet delivered as of 2026-12-03. Spreadsheet: "already accounted for" (no charge).'
+  '319':
+    description: Dusty Rose Ioun Stone (+1 insight AC)
+    marketValue: 5000
+    auraStrength: strong
+    auraType: abjuration
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '320':
+    description: Ring of Force Shield
+    marketValue: 8500
+    auraStrength: strong
+    auraType: evocation
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03.
+  '321':
+    description: Bottled Air
+    marketValue: 7000
+    auraStrength: moderate
+    auraType: transmutation
+    origin: Purchased from Mercane
+    dmNotes: 'Party loot, bought with party trade-in credit.'
+  '322':
+    description: Wand of Cure Light Wounds (50 charges)
+    marketValue: 750
+    auraStrength: faint
+    auraType: conjuration
+    origin: Purchased from Mercane
+    dmNotes: 'Party loot, bought with party trade-in credit.'
+  '323':
+    description: Rapier +3
+    marketValue: 18320
+    auraStrength: strong
+    auraType: evocation
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03.
+  '324':
+    description: Fiendslayer Crystal
+    marketValue: 5000
+    auraStrength: moderate
+    auraType: conjuration
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03.
+  '325':
+    description: Truedeath Crystal
+    marketValue: 10000
+    auraStrength: strong
+    auraType: conjuration
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03.
+  '326':
+    description: Third Eye Freedom
+    marketValue: 2600
+    auraStrength: faint
+    auraType: abjuration
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03.
+  '327':
+    description: Mask of Mental Armor
+    marketValue: 4000
+    auraStrength: moderate
+    auraType: abjuration
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03.
+  '328':
+    description: Spell Storing Arrows (white/green fletching)
+    marketValue: 166.05
+    auraStrength: faint
+    auraType: evocation
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03.
+  '329':
+    description: Spell Storing Shuriken (hexagonal chain-link motif)
+    marketValue: 166.05
+    auraStrength: faint
+    auraType: evocation
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03.
+  '330':
+    description: Talisman of Undying Fortitude
+    marketValue: 8000
+    auraStrength: strong
+    auraType: necromancy
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03.
+  '331':
+    description: Weapon Crystal Energy Assault (Acid)
+    marketValue: 4000
+    auraStrength: moderate
+    auraType: conjuration
+    origin: Purchased from Mercane
+    dmNotes: 'Spreadsheet line "Illigrim swap of Acid Crystal" (Illigrim paid 4,000 gp). Grade not recorded; check.'
+  '332':
+    description: Wand of Detect Secret Doors (30 charges)
+    marketValue: 450
+    auraStrength: faint
+    auraType: divination
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '333':
+    description: Wand of True Strike (5 charges)
+    marketValue: 75
+    auraStrength: faint
+    auraType: divination
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '334':
+    description: Wand of Orb of Sound CL7 (10 charges)
+    marketValue: 4200
+    auraStrength: moderate
+    auraType: conjuration
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '335':
+    description: Third Eye Penetrate
+    marketValue: 8000
+    auraStrength: strong
+    auraType: divination
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '336':
+    description: Githborn Talisman
+    marketValue: 1800
+    auraStrength: moderate
+    auraType: universal
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '337':
+    description: Scroll Benign Transposition
+    marketValue: 25
+    auraStrength: faint
+    auraType: conjuration
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '338':
+    description: Scroll Ebon Eyes
+    marketValue: 25
+    auraStrength: faint
+    auraType: transmutation
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '339':
+    description: Scroll Targeting Ray
+    marketValue: 25
+    auraStrength: faint
+    auraType: divination
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '340':
+    description: Scroll Sonic Blast
+    marketValue: 25
+    auraStrength: faint
+    auraType: evocation
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '341':
+    description: Scroll Cloak Pool
+    marketValue: 150
+    auraStrength: faint
+    auraType: conjuration
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '342':
+    description: Scroll Devil Blight
+    marketValue: 375
+    auraStrength: faint
+    auraType: evocation
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '343':
+    description: Scroll Dolorous Blow
+    marketValue: 375
+    auraStrength: faint
+    auraType: transmutation
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '344':
+    description: Scroll Diamondsteel
+    marketValue: 450
+    auraStrength: faint
+    auraType: transmutation
+    origin: Purchased from Mercane
+    dmNotes: Price includes 50 gp diamond dust.
+  '345':
+    description: Scroll Detect Scrying
+    marketValue: 700
+    auraStrength: faint
+    auraType: divination
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '346':
+    description: Scroll Dragon Breath
+    marketValue: 700
+    auraStrength: faint
+    auraType: evocation
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '347':
+    description: Scroll Assay Spell Resistance
+    marketValue: 700
+    auraStrength: faint
+    auraType: divination
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '348':
+    description: Scroll Body of War
+    marketValue: 2275
+    auraStrength: moderate
+    auraType: transmutation
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '349':
+    description: Scroll Hiss of Sleep
+    marketValue: 2275
+    auraStrength: moderate
+    auraType: enchantment
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '350':
+    description: Scroll Greater Dispelling Screen
+    marketValue: 2275
+    auraStrength: moderate
+    auraType: abjuration
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '351':
+    description: Scroll Mass Make Manifest
+    marketValue: 3000
+    auraStrength: moderate
+    auraType: transmutation
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '352':
+    description: Scroll Mind Blank
+    marketValue: 3000
+    auraStrength: moderate
+    auraType: abjuration
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '353':
+    description: Diamond Dust (50 gp)
+    marketValue: 50
+    auraStrength: none
+    auraType: universal
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '354':
+    description: 'Tuning Fork, Elysium'
+    marketValue: 0
+    auraStrength: none
+    auraType: universal
+    origin: Purchased from Mercane
+    dmNotes: On order from Mercane; not yet delivered as of 2026-12-03. No price on the spreadsheet.
+  '355':
+    description: Bastard Sword +2 Shocking Burst
+    marketValue: 32335
+    auraStrength: overwhelming
+    auraType: evocation
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '356':
+    description: Third Eye Penetrate
+    marketValue: 8000
+    auraStrength: strong
+    auraType: divination
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '357':
+    description: Cloak of Charisma +2
+    marketValue: 4000
+    auraStrength: moderate
+    auraType: transmutation
+    origin: Party loot
+    dmNotes: 'From party loot (Mercane trade-in list ID 1165, "given to Phil") instead of being sold.'
+  '358':
+    description: Ring Gates (pair)
+    marketValue: 40000
+    auraStrength: overwhelming
+    auraType: conjuration
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '359':
+    description: Wildling Clasp
+    marketValue: 4000
+    auraStrength: moderate
+    auraType: transmutation
+    origin: Purchased from Mercane
+    dmNotes: 'One in hand, one on order from Mercane (2026-12-03).'
+  '360':
+    description: 'Druid''s Vestments'
+    marketValue: 10000
+    auraStrength: strong
+    auraType: transmutation
+    origin: Purchased from Mercane
+    dmNotes: ''
+  '361':
+    description: 'Wand of Tiger''s Tooth (20 charges)'
+    marketValue: 1800
+    auraStrength: moderate
+    auraType: transmutation
+    origin: Purchased from Mercane
     dmNotes: ''
 itemMapping:
   Black Stag/equipped/0: 1

@@ -36,6 +36,7 @@ character:
         _: [9, {bab: 6, dex: 2, size: 1}]
         light-crossbow: [9, 1d6, 19-20/x2, _: 9, {}, [crossbow, light, 80ft]]
         dagger: [9, 1d3, 19-20/x2, _: 9, str: 0, [dagger, 10ft]]
+        wand-orb-of-sound: [9, 7d6 sonic, x2, _: 9, {}, [wand, ranged-touch, deafen-1-round-fort-negates, 40ft]]
       grapple: [2, {bab: 6, str: 0, size: -4}]
     defense:
       ac: [15, {base: 10, deflection: 2, dex: 2, size: 1}]
@@ -45,7 +46,7 @@ character:
   movement:
     speed: [15, {base: 20, medium-load: -5}]
     run: [60, base: x4]
-    load: [26.4 lbs, {equipped: 9.4 lbs, pack: 17 lbs}]
+    load: [26.6 lbs, {equipped: 9.6 lbs, pack: 17 lbs}]
     capacity: {light: 25 lbs, medium: 50 lbs, heavy: 75 lbs, lift: 150 lbs, drag: 375 lbs}
   skills:
     _points: [87, {wizard: 75, first-level: 12}]
@@ -147,8 +148,12 @@ character:
       - [Wand Bull's Strength 3rd level (50/50), 1, wand, 0.1 lbs, 85, [magic]]
       - [Spell Component Pouch, 1, gear, 2 lbs, 86]
       - [Sling, 1, weapon, 0.1 lbs, 87, {damage: 1d3, crit: x2, range: 50ft}]
-      - [Wand Lightning Bolt 10th level (50/50), 1, wand, 0.1 lbs, 88, [magic]]
       - [Spells copied into spellbook, 1, gear, 0 lbs, 89]
+      - [Wand of Detect Secret Doors (30 charges), 1, wand, 0.1 lbs, 332, [magic]]
+      - [Wand of True Strike (5 charges), 1, wand, 0.1 lbs, 333, [magic]]
+      - [Wand of Orb of Sound CL7 (10 charges), 1, wand, 0.1 lbs, 334, [magic]]
+      - [Third Eye Penetrate, 1, gear, 0 lbs, 335, [magic, face-slot]]
+      - [Githborn Talisman, 1, gear, 0 lbs, 336, [magic]]
     pack:
       - [Bag of Holding I (250 lbs capacity), 1, container, 15 lbs, 90, [magic]]
       - [Backpack, 1, container, 2 lbs, 91]
@@ -168,6 +173,24 @@ character:
       - [Parchment, 20, supplies, 0.01 lbs, 279]
       - [Inkpen, 2, supplies, 0.1 lbs, 280]
       - [Pearl (for identification), 6, supplies, 0.01 lbs, 281]
+      - [Scroll Benign Transposition, 1, scroll, 0.1 lbs, 337, [magic]]
+      - [Scroll Ebon Eyes, 1, scroll, 0.1 lbs, 338, [magic]]
+      - [Scroll Targeting Ray, 1, scroll, 0.1 lbs, 339, [magic]]
+      - [Scroll Sonic Blast, 1, scroll, 0.1 lbs, 340, [magic]]
+      - [Scroll Cloak Pool, 1, scroll, 0.1 lbs, 341, [magic]]
+      - [Scroll Devil Blight, 1, scroll, 0.1 lbs, 342, [magic]]
+      - [Scroll Dolorous Blow, 1, scroll, 0.1 lbs, 343, [magic]]
+      - [Scroll Diamondsteel, 1, scroll, 0.1 lbs, 344, [magic]]
+      - [Scroll Detect Scrying, 1, scroll, 0.1 lbs, 345, [magic]]
+      - [Scroll Dragon Breath, 1, scroll, 0.1 lbs, 346, [magic]]
+      - [Scroll Assay Spell Resistance, 1, scroll, 0.1 lbs, 347, [magic]]
+      - [Scroll Body of War, 1, scroll, 0.1 lbs, 348, [magic]]
+      - [Scroll Hiss of Sleep, 1, scroll, 0.1 lbs, 349, [magic]]
+      - [Scroll Greater Dispelling Screen, 1, scroll, 0.1 lbs, 350, [magic]]
+      - [Scroll Mass Make Manifest, 1, scroll, 0.1 lbs, 351, [magic]]
+      - [Scroll Mind Blank, 1, scroll, 0.1 lbs, 352, [magic]]
+      - [Diamond Dust (50 gp), 20, supplies, 0 lbs, 353]
+      - ["Tuning Fork, Elysium", 1, gear, 0.1 lbs, 354]
   spells:
     caster-class: wizard
     caster-level: 12

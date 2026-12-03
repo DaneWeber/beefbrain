@@ -13,7 +13,7 @@ character:
     constitution: [14, con: 2]
     intelligence: [10, int: 0]
     wisdom: [18, wis: 4]
-    charisma: [12, cha: 1]
+    charisma: [14, cha: 2, {base: 12, cloak-enhancement: 2}]
   levels:
     xp: 0
     hd: [12, {d8: 9, d4: 3}]
@@ -54,21 +54,21 @@ character:
     _acp: [-6, heavy-load: -6]
     appraise: [0, int: 0]
     balance: [-7, {dex: -1, acp: -6}]
-    bluff: [1, cha: 1]
+    bluff: [2, cha: 2]
     climb: [-8, {str: -2, acp: -6}]
     concentration: [17, {con: 2, ranks: [15, {cleric: 12, mystic-theurge: 3}]}]
     craft: [0, int: 0]
     decipher-script: [.nan, {int: 0, not-trained: .nan}]
-    diplomacy: [6, {cha: 1, ranks: [5, {cleric: 3, mystic-theurge: 2}]}]
+    diplomacy: [7, {cha: 2, ranks: [5, {cleric: 3, mystic-theurge: 2}]}]
     disable-device: [.nan, {int: 0, not-trained: .nan}]
-    disguise: [1, cha: 1]
+    disguise: [2, cha: 2]
     escape-artist: [-7, {dex: -1, acp: -6}]
     forgery: [0, int: 0]
-    gather-information: [1, cha: 1]
-    handle-animal: [.nan, {cha: 1, not-trained: .nan}]
+    gather-information: [2, cha: 2]
+    handle-animal: [.nan, {cha: 2, not-trained: .nan}]
     heal: [4, wis: 4]
     hide: [-7, {dex: -1, acp: -6}]
-    intimidate: [1, cha: 1]
+    intimidate: [2, cha: 2]
     jump: [-8, {str: -2, acp: -6}]
     knowledge-arcana: [5, {int: 0, ranks: [5, cleric: 5]}]
     knowledge-religion: [6, {int: 0, ranks: [6, {cleric: 4, mystic-theurge: 2}]}]
@@ -76,7 +76,7 @@ character:
     listen: [4, wis: 4]
     move-silently: [-7, {dex: -1, acp: -6}]
     open-lock: [.nan, {dex: -1, not-trained: .nan}]
-    perform: [1, cha: 1]
+    perform: [2, cha: 2]
     profession: [.nan, {wis: 4, not-trained: .nan}]
     ride: [1, {dex: -1, ranks: [2, {cleric: 1, mystic-theurge: 3}]}]
     search: [0, int: 0]
@@ -88,7 +88,7 @@ character:
     survival: [4, wis: 4]
     swim: [-14, {str: -2, acp: -12}]
     tumble: [.nan, {dex: -1, acp: -6, not-trained: .nan}]
-    use-magic-device: [.nan, {cha: 1, not-trained: .nan}]
+    use-magic-device: [.nan, {cha: 2, not-trained: .nan}]
     use-rope: [-1, dex: -1]
   special:
     feats:
@@ -144,12 +144,13 @@ character:
       - [Walking cane (light mace), 1, weapon, 0.1 lbs, 73]
       - [+1 Blurring Full Plate (+9 AC; -5 ACP; 5 rounds 3/day), 1, armor, 0.1 lbs, 74, {ac: 9, max-dex: 1, acp: -5, blurring: 5 rounds 3/day}, [magic, body-slot, heavy-armor]]
       - [+2 Ring of Protection, 1, gear, 0 lbs, 75, deflection: 2, [magic, left-ring-slot]]
+      - [Third Eye Penetrate, 1, gear, 0 lbs, 356, [magic, face-slot]]
+      - [Cloak of Charisma +2, 1, gear, 0 lbs, 357, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
     pack:
       - []
     horse:
       - [Half-Celestial Bison war-trained (Sacred Cow), 1, mount, 0 lbs, 76]
       - [Saddle exotic military (+2 ride), 1, gear, 20 lbs, 77]
-      - [Battle Bridle (+5 ride; mounted combat feat), 1, gear, 1 lb, 78, {}, [magic]]
   spells:
     cleric:
       caster-level: 12
