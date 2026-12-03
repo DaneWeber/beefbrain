@@ -1082,6 +1082,28 @@ character:
             output.character.combat.attack.options,
           )
         })
+        it('should list a racial trait or class ability in combat.attack.options, by name alone when it has no note', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [10, str: 0]
+  combat:
+    attack:
+      melee:
+        _: [0, {bab: 0, str: 0}]
+  special:
+    racial:
+      - [Powerful Charge, [[combat.attack.options.powerful-charge, +1d8 damage on a charge]]]
+    class-abilities:
+      ranger:
+        - [Distracting Attack, [[combat.attack.options.distracting-attack]]]
+`
+          const output = parseYAML(updateCalculatedFields(yamlContent))
+          expect(output.character.combat.attack.options).toEqual({
+            'powerful-charge': ['+1d8 damage on a charge'],
+            'distracting-attack': [],
+          })
+        })
         it('should still throw for a note aimed at a missing section other than combat.attack.options', () => {
           const yamlContent = `---
 character:

@@ -102,6 +102,11 @@ not compete with it for attention.
   row per language. An empty list prints a gray dash. Abilities that bear on talking or noticing but
   are neither (Mike's Lycanthropic Empathy, a telepathy; `view-notes.social`) are notes set under the
   table, as Defense's are. Senses are not part of the Init block.
+  **HP** is its own block, between Init and Abilities, kept for pencil: one row twice a row's
+  height, with only a heart and the max HP ("❤️ (120)"; "Max (120)" on the plain sheet) so the
+  rest is blank for tallying damage at the table. Damage the data records (`levels.hp`'s
+  `damage`) is printed at the start of that space with the HP left ("−24 → 66"). Hit Dice stay in
+  Defense.
   Inventory and spell-sheet pages keep their existing single-column structure but inherit the same
   landscape/12pt setting.
 
@@ -131,12 +136,14 @@ the Build page:
 4. In another table of the Actions page: Special Attacks, Attack Options, Spell-Like Abilities,
    the weapon tables. Special Attacks (`combat.attack.special-attacks`, such as a breath weapon)
    and Attack Options share one layout: a full-width row each, the name in bold, then where it
-   comes from in parentheses ("Sneak Attack +2d6 (Rogue)"), if anywhere, then what it does after a
+   comes from in parentheses ("Silver Sheen (Items)"), if anywhere, then what it does after a
    colon. A sheet with none of either prints no block for it.
    Attack Options prints every entry of `combat.attack.options` first, each its title-cased key
-   beside its notes, then the abilities and items that bear on an attack, picked out by their
-   effects and text. `combat.attack.options` is written by hand or by feats' note effects, and
-   several feats aimed at one name share its row:
+   beside its notes, then the carried items tagged `combat-offense` or with an effect on
+   `combat.attack`. `combat.attack.options` is written by hand or by the note effects of feats,
+   racial traits and class abilities, and several aimed at one name share its row. An effect
+   with no note (`[Distracting Attack, [[combat.attack.options.distracting-attack]]]`) lists the
+   option by name alone:
 
    ```yaml
    special:
@@ -148,12 +155,11 @@ the Build page:
    prints one row, "Flyby Attack: move before and after a standard action in flight; target has
    no attack of opportunity (Adroit)".
 
-A feat is never guessed into any of these: it is printed only by name on the Build page unless one
-of its effects places it somewhere else (a total's sources, a block's notes, or
-`combat.attack.options`).
+Nothing is guessed into any of these from its text: a feat, racial trait or class ability is printed
+only by name on the Build page unless one of its effects places it somewhere else (a total's
+sources, a block's notes, or `combat.attack.options`).
 
-An entry named by a conditional is left out of Attack Options, so nothing is printed twice there:
-the conditional was written for the purpose, where the rest of Attack Options is a guess.
+An entry named by a conditional is left out of Attack Options, so nothing is printed twice there.
 
 The Build page's **Abilities & Feats** block condenses the lists to one row per group: each source
 of special abilities (`racial`, a template's abilities), each class headed by its level
@@ -180,8 +186,9 @@ block's notes are.
   job.
 - **Three columns, narrow, wide, narrow.** The outer columns hold short labels with a number or
   two; the middle one takes what wraps.
-  - **Left:** Init; Abilities (score and modifier); Saves, conditional saves as notes; Defense
-    (HP, AC, Touch, Flat-Footed, then DR, SR and other `combat.defense` keys) with its notes;
+  - **Left:** Init; HP (as on the detailed sheet); Abilities (score and modifier); Saves,
+    conditional saves as notes; Defense (AC, Touch, Flat-Footed, then DR, SR and other
+    `combat.defense` keys) with its notes;
     Movement (Speed, Run when given, other modes) with its notes; Attack (BAB, Melee, Ranged,
     Grapple) with offense notes.
   - **Middle:** Melee and Ranged weapons (attack, damage, crit only when not x2, and range);

@@ -14,7 +14,7 @@ export const DND35_QUICK_REFERENCE_TEMPLATE =
 \definecolor{zebra}{HTML}{F4E8C6}
 \definecolor{zebradark}{HTML}{E4CD94}
 \definecolor{blockrulecolor}{HTML}{A8844F}
-% The outer columns hold short labels and single numbers (Init, Abilities,
+% The outer columns hold short labels and single numbers (Init, HP, Abilities,
 % Saves, Defense, Movement, Attack; Skills), so they are narrow, and the
 % middle one, with weapons, options, conditionals and spells, takes the rest.
 \newlength{\qnarrow} \setlength{\qnarrow}{0.265\textwidth}
@@ -75,6 +75,12 @@ export const DND35_QUICK_REFERENCE_TEMPLATE =
 \end{tabular}
 \end{sheetblock}
 \blockrule
+\begin{sheetblock}{HP}
+\begin{tabular}{L{0.35\linewidth}L{0.58\linewidth}}
+{{{combat.hpRow}}}
+\end{tabular}
+\end{sheetblock}
+\blockrule
 \begin{sheetblock}{Abilities}
 \begin{tabular}{L{0.48\linewidth}R{0.20\linewidth}R{0.20\linewidth}}
 \qabilityrow{ox}{STR}{ {{abilities.strength.score}} }{ {{abilities.strength.mod}} }
@@ -98,7 +104,6 @@ export const DND35_QUICK_REFERENCE_TEMPLATE =
 \blockrule
 \begin{sheetblock}{Defense}
 \begin{tabular}{L{0.58\linewidth}R{0.35\linewidth}}
-\qvalrow{red-heart}{HP}{ {{combat.hp}} }
 \qvalrow{shield}{AC}{ {{combat.ac}} }
 \qvalrow{raised-hand}{Touch AC}{ {{combat.touchAc}} }
 \qvalrow{astonished-face}{Flat-Footed}{ {{combat.flatFootedAc}} }

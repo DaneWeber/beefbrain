@@ -17,6 +17,12 @@ export const DND35_DETAILED_TEMPLATE =
 \end{tabular}
 \end{sheetblock}
 \blockrule
+\begin{sheetblock}{HP}
+\begin{tabular}{L{0.30\linewidth}L{0.63\linewidth}}
+{{{combat.hpRow}}}
+\end{tabular}
+\end{sheetblock}
+\blockrule
 \begin{sheetblock}{Abilities}
 \begin{tabular}{L{0.20\linewidth}R{0.12\linewidth}R{0.12\linewidth}Q{0.46\linewidth}}
 \abilityrow{ox}{STR}{ {{abilities.strength.score}} }{ {{abilities.strength.mod}} }{ {{abilities.strength.sources}} }
@@ -40,7 +46,6 @@ export const DND35_DETAILED_TEMPLATE =
 \blockrule
 \begin{sheetblock}{Defense}
 \begin{tabular}{L{0.30\linewidth}R{0.12\linewidth}Q{0.51\linewidth}}
-\statrow{red-heart}{HP}{ {{combat.hp}} }{ {{combat.hp.sources}} }
 \statrow{game-die}{Hit Dice}{ {{combat.hd}} }{ {{combat.hd.sources}} }
 \statrow{shield}{AC}{ {{combat.ac}} }{ {{combat.ac.sources}} }
 \statrow{raised-hand}{Touch AC}{ {{combat.touchAc}} }{ {{combat.touchAc.sources}} }

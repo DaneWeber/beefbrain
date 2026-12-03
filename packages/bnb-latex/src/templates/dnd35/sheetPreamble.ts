@@ -153,6 +153,15 @@ ${EMOJI_ON}
 \newcommand{\abilityrow}[5]{\rowstrut \rowicon{#1}#2 & #3 & #4 & \rowsources{#5} \\}
 % Combat and saves: #3 total, #4 sources.
 \newcommand{\statrow}[4]{\rowstrut \rowicon{#1}#2 & #3 & \rowsources{#4} \\}
+% The HP block's one row, kept for pencil: #1 max HP, beside the heart
+% ("Max" on the plain sheet; the block's label already says HP); #2 the
+% damage the data records and #3 the HP left after it, both empty when there
+% is none. The rest of the row is left blank for tallying damage during a
+% session, and it is twice a row's height so there is room to write.
+\newcommand{\hpstrut}{\rule[-0.8\bodyleading]{0pt}{2.2\bodyleading}}
+\newcommand{\hprow}[3]{\hpstrut
+  \ifsheetemoji\rowicon{red-heart}\else Max \fi(#1) &
+  \if\relax\detokenize{#2}\relax\else$-$#2 $\rightarrow$ #3\fi \\}
 % A block's optional row for a note rather than a total (Mike's DR
 % 10/silver): #1 the label column's share of the block's width, #2 label,
 % #3 the note, set small across the total and sources columns. The columns

@@ -548,8 +548,6 @@ export function getAttackOptionNames(
 ): string[] {
   const names = collectAttackOptions(
     toRecord(toRecord(character.combat).attack).options,
-    toRecord(character.special),
-    getClassNames(toRecord(character.levels)),
     toRecord(character.inventory),
     getConditionalKeys(character.conditionals),
   )

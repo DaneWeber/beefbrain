@@ -341,3 +341,4 @@ character:
   conditionals:
     illusion-resistance: +2 saves vs. illusion spells and effects
     giant-foes: +4 dodge AC vs. giants
+    kobolds-and-goblinoids: +1 attack vs. kobolds and goblinoids

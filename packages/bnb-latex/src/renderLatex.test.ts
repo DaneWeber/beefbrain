@@ -246,12 +246,40 @@ character:
     expect(init).not.toContain('Scent')
   })
 
-  it('shows hit dice between HP and AC', () => {
+  it('shows hit dice before AC in Defense', () => {
     const { latex } = renderLatex({ yaml: VALID_YAML })
-    const hp = latex.indexOf('\\statrow{red-heart}{HP}')
+    const defense = latex.indexOf('\\begin{sheetblock}{Defense}')
     const hd = latex.indexOf('\\statrow{game-die}{Hit Dice}')
-    expect(hd).toBeGreaterThan(hp)
+    expect(hd).toBeGreaterThan(defense)
     expect(hd).toBeLessThan(latex.indexOf('\\statrow{shield}{AC}'))
+  })
+
+  it.each(['dnd35-detailed', 'dnd35-quick-reference'] as const)(
+    'gives HP its own block between Init and Abilities (%s)',
+    (template) => {
+      const { latex } = renderLatex({ yaml: VALID_YAML, templateKey: template })
+      const body = latex.slice(latex.indexOf('\\begin{document}'))
+      const init = body.indexOf('\\begin{sheetblock}{Init}')
+      const hp = body.indexOf('\\begin{sheetblock}{HP}')
+      expect(hp).toBeGreaterThan(init)
+      expect(hp).toBeLessThan(body.indexOf('\\begin{sheetblock}{Abilities}'))
+      expect(body).not.toContain('{red-heart}{HP}')
+    },
+  )
+
+  it('prints max HP in the HP row, and any recorded damage with what is left', () => {
+    const hurt = VALID_YAML.replace(
+      /hp: \[[^\n]*\]/,
+      'hp: [66, {max-hp: 90, damage: -24}]',
+    )
+    expect(hurt).not.toBe(VALID_YAML)
+    expect(
+      renderLatex({ yaml: hurt, templateContent: '{{{combat.hpRow}}}' }).latex,
+    ).toBe('\\hprow{11}{24}{66}')
+    expect(
+      renderLatex({ yaml: VALID_YAML, templateContent: '{{{combat.hpRow}}}' })
+        .latex,
+    ).toBe('\\hprow{11}{}{}')
   })
 
   it('prints special notes as rows of their block, not as Defense Special', () => {

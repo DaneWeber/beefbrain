@@ -380,9 +380,7 @@ describe('buildSpellLikeBlock', () => {
 })
 
 describe('buildAttackOptionsBlock', () => {
-  const classes = new Set(['ranger', 'rogue'])
-
-  it('prints combat.attack.options, then traits and items that bear on an attack', () => {
+  it('prints combat.attack.options, then items that bear on an attack', () => {
     const rows = buildAttackOptionsBlock(
       {
         'flyby-attack': [
@@ -390,21 +388,8 @@ describe('buildAttackOptionsBlock', () => {
           'target gets no AoO',
         ],
         'power-attack': 'trade attack for damage, up to BAB',
+        'distracting-attack': [],
       },
-      {
-        feats: [
-          ['Lightning Reflexes', { level: 1 }, ['combat.saves.reflex', 2]],
-          ['Point Blank Shot', { level: 3 }, '+1 attack within 30ft'],
-          ['Greater Two-Weapon Fighting', { level: 12 }],
-        ],
-        'class-abilities': {
-          ranger: ['Track', 'Two-Weapon Fighting (combat style)'],
-          rogue: ['Evasion', 'Sneak Attack +2d6'],
-        },
-        racial: ['Darkvision 60 ft', 'Dazzled in Sunlight: -1 attack'],
-        proficiencies: ['Martial Weapons'],
-      },
-      classes,
       {
         equipped: [
           ['Longsword', 1, 'weapon', '4 lbs', 15, {}, ['combat-offense']],
@@ -417,6 +402,16 @@ describe('buildAttackOptionsBlock', () => {
             {},
             ['combat-offense'],
           ],
+          [
+            'Gauntlet of Rage',
+            1,
+            'gear',
+            '1 lb',
+            9,
+            {},
+            [],
+            [['combat.attack.options.rage', 'once per day']],
+          ],
           ['Healing Belt', 1, 'gear', '0.1 lbs', 241, {}, ['combat-defense']],
         ],
       },
@@ -428,61 +423,22 @@ describe('buildAttackOptionsBlock', () => {
       '\\begin{tabular}{L{0.93\\linewidth}}',
       '\\attackrow{Flyby Attack}{}{move before and after a standard action in flight; target gets no AoO}',
       '\\attackrow{Power Attack}{}{trade attack for damage, up to BAB}',
-      '\\attackrow{Two-Weapon Fighting}{Ranger}{combat style}',
-      '\\attackrow{Sneak Attack +2d6}{Rogue}{}',
-      '\\attackrow{Dazzled in Sunlight}{Racial}{-1 attack}',
+      '\\attackrow{Distracting Attack}{}{}',
       '\\attackrow{Silver Sheen}{Items}{}',
       '\\end{tabular}',
       '\\end{sheetblock}}',
     ])
   })
 
-  it('never guesses a feat into the block, whatever its text or effects', () => {
-    const rows = buildAttackOptionsBlock(
-      undefined,
-      {
-        feats: [
-          [
-            'Weapon Focus (Longsword)',
-            { fighter: 1 },
-            [
-              [
-                'combat.attack.melee.longsword[0]',
-                { 'weapon-focus-longsword': 1 },
-              ],
-            ],
-          ],
-          ['Improved Grapple', { level: 6 }, ['combat.attack.grapple', 4]],
-          ['Point Blank Shot', { level: 3 }, '+1 attack within 30ft'],
-          ['Multiattack', { hd: 9 }, ['secondary natural attacks at only -2']],
-          'Power Attack',
-        ],
-      },
-      classes,
-      {},
-    )
-    expect(rows).toBe('')
-  })
-
   it('leaves what the Conditionals print to them', () => {
     const rows = buildAttackOptionsBlock(
       { 'power-attack': ['trade attack for damage'], cleave: ['extra attack'] },
-      {
-        'class-abilities': { rogue: ['Sneak Attack +2d6'] },
-        racial: ['Dazzled in Sunlight: -1 attack'],
-      },
-      classes,
       {
         equipped: [
           ['Silver Sheen', 1, 'supplies', '0.1 lbs', 2, {}, ['combat-offense']],
         ],
       },
-      new Set([
-        'cleave',
-        'dazzled-in-sunlight',
-        'sneak-attack',
-        'silver-sheen',
-      ]),
+      new Set(['cleave', 'silver-sheen']),
     )
     expect(rows).toContain(
       '\\attackrow{Power Attack}{}{trade attack for damage}',
@@ -491,8 +447,6 @@ describe('buildAttackOptionsBlock', () => {
   })
 
   it('leaves the block out for a sheet with none', () => {
-    expect(
-      buildAttackOptionsBlock({}, { racial: ['Darkvision'] }, classes, {}),
-    ).toBe('')
+    expect(buildAttackOptionsBlock({}, {})).toBe('')
   })
 })

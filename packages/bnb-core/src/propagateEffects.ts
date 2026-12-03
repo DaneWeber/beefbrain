@@ -382,7 +382,19 @@ function applyWithoutBracket(
     return true
   }
 
-  if (effect.note === undefined) return false
+  if (effect.note === undefined) {
+    // `[combat.attack.options.distracting-attack]` lists an entry by name
+    // alone, with no notes.
+    const { segments } = parseTargetPath(path)
+    if (
+      parent[key] === undefined &&
+      CREATABLE_SECTIONS.has(segments.slice(0, -1).join('.'))
+    ) {
+      parent[key] = []
+      return true
+    }
+    return false
+  }
   return applyNoteOnly(parent, key, path, effect.note)
 }
 
@@ -444,7 +456,7 @@ function applyEffect(
 ): boolean {
   const { segments, bracketIndex } = parseTargetPath(effect.path)
   const created =
-    !effect.bonus && bracketIndex === undefined
+    !effect.bonus && !effect.append && bracketIndex === undefined
       ? createSection(character, segments.slice(0, -1))
       : false
   const resolved = resolveParent(character, segments)
@@ -512,20 +524,27 @@ const NON_TRAIT_SPECIAL_KEYS = new Set(['feats'])
  * `class-features` key (e.g. a paladin's Divine Grace) plus any
  * grouped-by-source key (e.g. `special.elven`, `special.were-rat`,
  * `special.storm-giant`) — each a list of `[name, effects?]` tuples, same
- * effects shape as a feat's. Traits and class features are always active
- * once granted, same as feats.
+ * effects shape as a feat's. A group may also be split by class
+ * (`class-abilities: {rogue: [...]}`), each class a list of the same shape.
+ * Traits and class features are always active once granted, same as feats.
  */
 function getTraitEffects(character: Record<string, unknown>): ParsedEffect[] {
   const special = character.special
   if (!isPlainObject(special)) return []
 
   const effects: ParsedEffect[] = []
-  for (const [key, traits] of Object.entries(special)) {
-    if (NON_TRAIT_SPECIAL_KEYS.has(key) || !Array.isArray(traits)) continue
+  const collect = (traits: unknown) => {
+    if (!Array.isArray(traits)) return
     for (const traitArr of traits) {
       if (!Array.isArray(traitArr) || traitArr.length < 2) continue
       effects.push(...collectEffectEntries(traitArr[1]))
     }
+  }
+  for (const [key, traits] of Object.entries(special)) {
+    if (NON_TRAIT_SPECIAL_KEYS.has(key)) continue
+    // A group split by class, `class-abilities: {rogue: [...], ...}`.
+    if (isPlainObject(traits)) Object.values(traits).forEach(collect)
+    else collect(traits)
   }
   return effects
 }

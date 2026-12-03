@@ -910,12 +910,6 @@ export function buildSpellLikeBlock(spellLike: unknown): string {
   ].join('\n')
 }
 
-// Words that mark a trait or item as something to use when attacking.
-// The data does not yet say so itself, so this is a guess from the text;
-// an effect aimed at `combat.attack` is certain.
-const ATTACK_WORDS =
-  /\b(?:attacks?|damage|crit(?:ical)?s?|shots?|strike|smite|cleave|charge|rage|blow|finesse|two-weapon fighting|grapple)\b/i
-
 function strings(value: unknown): string[] {
   if (typeof value === 'string') {
     return [value]
@@ -926,15 +920,9 @@ function strings(value: unknown): string[] {
   return isRecord(value) ? Object.values(value).flatMap(strings) : []
 }
 
-function isAttackOption(entry: unknown, row: [string, string]): boolean {
-  return (
-    strings(entry).some((text) => text.startsWith('combat.attack')) ||
-    ATTACK_WORDS.test(`${row[0]} ${row[1]}`)
-  )
-}
-
 // An inventory item is `[name, qty, category, weight, price, props?, tags?,
-// effects?]`.
+// effects?]`. One whose effect writes its own `combat.attack.options` entry
+// is listed there instead.
 function isAttackItem(item: unknown[]): boolean {
   const tail = item.slice(5)
   const tags = tail.find(isStringList) ?? []
@@ -942,47 +930,39 @@ function isAttackItem(item: unknown[]): boolean {
     String(item[2] ?? '').toLowerCase() !== 'weapon' &&
     (tags.includes('combat-offense') ||
       strings(tail.filter(Array.isArray).filter((part) => part !== tags)).some(
-        (text) => text.startsWith('combat.attack'),
+        (text) =>
+          text.startsWith('combat.attack') &&
+          !text.startsWith('combat.attack.options'),
       ))
   )
 }
 
 /**
  * The Attack Options block, laid out as the Special Attacks are: first
- * every entry of `combat.attack.options`, its title-cased key beside its notes (`flyby-attack: [move before and after a
- * standard action in flight, target gets no AoO]`), whether written by hand
- * or by feats' note effects; then every special trait, class ability and
- * carried item that bears on an attack, each with where it comes from.
- * Traits count when an effect targets `combat.attack` or their text is about
- * attacking (see `ATTACK_WORDS`); items when they are tagged `combat-offense`
- * or an effect targets `combat.attack`. Weapons are in their own tables.
+ * every entry of `combat.attack.options`, its title-cased key beside its
+ * notes (`flyby-attack: [move before and after a standard action in flight,
+ * target gets no AoO]`), then the carried items tagged `combat-offense` or
+ * with an effect on `combat.attack`, as "Silver Sheen (Items)". Weapons are
+ * in their own tables.
  *
- * Feats are never guessed: a feat prints only by name on the Build page
- * unless one of its effects places it somewhere, such as
- * `combat.attack.options.<name>` for this block.
+ * Nothing is guessed: a feat, racial trait or class ability prints only by
+ * name on the Build page unless one of its effects places it somewhere, and
+ * `combat.attack.options.<name>` is how it gets here, written by hand or by
+ * the effect.
  *
  * Anything the sheet's Conditionals name is left to that block, so it is not
  * printed twice: a conditional's key is the slugged name of what it comes
  * from (`point-blank-shot`), or the start of it (`trap-sense` for "Trap
- * Sense +1"). The Conditionals win because the player wrote them for this,
- * where these rows are a guess from the text. Nothing for a sheet with none.
+ * Sense +1"). Nothing for a sheet with none.
  */
 export function buildAttackOptionsBlock(
   options: unknown,
-  special: Record<string, unknown>,
-  classes: Set<string>,
   inventory: Record<string, unknown>,
   conditionals: Set<string> = new Set(),
 ): string {
   return attackListBlock(
     'Attack Options',
-    collectAttackOptions(
-      options,
-      special,
-      classes,
-      inventory,
-      conditionals,
-    ).flatMap((group) =>
+    collectAttackOptions(options, inventory, conditionals).flatMap((group) =>
       group.rows.map(([name, detail]): [string, string, string] => [
         name,
         group.title,
@@ -994,13 +974,10 @@ export function buildAttackOptionsBlock(
 
 /**
  * The groups behind the Attack Options block (see buildAttackOptionsBlock):
- * `combat.attack.options`, untitled, then each source of traits and the
- * items, each possibly empty.
+ * `combat.attack.options`, untitled, and the items, either possibly empty.
  */
 export function collectAttackOptions(
   options: unknown,
-  special: Record<string, unknown>,
-  classes: Set<string>,
   inventory: Record<string, unknown>,
   conditionals: Set<string> = new Set(),
 ): TraitGroup[] {
@@ -1011,8 +988,6 @@ export function collectAttackOptions(
       (key) => slug === key || slug.startsWith(`${key}-`),
     )
   }
-  const isOption = (entry: unknown, row: [string, string]) =>
-    !isConditional(row[0]) && isAttackOption(entry, row)
   const listed = Object.entries(toRecord(options)).filter(
     ([key]) => !key.startsWith('_') && !isConditional(key),
   )
@@ -1025,32 +1000,6 @@ export function collectAttackOptions(
     entries: listed.map(([, value]) => value),
     short: [],
   }
-
-  const traitGroupsFound = Object.entries(special)
-    .filter(
-      ([key]) =>
-        !key.startsWith('_') &&
-        !NOT_ABILITY_KEYS.has(key) &&
-        key !== TRICKS_KEY,
-    )
-    .flatMap(([key, value]) =>
-      traitGroups(
-        CLASS_ABILITY_KEYS.has(key) ? 'Class Abilities' : formatTitleKey(key),
-        value,
-        classes,
-      ),
-    )
-    .map((group) => {
-      const kept = group.rows
-        .map((row, index) => [row, group.entries[index]] as const)
-        .filter(([row, entry]) => isOption(entry, row))
-      return {
-        title: group.title,
-        rows: kept.map(([row]) => row),
-        entries: kept.map(([, entry]) => entry),
-        short: [],
-      }
-    })
 
   const itemGroup: TraitGroup = {
     title: 'Items',
@@ -1075,5 +1024,5 @@ export function collectAttackOptions(
     }
   }
 
-  return [optionGroup, ...traitGroupsFound, itemGroup]
+  return [optionGroup, itemGroup]
 }

@@ -722,6 +722,34 @@ function getClassSummary(characterData: Record<string, unknown>): string {
   return classPairs.length > 0 ? classPairs.join(' / ') : 'Unknown'
 }
 
+// Max HP: `levels.max-hp`, else the `max-hp` that current HP is worked out
+// from, else current HP itself.
+function getMaxHp(levels: Record<string, unknown>): string | number {
+  const max = getArrayFirst(levels['max-hp'])
+  if (max !== '') return max
+  const fromHp = extractBreakdown(levels.hp)['max-hp']
+  return typeof fromHp === 'number' ? fromHp : getArrayFirst(levels.hp)
+}
+
+// The damage `levels.hp` records (`damage: -24`) as a number taken off,
+// "24", or nothing when there is none.
+function getHpDamage(hp: unknown): string {
+  const damage = extractBreakdown(hp).damage
+  return typeof damage === 'number' && damage !== 0
+    ? String(Math.abs(damage))
+    : ''
+}
+
+// The HP block's `\hprow`: max HP, then any recorded damage with the HP left.
+function buildHpRow(levels: Record<string, unknown>): string {
+  const damage = getHpDamage(levels.hp)
+  return macro('hprow', [
+    String(getMaxHp(levels)),
+    damage,
+    damage ? String(getArrayFirst(levels.hp)) : '',
+  ])
+}
+
 /** A detailed-sheet `\statrow`, or nothing when the data has no value. */
 function optionalStatRow(icon: string, label: string, value: unknown): string {
   const total = getArrayFirst(value)
@@ -823,6 +851,7 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'abilities.charisma.mod': formatAbilityMod(abilities.charisma),
 
     'combat.hp': getArrayFirst(hpContainer.hp),
+    'combat.hpRow': buildHpRow(hpContainer),
     'combat.hp.breakdown': formatBreakdown(hpContainer.hp),
     'combat.hp.sources': formatSources(hpContainer.hp),
     'combat.hd': getArrayFirst(hpContainer.hd),
@@ -889,8 +918,6 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'actions.ammoTable': buildAmmoRows(inventoryContainer),
     'actions.attackOptionsBlock': buildAttackOptionsBlock(
       attack.options,
-      special,
-      classes,
       inventoryContainer,
       getConditionalKeys(characterData.conditionals),
     ),

@@ -102,6 +102,9 @@ special:
     - [Cunning, [[skills.hide, {were-rat: 4}]]]
 ```
 
+A group may also be split by class (`class-abilities: {rogue: [...], ranger: [...]}`); each class's
+list is read the same way.
+
 Trait/class-feature effects propagate exactly like feat effects — bonuses merge into a
 `[total, {mods}]` target and resum, notes go wherever `applyNoteOnly` decides based on the target's
 shape — and, like feats, they're always active once present (no equip/unequip concept). A feature
@@ -202,10 +205,12 @@ disambiguate, so the target's own shape says where the note goes (`applyNoteOnly
 - Target doesn't exist yet → create it as a fresh `[note]` tag list (how `movement.special` gets
   populated the first time a feat references it).
   Its parent must exist, except `combat.attack.options`, an optional section that a note creates
-  when the character has none yet. A note aimed at `combat.attack.options.<name>` is how a feat
-  puts itself in the sheet's Attack Options (`[Flyby Attack, hd: 3,
+  when the character has none yet. A note aimed at `combat.attack.options.<name>` is how a feat,
+  racial trait or class ability puts itself in the sheet's Attack Options (`[Flyby Attack, hd: 3,
   [[combat.attack.options.flyby-attack, move before and after a standard action in flight]]]`);
-  several feats aimed at one name collect their notes in one list, and so one row.
+  several aimed at one name collect their notes in one list, and so one row. A path alone, with
+  no note (`[Distracting Attack, [[combat.attack.options.distracting-attack]]]`), lists the entry
+  with no notes.
 - Target is already a flat tag list (`combat.defense.special: [...]`) → push the note onto it.
 - Target is a tuple whose *last* element is itself an array (`combat.attack.melee._: [total, {mods},
   [tags]]`, and this also covers a named weapon's trailing tags array) → push the note onto that

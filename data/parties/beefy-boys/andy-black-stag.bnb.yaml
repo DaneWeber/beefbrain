@@ -55,6 +55,9 @@ character:
           offhand: +10/+5/+0
           helm: 7
       sneak-attack: +2d6
+      options:
+        distracting-attack: []
+        disruptive-attack: []
     defense:
       ac: [29, {base: 10, armor: 9, shield: 1, deflection: 1, natural: 2, dex: 6}]
       touch-ac: [17, {base: 10, deflection: 1, dex: 6}]
@@ -122,14 +125,14 @@ character:
       - "Favored Enemy: Humans, Giants (+4 bonus to Bluff, Listen, Sense Motive, Spot, Survival, and weapon damage)"
       - Two-Weapon Fighting (combat style)
       - Endurance
-      - Distracting Attack
+      - [Distracting Attack, [[combat.attack.options.distracting-attack]]]
       - Improved Two-Weapon Fighting (combat style)
     rogue:
       - Trap-finding
       - Sneak Attack +2d6
       - Evasion
       - Trap Sense +1
-      - Disruptive Attack
+      - [Disruptive Attack, [[combat.attack.options.disruptive-attack]]]
     racial:
       - Darkvision 60'
       - "Dazzled in Sunlight: -1 attack, Spot, Search"
