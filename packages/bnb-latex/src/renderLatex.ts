@@ -8,6 +8,7 @@ import {
 import { LatexGenerationError } from './errors'
 import { DEFAULT_TEMPLATE_KEY, getTemplateRecord } from './templates/registry'
 import { renderTemplate, escapeLatexText } from './renderTemplate'
+import { macro } from './actionsSummary'
 import { getSkillIcon } from './skillIcons'
 import { formatTitleKey } from './text'
 import { BNB_LATEX_VERSION } from './version'
@@ -31,7 +32,8 @@ import {
   buildMeleeRows,
   buildRangedAttackRow,
   buildRangedBlock,
-  buildSpecialAttackRows,
+  buildSpecialAttacksBlock,
+  formatDetail,
   buildSpellLikeBlock,
   formatAttackNotes,
   getClassNames,
@@ -275,6 +277,82 @@ function buildSkillsTableRows(skills: Record<string, unknown>): string {
   return rows.join('\n')
 }
 
+/**
+ * Whether anything imposes an armor check penalty: a non-zero `_acp`, or a
+ * non-zero `acp` in any skill's breakdown. Without one, the skills table
+ * leaves out its "w/o AC Penalty" column, which would only repeat the bonus.
+ */
+function hasArmorCheckPenalty(skills: Record<string, unknown>): boolean {
+  const isPenalty = (value: unknown) => {
+    const total = Number(getArrayFirst(value))
+    return Number.isFinite(total) && total !== 0
+  }
+  if (isPenalty(skills._acp)) {
+    return true
+  }
+  return Object.entries(skills).some(
+    ([key, value]) =>
+      !key.startsWith('_') && isPenalty(extractBreakdown(value).acp),
+  )
+}
+
+// The description fields the Build page always prints, each with its icon.
+// Complexion is printed by buildDescriptionRows, since it shares its row with
+// whatever comes after it.
+const FIXED_DESCRIPTION_KEYS = new Set([
+  'name',
+  'player',
+  'race',
+  'alignment',
+  'size',
+  'sex',
+  'age',
+  'height',
+  'weight',
+  'eyes',
+  'hair',
+  'build',
+  'complexion',
+])
+
+/**
+ * The Description block's rows from Complexion on: Complexion, then every
+ * description field the sheet has no fixed row for (Surfeit's wingspan and
+ * tail length), two to a row, without icons. An empty cell pair ends an odd
+ * count.
+ */
+function buildDescriptionRows(description: Record<string, unknown>): string {
+  const fields: [string, string, string][] = [
+    [
+      'artist-palette',
+      'Complexion',
+      String(description.complexion ?? 'Unknown'),
+    ],
+    ...Object.entries(description)
+      .filter(
+        ([key]) => !key.startsWith('_') && !FIXED_DESCRIPTION_KEYS.has(key),
+      )
+      .map(([key, value]): [string, string, string] => [
+        '',
+        formatTitleKey(key),
+        formatDetail(value),
+      ]),
+  ]
+  const rows: string[] = []
+  for (let index = 0; index < fields.length; index += 2) {
+    const pair = [fields[index], fields[index + 1] ?? ['', '', '']]
+    // Values go in with a space either side, as the template's fixed rows
+    // have them.
+    const cells = pair.flatMap(([icon, label, value]) => [
+      icon,
+      escapeLatexText(label),
+      value === '' ? '' : ` ${escapeLatexText(value)} `,
+    ])
+    rows.push(`\\descrow{${cells.join('}{')}}`)
+  }
+  return rows.join('\n')
+}
+
 // The day a sheet was made, as YYYY-MM-DD in local time.
 function formatDate(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0')
@@ -468,7 +546,13 @@ function buildSlotsTableRows(inventory: Record<string, unknown>): string {
   const slotlessRows = slotless.map(
     (item) => `\\slotlessrow{Slotless}{${formatSlotItem(item)}}`,
   )
-  return [...slotRows, ...slotlessRows].join('\n')
+  // Explain the warning mark the first time a slot holds two items
+  const conflictNote = [...bySlot.values()].some((items) => items.length > 1)
+    ? [
+        '\\slotlessrow{}{\\footnotesize\\ifsheetemoji\\emoji{warning}\\else\\textbf{(!)}\\fi{} More than one item claims this slot}',
+      ]
+    : []
+  return [...slotRows, ...slotlessRows, ...conflictNote].join('\n')
 }
 
 function hasMagicIndicators(
@@ -638,6 +722,18 @@ function getClassSummary(characterData: Record<string, unknown>): string {
   return classPairs.length > 0 ? classPairs.join(' / ') : 'Unknown'
 }
 
+/** A detailed-sheet `\statrow`, or nothing when the data has no value. */
+function optionalStatRow(icon: string, label: string, value: unknown): string {
+  const total = getArrayFirst(value)
+  if (total === '') return ''
+  return macro('statrow', [
+    icon,
+    label,
+    ` ${String(total)} `,
+    formatSources(value),
+  ])
+}
+
 function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
   const characterData =
     ((data.character ?? {}) as Record<string, unknown>) || {}
@@ -675,7 +771,8 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
   return {
     'sheet.generated': `bnb-latex ${BNB_LATEX_VERSION}, ${formatDate(generatedAt)}`,
     'character.name': String(description.name ?? 'Unknown'),
-    'character.player': String(description.player ?? 'Unknown'),
+    // No "Unknown" for a sheet without a player, such as an NPC's.
+    'character.player': String(description.player ?? ''),
     'character.race': String(description.race ?? 'Unknown'),
     'character.alignment': String(description.alignment ?? 'Unknown'),
     'character.size': String(description.size ?? 'Unknown'),
@@ -686,6 +783,7 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'character.eyes': String(description.eyes ?? 'Unknown'),
     'character.hair': String(description.hair ?? 'Unknown'),
     'character.complexion': String(description.complexion ?? 'Unknown'),
+    'character.descriptionRows': buildDescriptionRows(description),
     'character.build': String(description.build ?? 'Unknown'),
     'character.template': String(description.template ?? 'None'),
     'character.awarenessTable': buildAwarenessRows(
@@ -743,6 +841,12 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'combat.acp.sources': formatSources(skillsContainer._acp),
     'combat.maxDex': getArrayFirst(defense['max-dex']),
     'combat.maxDex.sources': formatSources(defense['max-dex']),
+    // Only when armor or load limits Dex
+    'combat.maxDexRow': optionalStatRow(
+      'anchor',
+      'Max Dex',
+      defense['max-dex'],
+    ),
     'combat.initiative': formatSignedTotal(combat.initiative),
     'combat.initiative.breakdown': formatBreakdown(combat.initiative),
     'combat.initiative.sources': formatSources(combat.initiative),
@@ -774,7 +878,7 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'actions.meleeTable': buildMeleeRows(attack),
     'actions.rangedBlock': buildRangedBlock(attack),
     'actions.fullAttackBlock': buildFullAttackBlock(attack),
-    'actions.specialAttackRows': buildSpecialAttackRows(combat),
+    'actions.specialAttacksBlock': buildSpecialAttacksBlock(combat),
     'actions.attackNotes': buildBlockNotes(
       formatAttackNotes(attack),
       viewNotes['combat-offense'],
@@ -814,6 +918,7 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'movement.speed.sources': formatSources(movement.speed),
     'movement.run': getArrayFirst(movement.run),
     'movement.run.sources': formatSources(movement.run),
+    'movement.runRow': optionalStatRow('person-running', 'Run', movement.run),
     'movement.load': getArrayFirst(movement.load),
     'movement.capacity': formatEffects(movement.capacity),
     'movement.capacity.light': getArrayFirst(capacity.light),
@@ -824,6 +929,9 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
 
     'skills.summary': formatSkills(skillsContainer, false),
     'skills.summaryDetailed': formatSkills(skillsContainer, true),
+    'skills.detailedTableStart': hasArmorCheckPenalty(skillsContainer)
+      ? '\\skillstable'
+      : '\\skillstablenoacp',
     'skills.detailedTable': buildSkillsTableRows(skillsContainer),
 
     'inventory.equippedMagicItems':
@@ -838,6 +946,9 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'spells.preparedSummary': formatPreparedSpellsSummary(casters),
     'spells.castingTable': buildCastingTableRows(casters),
     'spells.levelBlocks': buildSpellLevelBlocks(casters),
+    // The detailed sheet's Spells page, only for a character who casts.
+    'spells.pageSwitch':
+      casters.length > 0 ? '\\sheetspellstrue' : '\\sheetspellsfalse',
 
     'quickRef.saveRows': quickSaves.rows,
     'quickRef.saveNotes': buildBlockNotes(quickSaves.notes),

@@ -5,10 +5,16 @@ export interface SkillPointMismatch {
 }
 
 export function formatSkillPointMismatch(mismatch: SkillPointMismatch): string {
-  return `Distributed skill ranks (${mismatch.distributed}) do not match available skill points (${mismatch.available}).`
+  return `Distributed skill points (${mismatch.distributed}) do not match available skill points (${mismatch.available}).`
 }
 
-function getRanks(skill: unknown): number | undefined {
+/**
+ * Points spent on a skill. A rank costs one point in a class skill and two in
+ * a cross-class skill, so when ranks carry a per-class breakdown
+ * (`ranks: [8, {dragon: 16}]`) the breakdown values are the points spent.
+ * Without a breakdown, ranks are assumed to have been bought at one point each.
+ */
+function getPointsSpent(skill: unknown): number | undefined {
   if (!Array.isArray(skill) || skill.length < 2) return undefined
 
   const components = skill[1]
@@ -21,13 +27,22 @@ function getRanks(skill: unknown): number | undefined {
 
   const ranks = (components as Record<string, unknown>).ranks
   if (typeof ranks === 'number') return ranks
-  if (Array.isArray(ranks) && typeof ranks[0] === 'number') return ranks[0]
-  return undefined
+  if (!Array.isArray(ranks) || typeof ranks[0] !== 'number') return undefined
+
+  const breakdown = ranks[1]
+  if (breakdown && typeof breakdown === 'object' && !Array.isArray(breakdown)) {
+    const points = Object.values(breakdown as Record<string, unknown>).filter(
+      (value): value is number => typeof value === 'number',
+    )
+    if (points.length > 0) return points.reduce((sum, value) => sum + value, 0)
+  }
+  return ranks[0]
 }
 
 /**
- * Compares the available skill-point total with the ranks distributed among
- * individual skills. This reports a mismatch without changing either value.
+ * Compares the available skill-point total with the points spent on
+ * individual skills (see `getPointsSpent`). This reports a mismatch without
+ * changing either value.
  */
 export function getSkillPointMismatch(
   data: unknown,
@@ -51,7 +66,7 @@ export function getSkillPointMismatch(
   let distributed = 0
   for (const [skillName, skill] of Object.entries(skillRecord)) {
     if (skillName.startsWith('_')) continue
-    distributed += getRanks(skill) ?? 0
+    distributed += getPointsSpent(skill) ?? 0
   }
 
   const available = pointEntry[0]

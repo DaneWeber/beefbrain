@@ -37,6 +37,7 @@ character:
       flat-footed-ac: [10, base: 10]
   movement:
     speed: [30, base: 30]
+    run: [120, base: x4]
   skills:
     climb: [2, {str: 2, ranks: 0}]
   special:

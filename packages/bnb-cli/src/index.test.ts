@@ -32,6 +32,16 @@ character:
     spot: [4, {wis: 2, ranks: 2}]
 `
 
+const OVER_PREPARED_YAML = `---
+character:
+  spells:
+    wizard:
+      slots:
+        1: [1, {base: 1}]
+      prepared:
+        1: [magic missile, shield]
+`
+
 const TEMP_DIR = resolve(tmpdir(), `bnb-cli-tests-${process.pid}-${Date.now()}`)
 
 describe('bnb-cli integration tests', () => {
@@ -171,9 +181,27 @@ describe('bnb-cli integration tests', () => {
 
       expect(result.status).toBe(0)
       expect(result.stderr.toString()).toContain(
-        'Warning: Distributed skill ranks (5) do not match available skill points (6).',
+        'Warning: Distributed skill points (5) do not match available skill points (6).',
       )
       expect(result.stdout.toString()).toContain('_points')
+    })
+
+    it('warns when more spells are prepared than there are slots', () => {
+      const testFile = resolve(TEMP_DIR, 'over-prepared.yaml')
+      writeFileSync(testFile, OVER_PREPARED_YAML)
+
+      const result = childProcess.spawnSync(
+        'node',
+        ['dist/index.mjs', testFile, '--calc'],
+        {
+          cwd: resolve(__dirname, '..'),
+        },
+      )
+
+      expect(result.status).toBe(0)
+      expect(result.stderr.toString()).toContain(
+        'Warning: wizard has 2 prepared level 1 spells but only 1 slots.',
+      )
     })
   })
 

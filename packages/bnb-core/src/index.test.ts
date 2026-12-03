@@ -955,6 +955,72 @@ character:
           expect(longsword[3]['weapon-focus-longsword']).toBe(1)
           expect(longsword[0]).toBe(4)
         })
+        it('should apply a tag-selector effect to every weapon with that tag', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [14, str: 2]
+  combat:
+    attack:
+      melee:
+        _: [3, {bab: 1, str: 2}]
+        dagger-stab: [3, 1d4+2, 19-20/x2, {_: 3}, str: 2, [dagger]]
+        sickle: [3, 1d6+2, x2, {_: 3}, str: 2, [sickle]]
+      ranged:
+        _: [1, {bab: 1}]
+        dagger-throw: [1, 1d4+2, 19-20/x2, {_: 1}, str: 2, [dagger, 10ft]]
+  special:
+    feats:
+      - [Weapon Focus (Dagger), fighter: 1, [["combat.attack.*.#dagger[0]", {weapon-focus-dagger: 1}]]]
+`
+          const output = parseYAML(updateCalculatedFields(yamlContent))
+          const { melee, ranged } = output.character.combat.attack
+          expect(melee['dagger-stab'][3]['weapon-focus-dagger']).toBe(1)
+          expect(melee['dagger-stab'][0]).toBe(4)
+          expect(ranged['dagger-throw'][3]['weapon-focus-dagger']).toBe(1)
+          expect(ranged['dagger-throw'][0]).toBe(2)
+          expect(melee.sickle[3]['weapon-focus-dagger']).toBeUndefined()
+          expect(melee.sickle[0]).toBe(3)
+          expect(melee._[1]['weapon-focus-dagger']).toBeUndefined()
+        })
+        it('should apply nothing when a tag selector matches no weapon', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [14, str: 2]
+  combat:
+    attack:
+      melee:
+        _: [3, {bab: 1, str: 2}]
+        sickle: [3, 1d6+2, x2, {_: 3}, str: 2, [sickle]]
+  special:
+    feats:
+      - [Weapon Focus (Bastard Sword), fighter: 1, [["combat.attack.*.#bastard-sword[0]", {weapon-focus: 1}]]]
+`
+          const output = parseYAML(updateCalculatedFields(yamlContent))
+          expect(output.character.combat.attack.melee.sickle[3]).toEqual({
+            _: 3,
+          })
+        })
+        it('should remove a tag-selector bonus once its feat is removed', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [14, str: 2]
+  combat:
+    attack:
+      melee:
+        _: [3, {bab: 1, str: 2}]
+        sickle: [4, 1d6+2, x2, {_: 3, weapon-focus: 1}, str: 2, [sickle]]
+  inventory:
+    pack:
+      - [Sickle Charm, 1, gear, 0 lbs, 1, {}, [], [["combat.attack.melee.#sickle[0]", {weapon-focus: 1}]]]
+`
+          const output = parseYAML(updateCalculatedFields(yamlContent))
+          const sickle = output.character.combat.attack.melee.sickle
+          expect(sickle[3]['weapon-focus']).toBeUndefined()
+          expect(sickle[0]).toBe(3)
+        })
         it('should push note-only feat effects into tag arrays without a bracket', () => {
           const yamlContent = `---
 character:
@@ -1647,5 +1713,25 @@ character:
       // Sum of abilities: 4+5+3+2+5+2+3+4 = 28, times 2 = 56
       expect(calculated).toBe(56)
     })
+  })
+})
+
+describe('half-hd binding', () => {
+  it('keeps a DC half-hd equal to half the hit dice, rounded down', () => {
+    const yaml = `character:
+  abilities:
+    constitution: [18, con: 4]
+  levels:
+    hd: [11, d12]
+  combat:
+    special-attacks:
+      line-of-force: [60ft line, dc: [16, {base: 10, half-hd: 2, con: 4}], Reflex half]
+`
+    const character = parseYAML(updateCalculatedFields(yaml)).character
+    expect(character.combat['special-attacks']['line-of-force']).toEqual([
+      '60ft line',
+      { dc: [19, { base: 10, 'half-hd': 5, con: 4 }] },
+      'Reflex half',
+    ])
   })
 })

@@ -75,6 +75,79 @@ function parseTargetPath(path: string): {
   return { segments: path.split('.') }
 }
 
+/**
+ * A path segment that picks several keys instead of one: `*` is every key at
+ * that level (except `_`-prefixed ones), and `#tag` is every key whose value
+ * ends with a tag list containing `tag`, as a named weapon does
+ * (`[20, 1d6+6, x2, {...}, {...}, [sickle, two-weapon]]`).
+ */
+function isSelectorSegment(segment: string): boolean {
+  return segment === '*' || (segment.startsWith('#') && segment.length > 1)
+}
+
+function trailingTags(value: unknown): unknown[] {
+  if (!Array.isArray(value)) return []
+  const last: unknown = value[value.length - 1]
+  return Array.isArray(last) ? last : []
+}
+
+function matchesSegment(segment: string, key: string, value: unknown): boolean {
+  if (key.startsWith('_')) return false
+  if (segment === '*') return true
+  return trailingTags(value).includes(segment.slice(1))
+}
+
+/**
+ * Expands a target path with selector segments (`*`, `#tag`) into the concrete
+ * paths it currently matches, keeping any bracket suffix:
+ * `combat.attack.*.#sickle[0]` -> `combat.attack.melee.sickle-1-solo[0]`, ...
+ * A path with no selector is returned as is; a selector that matches nothing
+ * expands to no paths, so its effect applies nowhere.
+ */
+function expandTargetPath(
+  character: Record<string, unknown>,
+  path: string,
+): string[] {
+  const { segments, bracketIndex } = parseTargetPath(path)
+  if (!segments.some(isSelectorSegment)) return [path]
+
+  let matches: { node: unknown; keys: string[] }[] = [
+    { node: character, keys: [] },
+  ]
+  for (const segment of segments) {
+    const next: typeof matches = []
+    for (const { node, keys } of matches) {
+      if (!isPlainObject(node)) continue
+      if (!isSelectorSegment(segment)) {
+        if (segment in node) {
+          next.push({ node: node[segment], keys: [...keys, segment] })
+        }
+        continue
+      }
+      for (const [key, value] of Object.entries(node)) {
+        if (matchesSegment(segment, key, value)) {
+          next.push({ node: value, keys: [...keys, key] })
+        }
+      }
+    }
+    matches = next
+  }
+
+  const bracket = bracketIndex === undefined ? '' : `[${bracketIndex}]`
+  return matches.map(({ keys }) => keys.join('.') + bracket)
+}
+
+function expandEffects(
+  character: Record<string, unknown>,
+  effects: ParsedEffect[],
+): ParsedEffect[] {
+  return effects.flatMap((effect) =>
+    expandTargetPath(character, effect.path).map((path) =>
+      path === effect.path ? effect : { ...effect, path },
+    ),
+  )
+}
+
 function resolveContainer(
   character: Record<string, unknown>,
   segments: string[],
@@ -549,12 +622,16 @@ function gatherEffects(character: Record<string, unknown>): {
   const featEffects = getFeatEffects(character)
   const traitEffects = getTraitEffects(character)
   return {
-    all: [...featEffects, ...traitEffects, ...getAllItemEffects(inventory)],
-    active: [
+    all: expandEffects(character, [
+      ...featEffects,
+      ...traitEffects,
+      ...getAllItemEffects(inventory),
+    ]),
+    active: expandEffects(character, [
       ...featEffects,
       ...traitEffects,
       ...getActiveItemEffects(inventory),
-    ],
+    ]),
   }
 }
 

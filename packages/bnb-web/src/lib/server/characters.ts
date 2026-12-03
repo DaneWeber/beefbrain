@@ -19,7 +19,8 @@ const {
 	updateCalculatedFields,
 	dataToCompactYAML,
 	getSkillPointMismatch,
-	formatSkillPointMismatch
+	formatSkillPointMismatch,
+	getSpellcastingIssues
 } = require('bnb-core') as {
 	validateBeefBrainData: (raw: string) => boolean;
 	updateCalculatedFields: (raw: string) => string;
@@ -32,6 +33,7 @@ const {
 		available: number;
 		distributed: number;
 	}) => string;
+	getSpellcastingIssues: (character: unknown) => { message: string }[];
 };
 
 const LATEX_TEMPLATES = listTemplates();
@@ -135,11 +137,24 @@ export function getSkillPointWarning(data: unknown): string | undefined {
 	return mismatch ? formatSkillPointMismatch(mismatch) : undefined;
 }
 
-export interface LoadedCharacter {
-	data: BeefBrainData;
-	raw: string;
-	isValid: boolean;
-	validationError?: string;
+/** Prepared or used spell counts that exceed the character's slots. */
+export function getSpellcastingWarnings(data: CharacterData | null | undefined): string[] {
+	return getSpellcastingIssues(data?.character).map((issue) => issue.message);
+}
+
+/**
+ * Parse a character file with its derived fields recalculated, so pages show
+ * the same numbers as the PDFs even when the YAML on disk is stale. Falls back
+ * to the stored values if the calculation fails.
+ */
+function parseCalculated(raw: string, label: string): CharacterData {
+	let calculated = raw;
+	try {
+		calculated = updateCalculatedFields(raw);
+	} catch (error) {
+		console.warn(`Could not recalculate ${label}; showing stored values:`, error);
+	}
+	return yaml.load(calculated) as CharacterData;
 }
 
 export async function listCharacters(party: string): Promise<CharacterSummary[]> {
@@ -153,7 +168,7 @@ export async function listCharacters(party: string): Promise<CharacterSummary[]>
 			continue;
 		}
 
-		const data = yaml.load(raw) as CharacterData;
+		const data = parseCalculated(raw, `${party}/${file}`);
 		const char = data?.character;
 		if (!char) continue;
 
@@ -196,7 +211,7 @@ export async function loadAllCharacters(
 			continue;
 		}
 
-		const data = yaml.load(raw) as CharacterData;
+		const data = parseCalculated(raw, `${party}/${file}`);
 		if (data?.character) {
 			results.push({ slug, character: data.character });
 		}
@@ -214,45 +229,8 @@ export async function loadCharacter(party: string, slug: string): Promise<Charac
 			return null;
 		}
 
-		return yaml.load(raw) as CharacterData;
+		return parseCalculated(raw, `${party}/${slug}`);
 	} catch {
-		return null;
-	}
-}
-
-/**
- * Load character with validation info and automatic calculations
- */
-export async function loadCharacterWithValidation(
-	party: string,
-	slug: string
-): Promise<LoadedCharacter | null> {
-	try {
-		const raw = await readFile(await characterPath(party, slug), 'utf-8');
-
-		// Validate using bnb-core
-		const isValid = validateBeefBrainData(raw);
-
-		if (!isValid) {
-			return {
-				data: yaml.load(raw) as BeefBrainData,
-				raw,
-				isValid: false,
-				validationError: 'Invalid character data format'
-			};
-		}
-
-		// Apply automatic calculations from bnb-core
-		const calculatedYaml = updateCalculatedFields(raw);
-		const data = yaml.load(calculatedYaml) as BeefBrainData;
-
-		return {
-			data,
-			raw: calculatedYaml,
-			isValid: true
-		};
-	} catch (error) {
-		console.error(`Error loading character ${slug}:`, error);
 		return null;
 	}
 }

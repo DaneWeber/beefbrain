@@ -27,9 +27,6 @@
     "ext:install": "bash scripts/install-bnb-ext.sh",
     "doctor:latex": "node scripts/doctor-latex.js"
   },
-  "devDependencies": {
-    "js-yaml": "^5.4.1"
-  },
   "keywords": [
     "typescript",
     "ttrpg",

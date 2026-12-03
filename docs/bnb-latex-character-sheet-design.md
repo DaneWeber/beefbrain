@@ -48,8 +48,9 @@ Skills are high-frequency play data and should follow strict layout rules:
 
 Nested rank source policy:
 
-- Default view: show `Ranks +N`.
-- **Detailed variant only:** include class-by-class rank breakdown (e.g. `Ranks +8 (Ranger 7, Fighter 1)`).
+- All variants show `Ranks +N` only. The class-by-class breakdown (e.g. `Ranks +8 (Ranger 7,
+  Fighter 1)`) stays in the YAML; the detailed skills table deliberately omits it to keep rows short
+  (see the comment in `renderLatex.ts`).
 
 Source-list policy (all variants, and especially the detailed skills table):
 
@@ -81,15 +82,13 @@ not compete with it for attention.
 - Prioritize fast scanning and dense tables.
 - Keep component lines short and abbreviated.
 - Exclude tertiary details unless required for clarity.
-- Intended as the eventual **quick-reference** sheet: when it gets the same landscape treatment as
-  `dnd35-detailed`, it should use a **three-column** layout — its whole point is fast lookup of final
-  values, not showing where a bonus comes from, so the extra column is worth it for scan speed rather
-  than being needed for component detail.
+- The landscape, multi-column quick-reference role this variant was once meant to grow into is now
+  filled by the separate `dnd35-quick-reference` template (below); `dnd35-streamlined` remains a
+  portrait sheet.
 
 ### `dnd35-detailed`
 - Include fuller decomposition and secondary references.
-- Include rank-source parentheticals where available.
-- Main character sheet page is landscape, **two columns**, 14pt baseline body text for labels and
+- Main character sheet page is landscape, **two columns**, 12pt baseline body text (14pt leading) for labels and
   final/pre-ACP bonuses (see "Component-text emphasis policy" above for why component text itself
   renders smaller). Left column stacks static reference info and mutable-but-simple data top to
   bottom: character description, abilities, combat snapshot, saves, writable encounter notes. Right
@@ -104,7 +103,7 @@ not compete with it for attention.
   are neither (Mike's Lycanthropic Empathy, a telepathy; `view-notes.social`) are notes set under the
   table, as Defense's are. Senses are not part of the Init block.
   Inventory and spell-sheet pages keep their existing single-column structure but inherit the same
-  landscape/14pt setting.
+  landscape/12pt setting.
 
 #### Where a trait, ability or feat is printed
 
@@ -141,6 +140,9 @@ of special abilities (`racial`, a template's abilities), each class headed by it
 its name and a short detail, the part after a colon or in a closing parenthetical, trimmed when
 long ("Favored Enemy (Humans, Giants)"), and entries are parted by small blue diamonds as a
 block's notes are.
+
+### `dnd35-detailed-plain`
+- The detailed sheet without emoji icons (same layout and rules as `dnd35-detailed`).
 
 ### `dnd35-spellcaster`
 - Keep same final+component grammar as other variants.
@@ -233,6 +235,9 @@ Compression ladder (in order):
 
 ## Sheet-by-sheet layout plans (first implementation target)
 
+> Historical: the first-pass plans below have been implemented. The variant sections above describe
+> the current templates where the two differ.
+
 ### 1. Primary character sheet
 
 Goal: fastest possible retrieval of combat, save, and skill totals during play, while keeping component math adjacent for quick recalculation.
@@ -313,7 +318,7 @@ The first pass should produce reviewable drafts, not final visual polish:
 ### `dnd35-detailed`
 - Most explicit decomposition.
 - Surfaces more component lines and richer section labels.
-- Includes rank-source detail where available.
+- Includes rank-source detail where available (later dropped; see "Nested rank source policy").
 
 ### `dnd35-spellcaster`
 - Prioritizes casting profile, slots, and prepared lists.

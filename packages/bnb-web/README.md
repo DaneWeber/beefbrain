@@ -2,13 +2,11 @@
 
 > Web interface for BeefBrain character management
 
-**Status**: 🚧 Working prototype, needs refactoring
+**Status**: 🚧 Working prototype
 
 ## Overview
 
-A SvelteKit web application for viewing and managing TTRPG characters stored in YAML files. Provides multiple views optimized for different use cases (streamlined for gameplay, detailed for planning, DM-only tools).
-
-**Critical Issue**: Currently does NOT use bnb-core library. Integration is the top priority.
+A SvelteKit web application for viewing and managing TTRPG characters stored in YAML files. Provides multiple views optimized for different use cases (streamlined for gameplay, detailed for planning, DM-only tools). Character data goes through bnb-core (validation, calculation, compact YAML) and bnb-latex (LaTeX/PDF sheets).
 
 ## Features
 
@@ -19,46 +17,41 @@ A SvelteKit web application for viewing and managing TTRPG characters stored in 
 - **Character Sheets**:
   - Streamlined view (combat-focused)
   - Detailed view (complete stats)
+  - Skill-point mismatch warning from bnb-core
+  - LaTeX and PDF downloads for every bnb-latex template
 - **Inventory Management**:
   - View character equipment
+  - Edit a magic item's name/effects, or move it between inventory locations (equip/unequip);
+    saving writes compact YAML and recalculates derived fields with bnb-core
   - CSV export for spreadsheet analysis
   - Weight/value calculations
 - **DM Tools**:
   - Loot metadata management
   - Campaign item tracking
+- **GitHub Pages**: read-only static build (see below)
 - **Responsive Design**: Works on desktop and mobile
-
-### ❌ Missing (Critical)
-
-- bnb-core integration
-- Validation feedback
-- Automatic calculations
-- Character editing
-- File upload/download
 
 ### 📋 Planned (Key Features)
 
 **Editing & Git Integration:**
 
-- In-browser character editing with YAML export for version control
+- Broader in-browser editing (abilities, skills, feats) with YAML export for version control
 - File upload/download (Git-friendly workflows)
+- Inline validation feedback beyond the skill-point warning
 
 **Live Gameplay:**
 
-- Equip/unequip items with live recalculation (encumbrance, AC, attack bonuses)
 - Temporary effect system (buff spells, wild shape, conditions)
 - Real-time stat updates during gameplay
 
 **Campaign Management:**
 
 - GUID-based sharing (DM view + individual player views)
-- Multi-party support for multiple campaigns
 - Player-specific visibility controls
 
 **Advanced:**
 
 - Schema selection (D&D 3.5e vs M&M 3e)
-- Print-friendly character sheets
 - Mobile-optimized gameplay interface
 
 ## Development
@@ -118,19 +111,26 @@ src/
 │   │   └── [party]/
 │   │       ├── +page.svelte          # Character list for one party
 │   │       ├── characters/
-│   │       │   └── [slug]/+page.svelte   # Individual character
+│   │       │   └── [slug]/
+│   │       │       ├── +page.svelte      # Individual character
+│   │       │       ├── inventory/        # POST: edit/move magic items
+│   │       │       ├── latex/            # GET: .tex download
+│   │       │       └── pdf/              # GET: .pdf download
 │   │       └── dm/                       # DM-only pages
-│   └── demo/                     # Test pages
+│   └── demo/                     # SvelteKit scaffold leftovers
 ├── lib/
 │   ├── components/               # Reusable components
 │   │   ├── StreamlinedSheet.svelte
 │   │   ├── DetailedSheet.svelte
-│   │   └── InventorySection.svelte
+│   │   ├── InventorySection.svelte
+│   │   └── InventorySpreadsheet.svelte
 │   ├── server/                   # Server-side modules
-│   │   ├── characters.ts         # Character data loading
+│   │   ├── characters.ts         # Character loading, saving, LaTeX/PDF
+│   │   ├── parties.ts            # Party directory resolution
 │   │   └── dmMetadata.ts         # DM metadata
 │   ├── format.ts                 # Display formatting
 │   ├── inventory.ts              # Inventory logic
+│   ├── skillCategories.ts        # Skill grouping for the sheets
 │   └── csvExport.ts              # CSV generation
 └── app.html                      # HTML template
 ```
@@ -158,18 +158,18 @@ Matches `src/**/*.svelte.{test,spec}.{js,ts}` and runs the `client` Vitest proje
 which renders components in a real headless Chromium via the Playwright provider.
 Kept out of `test:unit` so it only runs where a browser is installed.
 
-Example tests exist in `src/lib/vitest-examples/`
+There are no component tests yet, so `pnpm test:browser` exits with "No test files
+found" until the first one is added; it isn't part of `test:e2e` or CI.
 
-**Needs**: Comprehensive component and utility tests
+**Needs**: Component tests for the sheet views
 
 ### E2E Tests (Playwright)
 
 ```bash
-pnpm test:e2e         # Component tests + all e2e tests
+pnpm test:e2e         # All e2e tests
 ```
 
-Matches `**/*.e2e.{ts,js}`. Because this step already requires Chromium, it runs
-`test:browser` first, then the Playwright suite.
+Matches `**/*.e2e.{ts,js}`.
 
 It does _not_ build `bnb-core` and `bnb-latex` -- the caller does, so that the
 root `pnpm test:e2e` can build them once and run this suite alongside bnb-ext's
@@ -177,14 +177,13 @@ without the two rebuilds colliding. Run `pnpm test:e2e:build` (here, or from the
 root) first if their `dist/` may be stale. The `test:e2e:headed`, `:debug`, and
 `:ui` variants still build both, since they only ever run on their own.
 
-Basic Playwright setup exists. Example test in `src/routes/demo/playwright/`
-
-**Needs**: Full workflow coverage
+Suites: `live-editing`, `pdf-export`, `dm-metadata` (under `routes/parties/[party]/…`) and
+`party-switching`.
 
 ### Run All Tests
 
 ```bash
-pnpm test:all  # Unit tests + component tests + e2e tests
+pnpm test:all  # Unit tests + component tests (once there are any) + e2e tests
 ```
 
 Note that `pnpm test` (and the root `pnpm test`) runs only the browser-free unit
@@ -218,46 +217,6 @@ GitHub's official `actions/deploy-pages` action has a PR-preview input, but GitH
 private alpha and unavailable to the public. Consequently, Actions-based Pages publishing cannot
 provide simultaneous live environments for individual PRs yet. Enabling live ephemeral URLs later
 will require GitHub to release that feature or using a separate preview hosting service.
-
-## Current Architecture Issues
-
-### 🚨 Critical: Not Using bnb-core
-
-**Problem**: The web app currently:
-
-- Parses YAML directly with `js-yaml`
-- Has no validation logic
-- Doesn't calculate derived fields
-- Duplicates logic that exists in bnb-core
-
-**Solution**: Integrate bnb-core
-
-```typescript
-// Current (bad)
-import yaml from 'js-yaml';
-const data = yaml.load(raw);
-
-// Should be (good)
-import { validateBeefBrainData, updateCalculatedFields } from 'bnb-core';
-if (!validateBeefBrainData(raw)) {
-	// Show validation errors
-}
-const calculated = updateCalculatedFields(raw);
-const data = yaml.load(calculated);
-```
-
-### Missing Dependency
-
-`package.json` should include:
-
-```json
-{
-	"dependencies": {
-		"bnb-core": "workspace:*",
-		"js-yaml": "^4.1.1"
-	}
-}
-```
 
 ## Planned Architecture for Key Features
 
@@ -354,231 +313,91 @@ function applyEffect(character: Character, effect: Effect): Character {
 - Effects NOT saved to YAML (temporary by definition)
 - Option to "make permanent" by adding to character YAML
 
-### Equip/Unequip System
-
-**Approach**: Toggle equipment status with live recalc
-
-```typescript
-interface InventoryItem {
-	name: string;
-	weight: number;
-	value: number;
-	status: 'worn' | 'carried' | 'stored'; // Add status field
-	bonuses?: {
-		ac?: number;
-		attack?: number;
-		damage?: string;
-		// ... other bonuses
-	};
-}
-
-function calculateEncumbrance(character: Character): {
-	current: number;
-	light: number;
-	medium: number;
-	heavy: number;
-	status: 'light' | 'medium' | 'heavy' | 'overloaded';
-} {
-	const str = character.abilities.strength[0];
-	const carriedWeight = character.inventory
-		.filter((i) => i.status === 'worn' || i.status === 'carried')
-		.reduce((sum, i) => sum + i.weight, 0);
-
-	// D&D 3.5e encumbrance rules
-	const light = str * 5;
-	const medium = str * 10;
-	const heavy = str * 15;
-
-	return {
-		current: carriedWeight,
-		light,
-		medium,
-		heavy,
-		status:
-			carriedWeight <= light
-				? 'light'
-				: carriedWeight <= medium
-					? 'medium'
-					: carriedWeight <= heavy
-						? 'heavy'
-						: 'overloaded'
-	};
-}
-
-function calculateAC(character: Character): {
-	total: number;
-	breakdown: Record<string, number>;
-} {
-	const base = 10;
-	const dex = character.abilities.dexterity[1].dex;
-
-	// Find equipped armor and shield
-	const armor = character.inventory.find(
-		(i) => i.status === 'worn' && i.bonuses?.ac && i.type === 'armor'
-	);
-	const shield = character.inventory.find(
-		(i) => i.status === 'worn' && i.bonuses?.ac && i.type === 'shield'
-	);
-
-	return {
-		total: base + dex + (armor?.bonuses?.ac ?? 0) + (shield?.bonuses?.ac ?? 0),
-		breakdown: {
-			base,
-			dex,
-			armor: armor?.bonuses?.ac ?? 0,
-			shield: shield?.bonuses?.ac ?? 0
-		}
-	};
-}
-```
-
-### Multi-Party Support
-
-**Approach**: Campaign files as data containers
-
-```
-File Structure:
-/static/campaigns/
-  ├── campaign-1/
-  │   ├── metadata.json          # { id, name, dmGuid, parties: [...] }
-  │   ├── party-1/
-  │   │   ├── character-1.yaml
-  │   │   ├── character-2.yaml
-  │   │   └── inventory.yaml
-  │   └── party-2/
-  │       ├── character-3.yaml
-  │       └── inventory.yaml
-  └── campaign-2/
-      └── ...
-
-Campaign Switcher UI:
-- Dropdown in nav: "Active Campaign: [Black Stag]"
-- Switch updates localStorage currentCampaign
-- All routes filter to current campaign
-- Import/export full campaign as ZIP
-```
-
 ## Next Steps (Priority Order)
 
-### Phase 1: Foundation (High Priority) 🚧
+### Phase 1: Foundation 🚧
 
-**Goal**: Integrate bnb-core and establish solid foundation for editing features
-
-1. **Add bnb-core dependency** to package.json
-2. **Integrate validation** in character loading
-   - Show validation errors in UI
-   - Prevent loading invalid character data
-3. **Use calculation engine** for derived fields
-   - Replace manual calculations with bnb-core
-   - Ensure consistency with CLI tool
-4. **Add validation feedback** in UI
+1. **Validation feedback** in UI
    - Inline error messages
    - Field-level validation hints
-5. **Add test coverage** for existing components
-   - Component tests for character sheets
-   - Integration tests for data loading
+2. **Component tests** for the character sheets
 
 ### Phase 2: In-Browser Editing & YAML Export 📝
 
-**Goal**: Enable character editing with Git-friendly workflows
-
-6. **Character editing UI**
+3. **Character editing UI**
    - Edit ability scores, skills, feats, etc.
    - Form validation with real-time feedback
    - Undo/redo functionality
-7. **YAML file download/export**
+4. **YAML file download/export**
    - Export edited character as `.yaml` file
    - Preserve formatting and comments
    - Ready for Git commit
-8. **File upload functionality**
+5. **File upload functionality**
    - Drag-and-drop YAML upload
    - Multi-file upload for campaign management
-9. **Basic inventory management**
+6. **Inventory management**
    - Add/remove items
-   - Edit item properties (weight, value, description)
+   - Edit mundane item properties (weight, value, description)
    - Bulk operations (sort, filter, search)
 
 ### Phase 3: Live Gameplay Features ⚔️
 
-**Goal**: Real-time character updates during game sessions
-
-10. **Equip/unequip system**
-    - Toggle equipment status (worn/carried/stored)
-    - Live recalculation of encumbrance (light/medium/heavy load)
-    - Live recalculation of AC (armor, shield, dex bonus)
-    - Live recalculation of attack bonuses (weapon proficiencies)
-    - Visual indicators for encumbrance status
-11. **Temporary effects system**
-    - Create effect templates (buffs, debuffs, conditions)
-    - Toggle effects on/off for characters
-    - Effect presets for common spells:
-      - Bull's Strength, Cat's Grace, etc.
-      - Bless, Prayer, Haste
-      - Druid wild shape forms (e.g., Polar Bear)
-    - Custom effect builder
-    - Effect duration tracking (rounds/minutes/hours)
-    - Show active effects on character sheet
-12. **Live calculation preview**
-    - Real-time stat updates as effects are toggled
-    - "Before/After" comparison view
-    - Calculation breakdown tooltips
-13. **Combat-focused quick view**
-    - Initiative tracker integration
-    - HP tracking with temporary HP
-    - Condition markers (prone, stunned, etc.)
+7. **Temporary effects system**
+   - Create effect templates (buffs, debuffs, conditions)
+   - Toggle effects on/off for characters
+   - Effect presets for common spells:
+     - Bull's Strength, Cat's Grace, etc.
+     - Bless, Prayer, Haste
+     - Druid wild shape forms (e.g., Polar Bear)
+   - Custom effect builder
+   - Effect duration tracking (rounds/minutes/hours)
+   - Show active effects on character sheet
+8. **Live calculation preview**
+   - Real-time stat updates as effects are toggled
+   - "Before/After" comparison view
+   - Calculation breakdown tooltips
+9. **Combat-focused quick view**
+   - Initiative tracker integration
+   - HP tracking with temporary HP
+   - Condition markers (prone, stunned, etc.)
 
 ### Phase 4: Multi-User & Campaign Management 🎲
 
-**Goal**: Support multiple parties and secure character sharing
-
-14. **GUID-based character access**
+10. **GUID-based character access**
     - Generate unique GUIDs for each character
     - Generate unique GUID for DM view (all characters + full inventory)
     - Static site with client-side routing (no auth required)
     - URL structure: `/character/<guid>`, `/dm/<campaign-guid>`
-15. **Multi-party support**
-    - Create/manage multiple campaigns/parties
-    - Switch between active campaigns
-    - Import/export campaign data
-    - Per-campaign inventory/loot tracking
-16. **Player-specific views**
+11. **Player-specific views**
     - Player sees only their character(s)
     - Player sees shared party inventory (player knowledge)
     - DM sees all characters + DM-only notes/items
     - Configurable visibility per item/note
-17. **Shareable links**
+12. **Shareable links**
     - Copy link to clipboard for easy sharing
     - QR code generation for mobile access
     - Bookmark-friendly URLs
-18. **Campaign data management**
-    - Export entire campaign (all characters + metadata)
-    - Import campaign from ZIP/folder
-    - Sync with Git repository (advanced)
+13. **Campaign data management**
+    - Export entire party (all characters + metadata)
+    - Import party from ZIP/folder
 
 ### Phase 5: Polish & Production 🚀
 
-**Goal**: Production-ready deployment with excellent UX
-
-19. **Performance optimization**
+14. **Performance optimization**
     - Lazy loading for large campaigns
     - Virtual scrolling for long item lists
     - Optimistic UI updates
-20. **Enhanced mobile experience**
+15. **Enhanced mobile experience**
     - Touch-optimized controls for effects/inventory
     - Swipe gestures for common actions
     - Offline support with service workers
-21. **Advanced features**
+16. **Advanced features**
     - Schema selection UI (D&D 3.5e / M&M 3e)
     - Character comparison view
-    - Print-friendly character sheets
-    - CSV export for inventory/loot
-    - Search across all characters in campaign
-22. **Production deployment**
+    - Search across all characters in a party
+17. **Production polish**
     - SEO and meta tags
-    - Analytics integration
-    - Error tracking (Sentry)
-    - Deploy to static hosting (Vercel/Netlify)
-    - CI/CD pipeline for automated testing/deployment
+    - Error tracking
 
 ## Tech Stack
 

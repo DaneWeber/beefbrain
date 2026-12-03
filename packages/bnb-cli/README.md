@@ -2,7 +2,7 @@
 
 > Command-line interface for BeefBrain character management
 
-**Status**: ✅ Working, needs test coverage
+**Status**: ✅ Working
 
 ## Overview
 
@@ -12,11 +12,15 @@ Combine this with Git and your favorite text editor, and you have everything you
 
 ## Installation
 
+The package isn't published to npm. Inside this monorepo, build it and run the bundle directly:
+
 ```bash
-pnpm add -g bnb-cli
-# or use locally within a project
-pnpm add bnb-cli
+pnpm build   # from the repo root
+node packages/bnb-cli/dist/index.mjs gimli.yaml
 ```
+
+The package declares a `bnb` bin, so `pnpm link --global` from `packages/bnb-cli` puts `bnb` on your
+PATH; the examples below assume that.
 
 ## Usage
 
@@ -24,8 +28,8 @@ pnpm add bnb-cli
 
 ```bash
 bnb gimli.yaml
-# Validates and prints formatted YAML to stdout
-# Exit code 0 = valid, 1 = invalid
+# Checks that the file parses as YAML and prints it formatted to stdout
+# Exit code 0 = parses, 1 = YAML syntax error or unreadable file
 ```
 
 ### Calculate Derived Fields
@@ -34,6 +38,7 @@ bnb gimli.yaml
 bnb gimli.yaml --calc
 # Calculates all derived fields (modifiers, bonuses, etc.)
 # Prints complete YAML to stdout
+# Warns on stderr when distributed skill points don't match those available
 ```
 
 ### Update Files In Place
@@ -58,15 +63,15 @@ bnb gimli.yaml --add-missing --write
 **After editing a character:**
 
 ```bash
-bnb characters/*.yaml --write
-# Update all character files
+bnb data/parties/*/*.bnb.yaml --write
+# Update all character files (any number of files may be given)
 ```
 
 **Pre-commit validation:**
 
 ```bash
-for file in characters/*.yaml; do
-  bnb "$file" || exit 1
+for file in data/parties/*/*.bnb.yaml; do
+  bnb "$file" > /dev/null || exit 1
 done
 ```
 
@@ -81,8 +86,12 @@ bnb gimli.yaml --calc | diff gimli.yaml -
 ```bash
 bnb latex gimli.yaml --template dnd35-streamlined --out gimli.tex
 bnb latex gimli.yaml --template dnd35-detailed --out gimli.tex --pdf
+bnb latex gimli.yaml --template-file my-sheet.tex --out gimli.tex
 bnb latex --list-templates
 ```
+
+The default template is `dnd35-detailed`. `make pdfs` at the repo root builds every character in
+`data/parties/` with the detailed and quick-reference templates into `out/pdfs/`.
 
 ## Options
 
@@ -91,8 +100,16 @@ bnb latex --list-templates
 - `--write`: Calculate and update file in place
 - `--add-missing`: Add expected fields that are missing (currently the D&D 3.5
   core skills); combine with `--calc` or `--write`
-- `latex`: Generate LaTeX files (and optional PDF) from character YAML
 - `--help`: Show help message
+
+`latex` subcommand (`bnb latex <file.yaml> [options]`):
+
+- `--template <key>`: Built-in template key (default: `dnd35-detailed`)
+- `--template-file <path>`: Custom `.tex` template file
+- `--out <path>`: Output `.tex` path (default: `<file>.tex`)
+- `--pdf`: Compile a PDF as well (needs `lualatex`; see `pnpm doctor:latex`)
+- `--pdf-out <path>`: Output `.pdf` path (default: `<out>.pdf`)
+- `--list-templates`: Print available built-in template keys
 
 ## Use Cases
 
@@ -123,24 +140,19 @@ Current suite covers:
 3. File error handling and multi-file processing
 4. Output behavior and edge cases
 
-**Priority Next Steps for Testing:**
+**Possible additions:**
 
-1. Add unit tests for argument parsing and CLI flag handling
-2. Add integration tests for file I/O operations and error handling
-3. Test batch file processing with multiple YAML files
-4. Test error scenarios (invalid files, missing dependencies, permission errors)
-5. Add snapshot tests for output formatting
+1. Snapshot tests for output formatting
+2. Permission-error scenarios
 
 ## Next Steps
 
-1. **Add test coverage** (unit + integration tests)
-2. **Batch processing**: `bnb *.yaml --write` support
-3. **Watch mode**: Auto-format on file changes
-4. **Diff mode**: Show what would change without writing
-5. **Verbose mode**: Detailed calculation output for debugging
-6. **Better arg parsing**: Consider Commander.js for subcommands
-7. **Output formats**: JSON output option for scripting
-8. **Schema selection**: `--schema dnd35|mnm3` flag
+1. **Watch mode**: Auto-format on file changes
+2. **Diff mode**: Show what would change without writing
+3. **Verbose mode**: Detailed calculation output for debugging
+4. **Better arg parsing**: Consider Commander.js for subcommands
+5. **Output formats**: JSON output option for scripting
+6. **Schema selection**: `--schema dnd35|mnm3` flag
 
 ## Examples
 
@@ -149,8 +161,8 @@ Current suite covers:
 ```bash
 #!/bin/bash
 # .git/hooks/pre-commit
-for file in $(git diff --cached --name-only | grep '\.yaml$'); do
-  bnb "$file" || exit 1
+for file in $(git diff --cached --name-only | grep '\.bnb\.yaml$'); do
+  bnb "$file" > /dev/null || exit 1
 done
 ```
 
@@ -160,14 +172,12 @@ done
 .PHONY: validate update
 
 validate:
-	@for file in characters/*.yaml; do \
-		bnb "$$file" || exit 1; \
+	@for file in data/parties/*/*.bnb.yaml; do \
+		bnb "$$file" > /dev/null || exit 1; \
 	done
 
 update:
-	@for file in characters/*.yaml; do \
-		bnb "$$file" --write; \
-	done
+	@bnb data/parties/*/*.bnb.yaml --write
 ```
 
 ## License

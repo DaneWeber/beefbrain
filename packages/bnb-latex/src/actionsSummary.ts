@@ -1,5 +1,5 @@
 import { escapeLatexText } from './renderTemplate'
-import { formatTitleKey } from './text'
+import { formatTitleKey, formatWeaponName } from './text'
 import {
   formatComponentKey,
   getArrayFirst,
@@ -116,7 +116,7 @@ function summarizeWeapon(key: string, weapon: unknown[]): WeaponSummary {
   ].filter((part) => part)
 
   return {
-    name: formatTitleKey(key),
+    name: formatWeaponName(key),
     attack: formatAttackBonus(weapon[0]),
     damage: String(weapon[1] ?? ''),
     crit: String(weapon[2] ?? ''),
@@ -233,6 +233,10 @@ export function formatDetail(value: unknown): string {
     return Object.entries(value)
       .filter(([key]) => !key.startsWith('_'))
       .map(([key, entry]) => {
+        // A calculated DC, `dc: [16, {base: 10, half-hd: 5, con: 1}]`.
+        if (key === 'dc') {
+          return `DC ${String(getArrayFirst(entry))}`
+        }
         const text =
           typeof entry === 'number' ? formatSigned(entry) : formatDetail(entry)
         return text ? `${formatTitleKey(key)} ${text}` : formatTitleKey(key)
@@ -320,30 +324,31 @@ export function getConditionalKeys(conditionals: unknown): Set<string> {
 }
 
 /**
- * One `\\statrow` per special attack, for the Attack block: every entry of
- * `combat.special-attacks` (`line-of-force: [4d8, 60ft line, ...]`), an
- * attack of its own with its damage. The first value is the attack's total,
- * the rest its detail.
+ * The Special Attacks block, after the Ammunition: one full-width row per
+ * entry of `combat.special-attacks`, its name and then everything it lists
+ * (`line-of-force: [4d8 force damage, 60ft line, ...]` -> "Line of Force:
+ * 4d8 force damage; 60ft line; ..."), all at body size. Nothing for a
+ * character without any.
  */
-export function buildSpecialAttackRows(
+export function buildSpecialAttacksBlock(
   combat: Record<string, unknown>,
 ): string {
-  const entries = Object.entries(toRecord(combat['special-attacks'])).filter(
-    ([key]) => !key.startsWith('_'),
-  )
-  return entries
-    .map(([name, value]) => {
-      const [total, ...detail] = Array.isArray(value) ? value : [value]
-      const shown = isRecord(total) ? '' : formatDetail(total)
-      // The icon is our own CLDR name, which escaping leaves as it is.
-      return macro('statrow', [
-        'collision',
-        formatTitleKey(name),
-        shown,
-        formatDetail(isRecord(total) ? [total, ...detail] : detail),
-      ])
-    })
-    .join('\n')
+  const rows = Object.entries(toRecord(combat['special-attacks']))
+    .filter(([key]) => !key.startsWith('_'))
+    .map(([name, value]) =>
+      macro('specialattackrow', [formatTitleKey(name), formatDetail(value)]),
+    )
+  if (rows.length === 0) {
+    return ''
+  }
+  return [
+    '\\blockrule',
+    '\\begin{sheetblock}{Special Attacks}',
+    '\\begin{tabular}{L{0.93\\linewidth}}',
+    ...rows,
+    '\\end{tabular}',
+    '\\end{sheetblock}',
+  ].join('\n')
 }
 
 /**
@@ -379,9 +384,13 @@ const TARGET_LABELS: Record<string, string> = {
 
 // A path's last segment names the target, except `_`, the base of a group
 // (`combat.attack.melee._` is the melee bonus). A bracket picks a channel of
-// a weapon (`longsword[0]`) and is not part of its name.
+// a weapon (`longsword[0]`) and is not part of its name, and a tag selector
+// (`combat.attack.*.#sickle[0]`) names its tag.
 function formatTarget(path: string): string {
-  const segments = path.replace(/\[.*\]$/, '').split('.')
+  const segments = path
+    .replace(/\[.*\]$/, '')
+    .split('.')
+    .map((segment) => segment.replace(/^#/, ''))
   const last =
     segments.at(-1) === '_' ? (segments.at(-2) ?? '_') : (segments.at(-1) ?? '')
   return TARGET_LABELS[last] ?? formatTitleKey(last)

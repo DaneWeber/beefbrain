@@ -30,16 +30,8 @@ jobs:
       - name: Run all tests
         run: pnpm test
 
-      - name: Generate coverage
-        run: pnpm test:coverage
-
       - name: Run linting
         run: pnpm lint
 
       - name: Check formatting
-        run: pnpm format
-
-      - name: Upload coverage
-        uses: codecov/codecov-action@v7
-        with:
-          files: ./packages/bnb-core/coverage/lcov.info
+        run: pnpm format:check

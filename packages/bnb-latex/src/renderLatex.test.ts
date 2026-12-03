@@ -81,6 +81,56 @@ describe('renderLatex', () => {
     expect(latex).not.toContain('{ACP}')
   })
 
+  it('drops the w/o AC Penalty column for a character with no penalty', () => {
+    const surfeit = readFileSync(
+      resolve(
+        __dirname,
+        '../../../data/parties/beefy-boys/ben-surfeit.bnb.yaml',
+      ),
+      'utf-8',
+    )
+    expect(renderLatex({ yaml: surfeit }).latex).toMatch(
+      /^\\skillstablenoacp$/m,
+    )
+    expect(renderLatex({ yaml: VALID_YAML }).latex).toMatch(/^\\skillstable$/m)
+  })
+
+  it('prints extra description fields two to a row after Complexion', () => {
+    const yaml = `---
+character:
+  description:
+    name: Surfeit
+    complexion: Sparkling Lavender
+    wingspan: 24 ft.
+    tail-length: 5 ft.
+    legs: 4
+`
+    const { latex } = renderLatex({
+      yaml,
+      templateContent: '{{{character.descriptionRows}}}',
+    })
+    expect(latex).toBe(
+      [
+        '\\descrow{artist-palette}{Complexion}{ Sparkling Lavender }{}{Wingspan}{ 24 ft. }',
+        '\\descrow{}{Tail Length}{ 5 ft. }{}{Legs}{ 4 }',
+      ].join('\n'),
+    )
+  })
+
+  it('prints the Spells page only for a character with spellcasting', () => {
+    const switchFor = (yaml: string) =>
+      renderLatex({ yaml, templateContent: '{{{spells.pageSwitch}}}' }).latex
+    expect(switchFor(VALID_YAML)).toBe('\\sheetspellsfalse')
+    const andy = readFileSync(
+      resolve(
+        __dirname,
+        '../../../data/parties/beefy-boys/andy-black-stag.bnb.yaml',
+      ),
+      'utf-8',
+    )
+    expect(switchFor(andy)).toBe('\\sheetspellstrue')
+  })
+
   it('prints the bnb-latex version and the day it was made in the corner', () => {
     const { latex } = renderLatex({
       yaml: VALID_YAML,
@@ -234,7 +284,7 @@ describe('renderLatex', () => {
       )
     const { latex } = renderLatex({ yaml: editedYaml })
     expect(latex).toContain(
-      '\\blocknotes{1/day +4 Will Vs Fear (+3 total)}\n\\end{sheetblock}',
+      '\\blocknotes{1/day +4 Will vs Fear (+3 total)}\n\\end{sheetblock}',
     )
     expect(latex).toContain(
       '\\blocknotes{Boots (3 charges)\\notesep Jump 1/day}\n\\end{sheetblock}',
@@ -242,7 +292,7 @@ describe('renderLatex', () => {
     expect(latex).toContain(
       '\\blocknotes{Sneak Attack +1d6\\notesep Favored Enemy: Orcs}',
     )
-    expect(latex).not.toContain('{Will Vs Fear}')
+    expect(latex).not.toContain('{Will vs Fear}')
     expect(latex).not.toContain('{Sneak Attack}')
   })
 
@@ -496,10 +546,15 @@ character:
 
     it('lists each equipped slotless item on its own row after the body slots', () => {
       const rows = renderField(yaml, 'inventory.slotsTable').split('\n')
-      expect(rows.slice(12)).toEqual([
+      expect(rows.slice(12, 14)).toEqual([
         "\\slotlessrow{Slotless}{\\slotitem{Heward's Haversack}}",
         '\\slotlessrow{Slotless}{\\slotitem{Ioun Stone}}',
       ])
+    })
+
+    it('explains the warning mark after the rows when a slot is over-filled', () => {
+      const rows = renderField(yaml, 'inventory.slotsTable').split('\n')
+      expect(rows.at(-1)).toContain('More than one item claims this slot')
     })
   })
 })

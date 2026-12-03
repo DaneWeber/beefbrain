@@ -80,8 +80,8 @@ update automatically; repeat these steps with a newer VSIX to upgrade.
 ```bash
 cd packages/bnb-ext
 pnpm install
-pnpm build       # bundle src/extension.ts -> dist/extension.js via tsdown
-pnpm test        # unit tests (Jest) for the vscode-independent core logic
+pnpm build       # type-check, then bundle src/extension.ts -> dist/extension.js via esbuild
+pnpm test        # unit tests (Vitest) for the vscode-independent core logic
 ```
 
 To run the extension in a real VS Code window, open **this package folder**
@@ -133,14 +133,14 @@ builds `bnb-core` first.
 Logic is split so most of it can be unit tested without the `vscode` module:
 
 - `src/core/*` — pure functions (formatting, diagnostics, file-association
-  rules) with no dependency on `vscode`. Covered by Jest unit tests.
+  rules) with no dependency on `vscode`. Covered by Vitest unit tests.
 - `src/extension.ts` — thin adapter that wires the core functions into VS
   Code's formatting/diagnostics/command APIs. Covered by an end-to-end smoke
-  test (see below), not Jest.
+  test (see below), not Vitest.
 
 ## Testing
 
-**Unit tests** (`pnpm test`): Jest tests for `src/core/*` — formatting,
+**Unit tests** (`pnpm test`): Vitest tests for `src/core/*` — formatting,
 diagnostics (including real YAML error line/column ranges), and the
 `.bnb.yaml` file-association rule. These run in plain Node, no editor needed.
 
@@ -148,8 +148,8 @@ diagnostics (including real YAML error line/column ranges), and the
 `@vscode/test-electron` to launch a real (headless-capable) VS Code instance
 and verify the packaged extension activates, registers its command and
 formatter, and associates `.bnb.yaml` files with the `bnb-yaml` language. On
-Linux CI this needs a virtual display (see the GitHub Actions workflow, which
-runs it under `xvfb-run`).
+Linux without a display (CI, the DevContainer), `run-e2e.mjs` wraps the run in
+`xvfb-run` and `dbus-run-session` itself.
 
 ## Next Steps
 

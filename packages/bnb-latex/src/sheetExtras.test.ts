@@ -67,7 +67,7 @@ describe('separateConditionalSaves', () => {
       rows: [],
       notes: [
         '3/day +5 Will vs. Mind-Affecting (+15 total)',
-        '+2 Reflex Vs Traps (+9 total)',
+        '+2 Reflex vs Traps (+9 total)',
       ],
     })
   })
@@ -187,7 +187,7 @@ describe('buildLevelRows', () => {
       '\\statrow{glowing-star}{XP}{93830}{}',
       '\\statrow{chart-increasing}{ECL}{14}{}',
       '\\statrow{heavy-plus-sign}{Level Adj.}{+4}{}',
-      '\\statrow{game-die}{Hit Dice}{10}{d12}',
+      '\\statrow{game-die}{Hit Dice}{10}{10d12}',
       '\\statrow{heart-with-ribbon}{Max HP}{}{}',
     ])
   })

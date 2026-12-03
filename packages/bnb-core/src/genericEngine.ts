@@ -1,5 +1,6 @@
 import type { SchemaComponentBindings } from './schemaLoader'
 import { sumStacked } from './bonusStacking'
+import { evaluateExpression } from './calculationEngine'
 
 /**
  * Resolve a jq-style path to a value in the data object.
@@ -100,6 +101,25 @@ function resolveBindingPath(data: unknown, path: string): unknown {
 }
 
 /**
+ * A binding computed from other values, such as `half-hd`:
+ * `{formula: 'floor(hd / 2)', variables: {hd: '.character.levels.hd[0]'}}`.
+ * Undefined, so the key is left alone, when a variable is not a number.
+ */
+function resolveFormulaBinding(
+  data: unknown,
+  source: { formula: string; variables: Record<string, string> },
+): number | undefined {
+  const variables: Record<string, number> = {}
+  for (const [name, path] of Object.entries(source.variables)) {
+    const value = resolveBindingPath(data, path)
+    if (typeof value !== 'number') return undefined
+    variables[name] = value
+  }
+  const result = evaluateExpression(source.formula, variables)
+  return Number.isFinite(result) ? result : undefined
+}
+
+/**
  * Apply component bindings from the schema to the data.
  *
  * Walks all [total, {mods}] style arrays in the data.
@@ -120,8 +140,9 @@ export function applyComponentBindings(
     if (typeof source === 'string') {
       const value = resolveBindingPath(data, source)
       resolvedBindings[key] = typeof value === 'number' ? value : undefined
+    } else {
+      resolvedBindings[key] = resolveFormulaBinding(data, source)
     }
-    // TODO: handle formula bindings
   }
 
   // Walk all objects in the data looking for [total, {mods}] patterns
@@ -173,8 +194,16 @@ function walkAndBind(
     }
   } else if (node && typeof node === 'object') {
     // Recurse into object values
-    for (const value of Object.values(node as Record<string, unknown>)) {
+    for (const [key, value] of Object.entries(
+      node as Record<string, unknown>,
+    )) {
+      // Template effects (e.g. a were-rat's hybrid form) are deltas applied
+      // on top of the character: their "dex: 3" means "+3 from the form's
+      // Dex change", not the character's own Dex modifier.
+      if (UNBOUND_SUBTREES.has(key)) continue
       walkAndBind(value, bindings, onChange)
     }
   }
 }
+
+const UNBOUND_SUBTREES = new Set(['templates'])

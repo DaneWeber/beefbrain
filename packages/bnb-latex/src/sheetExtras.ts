@@ -222,7 +222,8 @@ export function buildMoneyRows(money: unknown): string {
 export function formatHitDice(hd: unknown): string {
   const dice = Array.isArray(hd) ? hd[1] : undefined
   if (typeof dice === 'number') {
-    return `d${dice}`
+    const count = Array.isArray(hd) ? hd[0] : undefined
+    return typeof count === 'number' ? `${count}d${dice}` : `d${dice}`
   }
   return Object.entries(toRecord(dice))
     .map(([key, count]) =>

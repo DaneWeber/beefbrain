@@ -15,7 +15,7 @@ Example "final" fixtures had long included a `special.feats` list with a trailin
 that looked like it declared effects (e.g. `["combat.attack.melee[longsword]", {atk: 1, note:
 weapon-focus-longsword}]`), but no code anywhere in `bnb-core`, `bnb-latex`, or `bnb-web` ever read
 that element — it was hand-authored, inert documentation. In real hand-authored character data
-(`reference_material/beefy_boys_spreadsheets/yaml/*.yaml`) the same idea had already drifted into
+(then under `reference_material/beefy_boys_spreadsheets/yaml/`, now `data/parties/`) the same idea had already drifted into
 more than ten mutually incompatible shapes with no engine to make any of them consistent.
 
 This document defines the one shape going forward, shared by feats and items, and the engine that
@@ -228,6 +228,32 @@ special:
     - [Spell Focus (Evocation), {level: 3}, [[spells._.dc-modifiers, [1, spell-focus, {school: evocation}]]]]
 ```
 
+### Selecting targets by tag
+
+A weapon feat applies to every attack made with that weapon, however the attack lines are named.
+Two selector segments let one effect reach all of them:
+
+- `#tag` matches every key at that level whose value ends with a tag list containing `tag`, as a
+  named weapon does (`[20, 1d6+6, x2, {...}, {...}, [sickle, two-weapon]]`).
+- `*` matches every key at that level, except `_`-prefixed ones such as the `_` base line.
+
+```yaml
+special:
+  feats:
+    # every sickle line, melee or ranged
+    - [Weapon Focus (Sickle), fighter: 2, [["combat.attack.*.#sickle[0]", weapon-focus: 1]]]
+```
+
+Before applying effects, the engine expands a selector path into the concrete paths it matches right
+now (`combat.attack.melee.sickle[0]`, ...), so each match is then handled, and cleaned up, exactly
+like a hand-written path. A selector that matches nothing applies nowhere and is not an error: a
+Weapon Focus for a weapon the character hasn't listed yet starts working once a line tagged with
+that weapon appears. Quote a selector path: it usually carries a bracket, and a plain YAML scalar
+can't start with `*`.
+
+One gap: cleanup only reaches lines the selector matches now. If a tag is removed from a weapon
+line, a bonus the selector already wrote there stays until it is deleted by hand.
+
 ### Why damage and critical channels are deferred
 
 Unlike attack bonuses, damage and critical modifiers in this data model aren't simple numeric sums
@@ -325,8 +351,9 @@ are plain numbers under a shared key), not something this pass solves.
 
 ## Out of scope
 
-- Migrating `reference_material/beefy_boys_spreadsheets/` — that's real player data outside this
-  repo's test/example scope, not fixtures this engine is validated against.
+- Migrating the real player data (then `reference_material/beefy_boys_spreadsheets/`) as part of
+  this pass. It has since moved to `data/parties/`, uses effects, and is exercised by the bnb-latex
+  and bnb-web tests.
 - Damage bonus and critical multiplier channels (see above).
 - Automatic governing-ability lookup for skills missing their ability-mod component key — this
   engine only ever adds/removes the keys it owns; it does not validate or backfill the rest of a

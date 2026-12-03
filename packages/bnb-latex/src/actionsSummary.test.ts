@@ -9,7 +9,7 @@ import {
   buildRangedAttackRow,
   buildRangedBlock,
   buildRangedRows,
-  buildSpecialAttackRows,
+  buildSpecialAttacksBlock,
   formatAttackNotes,
 } from './actionsSummary'
 
@@ -31,7 +31,7 @@ describe('weapon rows', () => {
     // The base (_) is the Attack block's to explain, and tags that only
     // repeat the name are dropped.
     expect(rows).toBe(
-      '\\meleerow{Sickle 1 Two Weapon}{+17}{1d6+6}{x2}{Enhancement +1, Two Weapon -2, Weapon Focus +1; Dmg Str +5, Enhancement +1}',
+      '\\meleerow{Sickle +1 Two Weapon}{+17}{1d6+6}{x2}{Enhancement +1, Two Weapon -2, Weapon Focus +1; Dmg Str +5, Enhancement +1}',
     )
   })
 
@@ -136,7 +136,7 @@ describe('buildFullAttackBlock', () => {
       [
         '\\blockrule',
         '\\begin{actionblock}{Full Attack}',
-        '\\actionrow{Helm And Two Sickles}{Main +10/+5/+0, Offhand +10/+5/+0, Helm +7}',
+        '\\actionrow{Helm and Two Sickles}{Main +10/+5/+0, Offhand +10/+5/+0, Helm +7}',
         '\\actionrow{Melee}{Bite +13 (1d8+6, x2), Claw +8 (1d6+3, x2)}',
         '\\end{actionblock}',
       ].join('\n'),
@@ -148,17 +148,44 @@ describe('buildFullAttackBlock', () => {
   })
 })
 
-describe('buildSpecialAttackRows', () => {
-  it('lists special attacks as Attack rows, but not extra attack keys', () => {
-    const rows = buildSpecialAttackRows({
+describe('buildSpecialAttacksBlock', () => {
+  it('gives special attacks a block of their own, one full-width row each', () => {
+    const block = buildSpecialAttacksBlock({
       attack: { bab: [12], 'sneak-attack': '+2d6' },
       'special-attacks': {
-        'line-of-force': ['4d8', '60ft line', 'DC 19 Reflex half'],
+        'line-of-force': ['4d8 force damage', '60ft line', 'DC 19 Reflex half'],
       },
     })
-    expect(rows).toBe(
-      '\\statrow{collision}{Line Of Force}{4d8}{60ft line; DC 19 Reflex half}',
+    expect(block).toBe(
+      [
+        '\\blockrule',
+        '\\begin{sheetblock}{Special Attacks}',
+        '\\begin{tabular}{L{0.93\\linewidth}}',
+        '\\specialattackrow{Line of Force}{4d8 force damage; 60ft line; DC 19 Reflex half}',
+        '\\end{tabular}',
+        '\\end{sheetblock}',
+      ].join('\n'),
     )
+    expect(block).not.toContain('Sneak Attack')
+  })
+
+  it('shows a calculated DC as its total', () => {
+    const block = buildSpecialAttacksBlock({
+      'special-attacks': {
+        'line-of-force': [
+          '60ft line',
+          { dc: [19, { base: 10, 'half-hd': 5, con: 4 }] },
+          'Reflex half',
+        ],
+      },
+    })
+    expect(block).toContain(
+      '\\specialattackrow{Line of Force}{60ft line; DC 19; Reflex half}',
+    )
+  })
+
+  it('leaves the block out when there are none', () => {
+    expect(buildSpecialAttacksBlock({ attack: { bab: [12] } })).toBe('')
   })
 })
 
@@ -258,7 +285,7 @@ describe('buildAbilitySummaryRows', () => {
     expect(read(rows)).toEqual([
       '\\listrow{Ranger Bonus}{Rapid Shot}',
       '\\listrow{Storm Giant}{Enhanced Swimming}',
-      '\\listrow{Cleric 9}{Turn Undead (+3) 4/day, 2d6+10 HD\\notesep Domains (Good, Trickery)\\notesep Blessing Of The Silver Heaven\\notesep Celestial Spells}',
+      '\\listrow{Cleric 9}{Turn Undead (+3) 4/day, 2d6+10 HD\\notesep Domains (Good, Trickery)\\notesep Blessing of the Silver Heaven\\notesep Celestial Spells}',
     ])
   })
 
@@ -429,6 +456,11 @@ describe('buildAttackOptionRows', () => {
             ],
           ],
           [
+            'Weapon Focus (Dagger)',
+            { fighter: 4 },
+            [['combat.attack.*.#dagger[0]', { 'weapon-focus-dagger': 1 }]],
+          ],
+          [
             'Blind-Fight',
             { level: 1 },
             [
@@ -453,6 +485,7 @@ describe('buildAttackOptionRows', () => {
       '\\traitrow{Power Critical}{Confirm Crit +4}',
       '\\traitrow{Point Blank Shot}{+1 attack within 30ft}',
       '\\traitrow{Weapon Focus (Longsword)}{Longsword +1}',
+      '\\traitrow{Weapon Focus (Dagger)}{Dagger +1}',
       '\\traitrow{Blind-Fight}{reroll concealment misses}',
       '\\traitrow{Awesome Blow}{}',
     ])

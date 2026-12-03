@@ -6,7 +6,11 @@
     "int": ".character.abilities.intelligence[1].int",
     "wis": ".character.abilities.wisdom[1].wis",
     "cha": ".character.abilities.charisma[1].cha",
-    "bab": ".character.combat.attack.bab[0]"
+    "bab": ".character.combat.attack.bab[0]",
+    "half-hd": {
+      "formula": "floor(hd / 2)",
+      "variables": { "hd": ".character.levels.hd[0]" }
+    }
   },
   "functions": {
     "babForProgression": {
@@ -100,7 +104,8 @@
       { "name": "eyes", "type": "string", "optional": true },
       { "name": "hair", "type": "string", "optional": true },
       { "name": "complexion", "type": "string", "optional": true },
-      { "name": "build", "type": "string", "optional": true }
+      { "name": "build", "type": "string", "optional": true },
+      { "name": "legs", "type": "number", "optional": true }
     ]
   },
   "SizeCategory": {

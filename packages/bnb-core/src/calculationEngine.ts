@@ -265,7 +265,7 @@ function resolveVariablePath(
  * @param variables - Resolved variable values
  * @returns The calculated result
  */
-function evaluateExpression(
+export function evaluateExpression(
   expression: string,
   variables: Record<string, unknown>,
 ): number {

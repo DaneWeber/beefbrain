@@ -45,7 +45,7 @@ export const DND35_DETAILED_TEMPLATE =
 \statrow{shield}{AC}{ {{combat.ac}} }{ {{combat.ac.sources}} }
 \statrow{raised-hand}{Touch AC}{ {{combat.touchAc}} }{ {{combat.touchAc.sources}} }
 \statrow{astonished-face}{Flat-Footed AC}{ {{combat.flatFootedAc}} }{ {{combat.flatFootedAc.sources}} }
-\statrow{anchor}{Max Dex}{ {{combat.maxDex}} }{ {{combat.maxDex.sources}} }
+{{{combat.maxDexRow}}}
 {{{combat.defenseSpecialRows}}}
 \end{tabular}
 {{{combat.defenseNotes}}}
@@ -54,7 +54,7 @@ export const DND35_DETAILED_TEMPLATE =
 \begin{sheetblock}{Movement}
 \begin{tabular}{L{0.30\linewidth}R{0.12\linewidth}Q{0.51\linewidth}}
 \statrow{person-walking}{Speed}{ {{movement.speed}} }{ {{movement.speed.sources}} }
-\statrow{person-running}{Run}{ {{movement.run}} }{ {{movement.run.sources}} }
+{{{movement.runRow}}}
 {{{movement.specialRows}}}
 \end{tabular}
 {{{movement.notes}}}
@@ -74,9 +74,10 @@ export const DND35_DETAILED_TEMPLATE =
 % laid out wider first so it still fills the column's width.
 \fitblock{\textheight}{%
 \begin{sheetblock}{Skills}
-\begin{tabular}{K}
-% The header is set small: it only names the columns.
-\footnotesize Skill & \footnotesize Bonus & \footnotesize w/o AC Penalty & \multicolumn{1}{L{\wsource}}{\footnotesize Sources} \\
+% \skillstable, or \skillstablenoacp for a character with no armor check
+% penalty: the table's opening and its header, set small since it only
+% names the columns.
+{{{skills.detailedTableStart}}}
 {{{skills.detailedTable}}}
 \end{tabular}
 \end{sheetblock}}
@@ -97,7 +98,6 @@ export const DND35_DETAILED_TEMPLATE =
 \statrow{dagger}{Melee}{ {{combat.melee}} }{ {{combat.melee.sources}} }
 {{{combat.rangedRow}}}
 \statrow{people-wrestling}{Grapple}{ {{combat.grapple}} }{ {{combat.grapple.sources}} }
-{{{actions.specialAttackRows}}}
 \end{tabular}
 {{{actions.attackNotes}}}
 \end{sheetblock}
@@ -108,6 +108,7 @@ export const DND35_DETAILED_TEMPLATE =
 {{{actions.meleeTable}}}
 \end{tabular}
 \end{sheetblock}
+{{{actions.fullAttackBlock}}}
 {{{actions.rangedBlock}}}
 \blockrule
 \begin{sheetblock}{Ammunition}
@@ -115,7 +116,7 @@ export const DND35_DETAILED_TEMPLATE =
 {{{actions.ammoTable}}}
 \end{tabular}
 \end{sheetblock}
-{{{actions.fullAttackBlock}}}
+{{{actions.specialAttacksBlock}}}
 \blockrule
 \fitblock{\textheight}{%
 \begin{sheetblock}{Attack Options}
@@ -142,7 +143,7 @@ export const DND35_DETAILED_TEMPLATE =
 \descrow{hourglass-not-done}{Age}{ {{character.age}} }{straight-ruler}{Height}{ {{character.height}} }
 \descrow{person-lifting-weights}{Weight}{ {{character.weight}} }{eye}{Eyes}{ {{character.eyes}} }
 \descrow{person-getting-haircut}{Hair}{ {{character.hair}} }{person-standing}{Build}{ {{character.build}} }
-\descrow{artist-palette}{Complexion}{ {{character.complexion}} }{}{}{}
+{{{character.descriptionRows}}}
 \end{tabular}
 \end{sheetblock}
 \blockrule
@@ -194,7 +195,8 @@ Current load & {{movement.load}} \\
 Light load & up to {{movement.capacity.light}} \\
 Medium load & up to {{movement.capacity.medium}} \\
 Heavy load & up to {{movement.capacity.heavy}} \\
-Lift over head & {{movement.capacity.lift}} \\
+Lift over head & {{movement.capacity.heavy}} \\
+Lift off ground & {{movement.capacity.lift}} \\
 Push or drag & {{movement.capacity.drag}} \\
 \end{tabular}
 \end{sheetblock}
@@ -221,6 +223,9 @@ Push or drag & {{movement.capacity.drag}} \\
 {{{inventory.detailedTable}}}
 \end{multicols*}
 
+% Only for a character with spellcasting.
+{{{spells.pageSwitch}}}
+\ifsheetspells
 \newpage
 \renewcommand{\sheettitle}{Spells}
 \begin{multicols*}{2}
@@ -252,6 +257,7 @@ Push or drag & {{movement.capacity.drag}} \\
 \end{tabular}
 \end{sheetblock}
 \end{multicols*}
+\fi
 \end{document}
 `
 
