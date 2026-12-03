@@ -379,9 +379,13 @@ const TARGET_LABELS: Record<string, string> = {
 
 // A path's last segment names the target, except `_`, the base of a group
 // (`combat.attack.melee._` is the melee bonus). A bracket picks a channel of
-// a weapon (`longsword[0]`) and is not part of its name.
+// a weapon (`longsword[0]`) and is not part of its name, and a tag selector
+// (`combat.attack.*.#sickle[0]`) names its tag.
 function formatTarget(path: string): string {
-  const segments = path.replace(/\[.*\]$/, '').split('.')
+  const segments = path
+    .replace(/\[.*\]$/, '')
+    .split('.')
+    .map((segment) => segment.replace(/^#/, ''))
   const last =
     segments.at(-1) === '_' ? (segments.at(-2) ?? '_') : (segments.at(-1) ?? '')
   return TARGET_LABELS[last] ?? formatTitleKey(last)

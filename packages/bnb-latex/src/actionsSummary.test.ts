@@ -429,6 +429,11 @@ describe('buildAttackOptionRows', () => {
             ],
           ],
           [
+            'Weapon Focus (Dagger)',
+            { fighter: 4 },
+            [['combat.attack.*.#dagger[0]', { 'weapon-focus-dagger': 1 }]],
+          ],
+          [
             'Blind-Fight',
             { level: 1 },
             [
@@ -453,6 +458,7 @@ describe('buildAttackOptionRows', () => {
       '\\traitrow{Power Critical}{Confirm Crit +4}',
       '\\traitrow{Point Blank Shot}{+1 attack within 30ft}',
       '\\traitrow{Weapon Focus (Longsword)}{Longsword +1}',
+      '\\traitrow{Weapon Focus (Dagger)}{Dagger +1}',
       '\\traitrow{Blind-Fight}{reroll concealment misses}',
       '\\traitrow{Awesome Blow}{}',
     ])

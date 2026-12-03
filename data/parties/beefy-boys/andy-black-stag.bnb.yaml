@@ -112,7 +112,7 @@ character:
       - [Weapon Finesse, human: 1]
       - [Point Blank Shot, level: 3, [[combat.attack.ranged._, "Point Blank Shot: +1 attack and damage within 30ft"]]]
       - [Improved Unarmed Strike, fighter: 1, no AoO on unarmed attacks]
-      - [Weapon Focus (Sickle), fighter: 2, [["combat.attack.melee.sickle[0]", weapon-focus: 1]]]
+      - [Weapon Focus (Sickle), fighter: 2, [["combat.attack.*.#sickle[0]", weapon-focus: 1]]]
       - [Improved Grapple, level: 6, [[combat.attack.grapple, improved-grapple: 4]]]
       - [Two-Weapon Defense, level: 9, [[combat.defense.ac, shield: 1]]]
       - [Greater Two-Weapon Fighting, level: 12]

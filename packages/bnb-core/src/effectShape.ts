@@ -16,7 +16,7 @@ export interface MisshapedEffect {
   target: string
 }
 
-const TARGET_PATH_PATTERN = /^[a-z_][\w-]*(\.[\w-]+)+(\[\d+\])?$/i
+const TARGET_PATH_PATTERN = /^[a-z_][\w-]*(\.(\*|#?[\w-]+))+(\[\d+\])?$/i
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value)
@@ -24,7 +24,8 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /**
  * True for a plain string written like an effect target path: words joined by
- * dots, with no spaces (`combat.saves.reflex`, `"combat.attack.melee.longsword[0]"`).
+ * dots, with no spaces (`combat.saves.reflex`, `"combat.attack.melee.longsword[0]"`),
+ * including selector segments (`"combat.attack.*.#sickle[0]"`).
  * @public
  */
 export function looksLikeTargetPath(value: unknown): value is string {

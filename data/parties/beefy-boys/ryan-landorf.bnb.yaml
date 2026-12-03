@@ -103,13 +103,13 @@ character:
       - [Power Attack, fighter: 2]
       - [Cleave, level: 3]
       - [Great Cleave, fighter: 4]
-      - [Weapon Focus (Bastard Sword), fighter: 6, [combat.attack.melee.bastard-sword, atk: 1]]
-      - [Weapon Specialization (Bastard Sword), level: 6, [combat.attack.melee.bastard-sword, dmg: 2]]
+      - [Weapon Focus (Bastard Sword), fighter: 6, [["combat.attack.*.#bastard-sword[0]", weapon-focus: 1]]]
+      - [Weapon Specialization (Bastard Sword), level: 6, [["combat.attack.*.#bastard-sword[1]", weapon-specialization: 2]]]
       - [Leap Attack, fighter: 8]
       - [Shield Ward, level: 9, [[combat.defense.touch-ac, shield-ward: 4]]]
       - [Power Critical, fighter: 10, [confirm-crit: 4]]
       - [Improved Grapple, level: 12]
-      - [Improved Critical (Bastard Sword), fighter: 12, [combat.attack.melee.bastard-sword, crit-range: x2]]
+      - [Improved Critical (Bastard Sword), fighter: 12, [["combat.attack.*.#bastard-sword[2]", crit-range: x2]]]
     racial:
       - +1 skill point per level
       - +1 feat at 1st level

@@ -166,7 +166,7 @@ export function summarizeItemEffects(item: unknown[]): string[] {
   for (const effect of splitItem(item).effects) {
     const [target, bonus] = effect
     if (typeof target !== 'string' || !isPlainObject(bonus)) continue
-    const label = target.split('.').pop() ?? target
+    const label = (target.split('.').pop() ?? target).replace(/^#/, '')
     for (const [key, value] of Object.entries(bonus)) {
       if (typeof value !== 'number') continue
       const summary = `${key} ${value}`

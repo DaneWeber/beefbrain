@@ -11,6 +11,7 @@ describe('looksLikeTargetPath', () => {
     'skills.use-magic-device',
     'combat.attack.melee.longsword[0]',
     'spells._.dc-modifiers',
+    'combat.attack.*.#sickle[0]',
   ])('accepts %s', (value) => {
     expect(looksLikeTargetPath(value)).toBe(true)
   })
