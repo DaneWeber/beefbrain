@@ -118,7 +118,7 @@ character:
       - [Greater Two-Weapon Fighting, level: 12]
     ranger:
       - Track
-      - [Spiritual Connection, [[spell-like-abilities.ranger.speak-with-animals-or-plants, [3/day, Spiritual Connection as per spells]]]]
+      - Spiritual Connection (spell-like ability)
       - "Favored Enemy: Humans, Giants (+4 bonus to Bluff, Listen, Sense Motive, Spot, Survival, and weapon damage)"
       - Two-Weapon Fighting (combat style)
       - Endurance
@@ -228,7 +228,7 @@ character:
   spell-like-abilities:
     ranger:
       _: {cl: [6, ranger: 6]}
-      speak-with-animals-or-plants: [3/day, Spiritual Connection as per spells]
+      spiritual-connection: [3/day, Speak with Animals/Plants]
   conditionals:
     dazzled-in-sunlight: -1 attack, Spot, Search in bright sunlight or daylight
     point-blank-shot: +1 ranged attack and damage within 30ft
