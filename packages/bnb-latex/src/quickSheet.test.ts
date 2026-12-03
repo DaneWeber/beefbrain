@@ -126,7 +126,7 @@ describe('buildQuickMovementRows', () => {
       }).split('\n'),
     ).toEqual([
       '\\qvalrow{person-walking}{Speed}{40 ft.}',
-      '\\qvalrow{bat}{Fly}{150 ft. (poor)}',
+      '\\qvalrow{feather}{Fly}{150 ft. (poor)}',
     ])
   })
 

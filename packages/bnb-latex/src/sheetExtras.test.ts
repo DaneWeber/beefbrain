@@ -29,7 +29,7 @@ describe('buildSpecialRows', () => {
       ]),
     ).toBe(
       [
-        '\\statrow{bat}{Fly}{150}{poor}',
+        '\\statrow{feather}{Fly}{150}{poor}',
         '\\statrow{worm}{Burrow}{20}{}',
         '\\statrow{}{SR}{18}{}',
       ].join('\n'),

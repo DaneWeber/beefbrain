@@ -84,11 +84,11 @@ test('equipping a stronger giant belt recalculates combat, skills, and carrying 
 	await expect(grappleRow).toContainText('+24');
 	await expect(grappleRow).toContainText('Str: 7');
 
-	const frostBrandRow = page.locator('.weapon', {
-		has: page.locator('.weapon-name', { hasText: 'Frost Brand Greatsword +3' })
+	const shockingBurstRow = page.locator('.weapon', {
+		has: page.locator('.weapon-name', { hasText: 'Bastard Sword 2 Shocking Burst' })
 	});
-	await expect(frostBrandRow.locator('.weapon-stats')).toContainText('+23');
-	await expect(frostBrandRow.locator('.weapon-stats')).toContainText('2d6+13+1d6 cold');
+	await expect(shockingBurstRow.locator('.weapon-stats')).toContainText('+23');
+	await expect(shockingBurstRow.locator('.weapon-stats')).toContainText('1d10+11+1d6 electricity');
 
 	const climbSkillRow = page.locator('.skill-table tbody tr', {
 		has: page.locator('td').filter({ hasText: /^Climb$/ })
