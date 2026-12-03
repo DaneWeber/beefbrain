@@ -169,6 +169,21 @@ describe('buildSpecialAttacksBlock', () => {
     expect(block).not.toContain('Sneak Attack')
   })
 
+  it('shows a calculated DC as its total', () => {
+    const block = buildSpecialAttacksBlock({
+      'special-attacks': {
+        'line-of-force': [
+          '60ft line',
+          { dc: [19, { base: 10, 'half-hd': 5, con: 4 }] },
+          'Reflex half',
+        ],
+      },
+    })
+    expect(block).toContain(
+      '\\specialattackrow{Line of Force}{60ft line; DC 19; Reflex half}',
+    )
+  })
+
   it('leaves the block out when there are none', () => {
     expect(buildSpecialAttacksBlock({ attack: { bab: [12] } })).toBe('')
   })

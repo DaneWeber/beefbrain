@@ -1715,3 +1715,23 @@ character:
     })
   })
 })
+
+describe('half-hd binding', () => {
+  it('keeps a DC half-hd equal to half the hit dice, rounded down', () => {
+    const yaml = `character:
+  abilities:
+    constitution: [18, con: 4]
+  levels:
+    hd: [11, d12]
+  combat:
+    special-attacks:
+      line-of-force: [60ft line, dc: [16, {base: 10, half-hd: 2, con: 4}], Reflex half]
+`
+    const character = parseYAML(updateCalculatedFields(yaml)).character
+    expect(character.combat['special-attacks']['line-of-force']).toEqual([
+      '60ft line',
+      { dc: [19, { base: 10, 'half-hd': 5, con: 4 }] },
+      'Reflex half',
+    ])
+  })
+})

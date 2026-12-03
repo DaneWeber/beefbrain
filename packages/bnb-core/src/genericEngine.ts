@@ -1,5 +1,6 @@
 import type { SchemaComponentBindings } from './schemaLoader'
 import { sumStacked } from './bonusStacking'
+import { evaluateExpression } from './calculationEngine'
 
 /**
  * Resolve a jq-style path to a value in the data object.
@@ -100,6 +101,25 @@ function resolveBindingPath(data: unknown, path: string): unknown {
 }
 
 /**
+ * A binding computed from other values, such as `half-hd`:
+ * `{formula: 'floor(hd / 2)', variables: {hd: '.character.levels.hd[0]'}}`.
+ * Undefined, so the key is left alone, when a variable is not a number.
+ */
+function resolveFormulaBinding(
+  data: unknown,
+  source: { formula: string; variables: Record<string, string> },
+): number | undefined {
+  const variables: Record<string, number> = {}
+  for (const [name, path] of Object.entries(source.variables)) {
+    const value = resolveBindingPath(data, path)
+    if (typeof value !== 'number') return undefined
+    variables[name] = value
+  }
+  const result = evaluateExpression(source.formula, variables)
+  return Number.isFinite(result) ? result : undefined
+}
+
+/**
  * Apply component bindings from the schema to the data.
  *
  * Walks all [total, {mods}] style arrays in the data.
@@ -120,8 +140,9 @@ export function applyComponentBindings(
     if (typeof source === 'string') {
       const value = resolveBindingPath(data, source)
       resolvedBindings[key] = typeof value === 'number' ? value : undefined
+    } else {
+      resolvedBindings[key] = resolveFormulaBinding(data, source)
     }
-    // TODO: handle formula bindings
   }
 
   // Walk all objects in the data looking for [total, {mods}] patterns

@@ -1,6 +1,8 @@
 import { LineCounter, parseDocument } from 'yaml'
 import {
+  findFullAttackMismatches,
   findMisshapedEffects,
+  formatFullAttackMismatch,
   formatMisshapedEffect,
   formatSkillPointMismatch,
   getSkillPointMismatch,
@@ -113,6 +115,14 @@ export function computeDiagnostics(content: string): BnbDiagnostic[] {
       message: formatMisshapedEffect(misshaped),
       severity: 'warning',
       range: nodeRange(doc, lineCounter, misshaped.path),
+    })
+  }
+
+  for (const mismatch of findFullAttackMismatches(doc.toJS())) {
+    diagnostics.push({
+      message: formatFullAttackMismatch(mismatch),
+      severity: 'warning',
+      range: nodeRange(doc, lineCounter, mismatch.path),
     })
   }
 

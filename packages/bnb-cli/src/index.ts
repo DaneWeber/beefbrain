@@ -4,6 +4,8 @@ import { compilePdf, listTemplates, renderLatex } from 'bnb-latex'
 import type { LatexTemplateKey } from 'bnb-latex'
 import {
   addExpectedFields,
+  findFullAttackMismatches,
+  formatFullAttackMismatch,
   formatSkillPointMismatch,
   getSkillPointMismatch,
   getSpellcastingIssues,
@@ -280,6 +282,11 @@ async function main(): Promise<void> {
         }
         for (const issue of getSpellcastingIssues(calculated?.character)) {
           console.warn(`Warning: ${issue.message} File: "${file}".`)
+        }
+        for (const mismatch of findFullAttackMismatches(calculated)) {
+          console.warn(
+            `Warning: ${formatFullAttackMismatch(mismatch)} File: "${file}".`,
+          )
         }
       } catch (err) {
         console.error(

@@ -108,6 +108,7 @@ export const DND35_DETAILED_TEMPLATE =
 {{{actions.meleeTable}}}
 \end{tabular}
 \end{sheetblock}
+{{{actions.fullAttackBlock}}}
 {{{actions.rangedBlock}}}
 \blockrule
 \begin{sheetblock}{Ammunition}
@@ -116,7 +117,6 @@ export const DND35_DETAILED_TEMPLATE =
 \end{tabular}
 \end{sheetblock}
 {{{actions.specialAttacksBlock}}}
-{{{actions.fullAttackBlock}}}
 \blockrule
 \fitblock{\textheight}{%
 \begin{sheetblock}{Attack Options}

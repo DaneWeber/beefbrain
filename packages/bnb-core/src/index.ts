@@ -71,5 +71,10 @@ export {
   looksLikeTargetPath,
   type MisshapedEffect,
 } from './effectShape'
+export {
+  findFullAttackMismatches,
+  formatFullAttackMismatch,
+  type FullAttackMismatch,
+} from './fullAttack'
 export { addExpectedFields } from './addExpectedFields'
 export { DND35_CORE_SKILLS, type CoreSkill } from './dnd35Skills'

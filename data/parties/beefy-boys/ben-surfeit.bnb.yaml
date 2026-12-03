@@ -10,6 +10,7 @@ character:
     age: 50 years
     height: 11 ft. (nose to tail-base)
     neck-length: 5 ft.
+    body-length: 6 ft.
     tail-length: 5 ft.
     arm-length: 4 ft.
     shoulder-width: 3 ft.
@@ -47,9 +48,9 @@ character:
       melee:
         _: [16, {bab: 10, str: 6}]
         bite: [16, 1d8+6, x2, _: 16, str: 6, [natural, bite, primary]]
-        claws: [14, 1d6+3, x2, {_: 16, secondary: -2}, str: 3, [natural, claw, secondary, 2-attacks]]
-        wings: [14, 1d4+3, x2, {_: 16, secondary: -2}, str: 3, [natural, wing, secondary, 2-attacks]]
-        full-attack: [[bite, 13, 1d8+6, x2], [claw, 8, 1d6+3, x2], [claw, 8, 1d6+3, x2], [wing, 8, 1d4+3, x2], [wing, 8, 1d4+3, x2]]
+        claw: [14, 1d6+3, x2, {_: 16, secondary: -2}, str: 3, [natural, claw, secondary, 2-attacks]]
+        wing: [14, 1d4+3, x2, {_: 16, secondary: -2}, str: 3, [natural, wing, secondary, 2-attacks]]
+        full-attack: [[bite, 16, 1d8+6, x2], [claw, 14, 1d6+3, x2], [claw, 14, 1d6+3, x2], [wing, 14, 1d4+3, x2], [wing, 14, 1d4+3, x2]]
       ranged:
         _: [15, {bab: 10, dex: 5}]
         holy-sling-1: [17, 1d4+7, x2, {_: 15, enhancement: 2}, {str: 6, enhancement: 1}, [sling, holy, good-2d6-vs-evil, 50ft]]
@@ -61,12 +62,7 @@ character:
       fire-resistance: 15
       immunities: Sleep, Paralysis, Poison
     special-attacks:
-      line-of-force:
-        - 4d8
-        - 60ft line
-        - DC 19 Reflex half
-        - 1d4 rd recharge
-        - can be non-lethal
+      line-of-force: [60ft line, dc: [19, {base: 10, half-hd: 5, con: 4}], Reflex half, 4d8 force damage (can be non-lethal), 1d4 round recharge]
   movement:
     speed: [40, base: 40]
     run: [160, base: x4]

@@ -390,7 +390,14 @@ Details:
 - A path ending in a single-key object (`strength[1]` is `{str: 3}`) resolves to that key's value. The source must resolve to a number, or the binding is skipped.
 - Anything under a `templates` key is skipped: a template's `dex: 3` is a change applied on top of the character, not the character's own modifier.
 - Bindings run after class-based values (hit dice, BAB, base saves) are derived, and again after feat and item effects are applied, so a key an effect adds (e.g. Divine Grace's `cha` on saves) also converges.
-- Only string paths work. The `Schema` type also allows a `{formula, variables}` binding, but the engine ignores it for now.
+- A binding can also be a formula over other values, evaluated with mathjs. Each variable is a path, resolved the same way; if any of them is not a number, the binding is skipped. `half-hd` is one, for DCs such as a breath weapon's (`[19, {base: 10, half-hd: 5, con: 4}]`):
+
+  ```json
+  "half-hd": {
+    "formula": "floor(hd / 2)",
+    "variables": { "hd": ".character.levels.hd[0]" }
+  }
+  ```
 
 ## Validation
 

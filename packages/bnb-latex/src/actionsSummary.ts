@@ -233,6 +233,10 @@ export function formatDetail(value: unknown): string {
     return Object.entries(value)
       .filter(([key]) => !key.startsWith('_'))
       .map(([key, entry]) => {
+        // A calculated DC, `dc: [16, {base: 10, half-hd: 5, con: 1}]`.
+        if (key === 'dc') {
+          return `DC ${String(getArrayFirst(entry))}`
+        }
         const text =
           typeof entry === 'number' ? formatSigned(entry) : formatDetail(entry)
         return text ? `${formatTitleKey(key)} ${text}` : formatTitleKey(key)

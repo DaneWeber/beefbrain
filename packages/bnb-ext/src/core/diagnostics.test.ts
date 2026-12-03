@@ -42,7 +42,9 @@ describe('computeDiagnostics', () => {
   it('surfaces bnb-core calculation errors as diagnostics', async () => {
     vi.resetModules()
     vi.doMock('bnb-core', () => ({
+      findFullAttackMismatches: vi.fn(() => []),
       findMisshapedEffects: vi.fn(() => []),
+      formatFullAttackMismatch: vi.fn(),
       formatMisshapedEffect: vi.fn(),
       formatSkillPointMismatch: vi.fn(),
       getSkillPointMismatch: vi.fn(() => undefined),
@@ -113,5 +115,24 @@ describe('computeDiagnostics effect shape', () => {
     expect(diagnostics[0]?.message).toContain('[[combat.saves.reflex, ...]]')
     expect(diagnostics[0]?.range.startLine).toBe(4)
     expect(diagnostics[0]?.range.startCol).toBe(40)
+  })
+})
+
+describe('computeDiagnostics full attack', () => {
+  it('warns on a full-attack bonus that differs from its attack', () => {
+    const content = `character:
+  combat:
+    attack:
+      melee:
+        bite: [16, 1d8+6, x2]
+        full-attack: [[bite, 13, 1d8+6, x2]]
+`
+    const diagnostics = computeDiagnostics(content)
+    expect(diagnostics).toHaveLength(1)
+    expect(diagnostics[0]?.severity).toBe('warning')
+    expect(diagnostics[0]?.message).toBe(
+      'melee full-attack: bite bonus is 13, but the bite attack has 16.',
+    )
+    expect(diagnostics[0]?.range.startLine).toBe(6)
   })
 })
