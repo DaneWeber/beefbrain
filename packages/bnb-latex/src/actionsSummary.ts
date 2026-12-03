@@ -49,6 +49,7 @@ const ATTACK_KEYS = new Set([
   'grapple',
   'full-attack',
   'options',
+  'special-attacks',
 ])
 
 // A range written as a weapon tag: `110ft`, `10ft/50ft`, `60 ft`.
@@ -326,31 +327,45 @@ export function getConditionalKeys(conditionals: unknown): Set<string> {
 }
 
 /**
- * The Special Attacks block, after the Ammunition: one full-width row per
- * entry of `combat.special-attacks`, its name and then everything it lists
- * (`line-of-force: [4d8 force damage, 60ft line, ...]` -> "Line of Force:
- * 4d8 force damage; 60ft line; ..."), all at body size. Nothing for a
- * character without any.
+ * A block of `\\attackrow`s, one full-width row each, after a `\\blockrule`:
+ * the shape the Special Attacks and Attack Options share. Each row is a name
+ * (bold), where it comes from, if anywhere, and what it does. Nothing when
+ * there are no rows.
  */
-export function buildSpecialAttacksBlock(
-  combat: Record<string, unknown>,
+function attackListBlock(
+  title: string,
+  rows: [name: string, source: string, detail: string][],
 ): string {
-  const rows = Object.entries(toRecord(combat['special-attacks']))
-    .filter(([key]) => !key.startsWith('_'))
-    .map(([name, value]) =>
-      macro('specialattackrow', [formatTitleKey(name), formatDetail(value)]),
-    )
   if (rows.length === 0) {
     return ''
   }
   return [
     '\\blockrule',
-    '\\begin{sheetblock}{Special Attacks}',
+    '\\fitblock{\\textheight}{%',
+    `\\begin{sheetblock}{${title}}`,
     '\\begin{tabular}{L{0.93\\linewidth}}',
-    ...rows,
+    ...rows.map((row) => macro('attackrow', row)),
     '\\end{tabular}',
-    '\\end{sheetblock}',
+    '\\end{sheetblock}}',
   ].join('\n')
+}
+
+/**
+ * The Special Attacks block, after the Ammunition: one full-width row per
+ * entry of `combat.attack.special-attacks`, its name and then everything it
+ * lists (`line-of-force: [4d8 force damage, 60ft line, ...]` -> "Line of
+ * Force: 4d8 force damage; 60ft line; ..."), all at body size. Nothing for a
+ * character without any.
+ */
+export function buildSpecialAttacksBlock(
+  attack: Record<string, unknown>,
+): string {
+  return attackListBlock(
+    'Special Attacks',
+    Object.entries(toRecord(attack['special-attacks']))
+      .filter(([key]) => !key.startsWith('_'))
+      .map(([name, value]) => [formatTitleKey(name), '', formatDetail(value)]),
+  )
 }
 
 /**
@@ -933,11 +948,11 @@ function isAttackItem(item: unknown[]): boolean {
 }
 
 /**
- * The Attack Options rows: first every entry of `combat.attack.options`, its
- * title-cased key beside its notes (`flyby-attack: [move before and after a
+ * The Attack Options block, laid out as the Special Attacks are: first
+ * every entry of `combat.attack.options`, its title-cased key beside its notes (`flyby-attack: [move before and after a
  * standard action in flight, target gets no AoO]`), whether written by hand
  * or by feats' note effects; then every special trait, class ability and
- * carried item that bears on an attack, grouped by where it comes from.
+ * carried item that bears on an attack, each with where it comes from.
  * Traits count when an effect targets `combat.attack` or their text is about
  * attacking (see `ATTACK_WORDS`); items when they are tagged `combat-offense`
  * or an effect targets `combat.attack`. Weapons are in their own tables.
@@ -950,25 +965,35 @@ function isAttackItem(item: unknown[]): boolean {
  * printed twice: a conditional's key is the slugged name of what it comes
  * from (`point-blank-shot`), or the start of it (`trap-sense` for "Trap
  * Sense +1"). The Conditionals win because the player wrote them for this,
- * where these rows are a guess from the text. `\\traitnone` for a sheet with
- * none.
+ * where these rows are a guess from the text. Nothing for a sheet with none.
  */
-export function buildAttackOptionRows(
+export function buildAttackOptionsBlock(
   options: unknown,
   special: Record<string, unknown>,
   classes: Set<string>,
   inventory: Record<string, unknown>,
   conditionals: Set<string> = new Set(),
 ): string {
-  return (
-    traitRows(
-      collectAttackOptions(options, special, classes, inventory, conditionals),
-    ) || '\\traitnone'
+  return attackListBlock(
+    'Attack Options',
+    collectAttackOptions(
+      options,
+      special,
+      classes,
+      inventory,
+      conditionals,
+    ).flatMap((group) =>
+      group.rows.map(([name, detail]): [string, string, string] => [
+        name,
+        group.title,
+        detail,
+      ]),
+    ),
   )
 }
 
 /**
- * The groups behind the Attack Options rows (see buildAttackOptionRows):
+ * The groups behind the Attack Options block (see buildAttackOptionsBlock):
  * `combat.attack.options`, untitled, then each source of traits and the
  * items, each possibly empty.
  */

@@ -117,12 +117,7 @@ export const DND35_DETAILED_TEMPLATE =
 \end{tabular}
 \end{sheetblock}
 {{{actions.specialAttacksBlock}}}
-\blockrule
-\fitblock{\textheight}{%
-\begin{sheetblock}{Attack Options}
-\stackopen
-{{{actions.attackOptionsTable}}}
-\end{sheetblock}}
+{{{actions.attackOptionsBlock}}}
 {{{actions.conditionalsBlock}}}
 {{{actions.spellLikeBlock}}}
 \end{multicols}

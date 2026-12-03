@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildAbilitySummaryRows,
-  buildAttackOptionRows,
+  buildAttackOptionsBlock,
   buildConditionalsBlock,
   buildSpellLikeBlock,
   buildFullAttackBlock,
@@ -151,7 +151,8 @@ describe('buildFullAttackBlock', () => {
 describe('buildSpecialAttacksBlock', () => {
   it('gives special attacks a block of their own, one full-width row each', () => {
     const block = buildSpecialAttacksBlock({
-      attack: { bab: [12], 'sneak-attack': '+2d6' },
+      bab: [12],
+      'sneak-attack': '+2d6',
       'special-attacks': {
         'line-of-force': ['4d8 force damage', '60ft line', 'DC 19 Reflex half'],
       },
@@ -159,11 +160,12 @@ describe('buildSpecialAttacksBlock', () => {
     expect(block).toBe(
       [
         '\\blockrule',
+        '\\fitblock{\\textheight}{%',
         '\\begin{sheetblock}{Special Attacks}',
         '\\begin{tabular}{L{0.93\\linewidth}}',
-        '\\specialattackrow{Line of Force}{4d8 force damage; 60ft line; DC 19 Reflex half}',
+        '\\attackrow{Line of Force}{}{4d8 force damage; 60ft line; DC 19 Reflex half}',
         '\\end{tabular}',
-        '\\end{sheetblock}',
+        '\\end{sheetblock}}',
       ].join('\n'),
     )
     expect(block).not.toContain('Sneak Attack')
@@ -180,12 +182,12 @@ describe('buildSpecialAttacksBlock', () => {
       },
     })
     expect(block).toContain(
-      '\\specialattackrow{Line of Force}{60ft line; DC 19; Reflex half}',
+      '\\attackrow{Line of Force}{}{60ft line; DC 19; Reflex half}',
     )
   })
 
   it('leaves the block out when there are none', () => {
-    expect(buildSpecialAttacksBlock({ attack: { bab: [12] } })).toBe('')
+    expect(buildSpecialAttacksBlock({ bab: [12] })).toBe('')
   })
 })
 
@@ -377,11 +379,11 @@ describe('buildSpellLikeBlock', () => {
   })
 })
 
-describe('buildAttackOptionRows', () => {
+describe('buildAttackOptionsBlock', () => {
   const classes = new Set(['ranger', 'rogue'])
 
   it('prints combat.attack.options, then traits and items that bear on an attack', () => {
-    const rows = buildAttackOptionRows(
+    const rows = buildAttackOptionsBlock(
       {
         'flyby-attack': [
           'move before and after a standard action in flight',
@@ -420,22 +422,23 @@ describe('buildAttackOptionRows', () => {
       },
     )
     expect(rows.split('\n')).toEqual([
-      '\\stackopen',
-      '\\traitrow{Flyby Attack}{move before and after a standard action in flight; target gets no AoO}',
-      '\\traitrow{Power Attack}{trade attack for damage, up to BAB}',
-      '\\traitgroup{Ranger}',
-      '\\traitrow{Two-Weapon Fighting}{combat style}',
-      '\\traitgroup{Rogue}',
-      '\\traitrow{Sneak Attack +2d6}{}',
-      '\\traitgroup{Racial}',
-      '\\traitrow{Dazzled in Sunlight}{-1 attack}',
-      '\\traitgroup{Items}',
-      '\\traitrow{Silver Sheen}{}',
+      '\\blockrule',
+      '\\fitblock{\\textheight}{%',
+      '\\begin{sheetblock}{Attack Options}',
+      '\\begin{tabular}{L{0.93\\linewidth}}',
+      '\\attackrow{Flyby Attack}{}{move before and after a standard action in flight; target gets no AoO}',
+      '\\attackrow{Power Attack}{}{trade attack for damage, up to BAB}',
+      '\\attackrow{Two-Weapon Fighting}{Ranger}{combat style}',
+      '\\attackrow{Sneak Attack +2d6}{Rogue}{}',
+      '\\attackrow{Dazzled in Sunlight}{Racial}{-1 attack}',
+      '\\attackrow{Silver Sheen}{Items}{}',
+      '\\end{tabular}',
+      '\\end{sheetblock}}',
     ])
   })
 
   it('never guesses a feat into the block, whatever its text or effects', () => {
-    const rows = buildAttackOptionRows(
+    const rows = buildAttackOptionsBlock(
       undefined,
       {
         feats: [
@@ -458,11 +461,11 @@ describe('buildAttackOptionRows', () => {
       classes,
       {},
     )
-    expect(rows).toBe('\\traitnone')
+    expect(rows).toBe('')
   })
 
   it('leaves what the Conditionals print to them', () => {
-    const rows = buildAttackOptionRows(
+    const rows = buildAttackOptionsBlock(
       { 'power-attack': ['trade attack for damage'], cleave: ['extra attack'] },
       {
         'class-abilities': { rogue: ['Sneak Attack +2d6'] },
@@ -481,15 +484,15 @@ describe('buildAttackOptionRows', () => {
         'silver-sheen',
       ]),
     )
-    expect(rows.split('\n')).toEqual([
-      '\\stackopen',
-      '\\traitrow{Power Attack}{trade attack for damage}',
-    ])
+    expect(rows).toContain(
+      '\\attackrow{Power Attack}{}{trade attack for damage}',
+    )
+    expect(rows.match(/\\attackrow/g)).toHaveLength(1)
   })
 
-  it('marks a sheet with none', () => {
+  it('leaves the block out for a sheet with none', () => {
     expect(
-      buildAttackOptionRows({}, { racial: ['Darkvision'] }, classes, {}),
-    ).toBe('\\traitnone')
+      buildAttackOptionsBlock({}, { racial: ['Darkvision'] }, classes, {}),
+    ).toBe('')
   })
 })

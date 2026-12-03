@@ -38,6 +38,13 @@ character:
       ranged:
         _: [14, {bab: 14, dex: 2, size-huge: -2}]
       grapple: [36, {bab: 14, str: 14, size-huge: 8}]
+      options:
+        awesome-blow: ["standard action, -4 melee attack: a hit on a smaller foe knocks it 10ft and prone unless it makes a Reflex save (DC = damage)"]
+        cleave: ["drop a foe: extra melee attack on an adjacent foe (1/round)"]
+        combat-reflexes: [3 attacks of opportunity per round; can make them while flat-footed]
+        improved-bull-rush: [no attack of opportunity; +4 on the Strength check]
+        improved-sunder: [no attack of opportunity; +4 on the attack roll]
+        power-attack: [trade up to -14 melee attack for +14 damage (+28 two-handed)]
     defense:
       ac: [27, {base: 10, dex: 2, size-huge: -2, natural: 12, breastplate: 5}]
       touch-ac: [10, {base: 10, dex: 2, size-huge: -2}]
@@ -66,13 +73,13 @@ character:
       - Common
       - Giant
     feats:
-      - Awesome Blow
-      - Cleave
-      - Combat Reflexes
-      - Improved Bull Rush
-      - Improved Sunder
-      - Iron Will
-      - Power Attack
+      - [Awesome Blow, {}, [[combat.attack.options.awesome-blow, "standard action, -4 melee attack: a hit on a smaller foe knocks it 10ft and prone unless it makes a Reflex save (DC = damage)"]]]
+      - [Cleave, {}, [[combat.attack.options.cleave, "drop a foe: extra melee attack on an adjacent foe (1/round)"]]]
+      - [Combat Reflexes, {}, [[combat.attack.options.combat-reflexes, 3 attacks of opportunity per round; can make them while flat-footed]]]
+      - [Improved Bull Rush, {}, [[combat.attack.options.improved-bull-rush, no attack of opportunity; +4 on the Strength check]]]
+      - [Improved Sunder, {}, [[combat.attack.options.improved-sunder, no attack of opportunity; +4 on the attack roll]]]
+      - [Iron Will, {}, [[combat.saves.will, iron-will: 2]]]
+      - [Power Attack, {}, [[combat.attack.options.power-attack, trade up to -14 melee attack for +14 damage (+28 two-handed)]]]
     storm-giant:
       - [Enhanced Swimming, [[skills.swim, "+8 for special actions/avoid hazards, can always take 10, swim 'run', ignore weight penalties"]]]
   skills:

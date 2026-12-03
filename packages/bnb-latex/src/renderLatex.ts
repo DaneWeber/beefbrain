@@ -25,7 +25,7 @@ import {
   toRecord,
 } from './components'
 import {
-  buildAttackOptionRows,
+  buildAttackOptionsBlock,
   buildAbilitySummaryRows,
   buildConditionalsBlock,
   buildFullAttackBlock,
@@ -878,7 +878,7 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     'actions.meleeTable': buildMeleeRows(attack),
     'actions.rangedBlock': buildRangedBlock(attack),
     'actions.fullAttackBlock': buildFullAttackBlock(attack),
-    'actions.specialAttacksBlock': buildSpecialAttacksBlock(combat),
+    'actions.specialAttacksBlock': buildSpecialAttacksBlock(attack),
     'actions.attackNotes': buildBlockNotes(
       formatAttackNotes(attack),
       viewNotes['combat-offense'],
@@ -887,7 +887,7 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
       characterData['spell-like-abilities'],
     ),
     'actions.ammoTable': buildAmmoRows(inventoryContainer),
-    'actions.attackOptionsTable': buildAttackOptionRows(
+    'actions.attackOptionsBlock': buildAttackOptionsBlock(
       attack.options,
       special,
       classes,

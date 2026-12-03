@@ -128,7 +128,11 @@ the Build page:
    Each entry is a row, its title-cased key ("Dazzled In Sunlight") beside its text. The key is the
    slugged name of the trait, feat, ability or item it comes from, or the start of that name
    (`trap-sense` for "Trap Sense +1"). A sheet with no conditionals prints no block.
-4. In another table of the Actions page: Attack Options, Spell-Like Abilities, the weapon tables.
+4. In another table of the Actions page: Special Attacks, Attack Options, Spell-Like Abilities,
+   the weapon tables. Special Attacks (`combat.attack.special-attacks`, such as a breath weapon)
+   and Attack Options share one layout: a full-width row each, the name in bold, then where it
+   comes from in parentheses ("Sneak Attack +2d6 (Rogue)"), if anywhere, then what it does after a
+   colon. A sheet with none of either prints no block for it.
    Attack Options prints every entry of `combat.attack.options` first, each its title-cased key
    beside its notes, then the abilities and items that bear on an attack, picked out by their
    effects and text. `combat.attack.options` is written by hand or by feats' note effects, and

@@ -382,9 +382,12 @@ ${EMOJI_ON}
   \begin{tabular}{L{0.30\linewidth}N{0.63\linewidth}}}
   {\end{tabular}\end{sheetblock}}
 \newcommand{\actionrow}[2]{\rowstrut #1 & #2 \\}
-% Special attacks: one row each, the whole of it at body size in a single
-% column, #1 the attack's name and #2 what it does.
-\newcommand{\specialattackrow}[2]{\rowstrut #1\if\relax\detokenize{#2}\relax\else: #2\fi \\}
+% Special attacks and attack options: one row each, the whole of it at body
+% size in a single column. #1 the name, in bold; #2 where it comes from
+% ("Ranger"), if anywhere, in parentheses; #3 what it does, after a colon.
+\newcommand{\attackrow}[3]{\rowstrut\textbf{#1}%
+  \if\relax\detokenize{#2}\relax\else\ (#2)\fi
+  \if\relax\detokenize{#3}\relax\else: #3\fi \\}
 % The Build page's abilities and feats: #1 the group ("Ranger 6"), #2 its
 % entries, parted by \notesep and set small. The right margin stretches only
 % a little and nothing is hyphenated, so the lines run nearly full rather
@@ -394,9 +397,8 @@ ${EMOJI_ON}
 \newcommand{\listrow}[2]{\rowstrut #1 &
   \footnotesize\setlength{\rightskip}{0pt plus 5em}%
   \hyphenpenalty=10000 \exhyphenpenalty=10000 #2 \\}
-% Attack options and spell-like abilities, stacked so a group of them (a
-% class, the racial traits) can open with a header row as the inventory's
-% containers do. #1 the group's name.
+% Spell-like abilities, stacked so a group of them (a source) can open with
+% a header row as the inventory's containers do. #1 the group's name.
 \newcommand{\traitgroup}[1]{\stackheader[zebradark]{T}{%
   \multicolumn{2}{L{\dimexpr\stackwidth-2\tabcolsep\relax}}{\rowstrut\textbf{#1}}}}
 % #1 the ability, #2 its detail. An ability with no detail takes the whole

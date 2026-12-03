@@ -513,7 +513,7 @@ export function formatItem(item: Item): string {
 
 /**
  * The special attacks, each as `[name, text]`: every entry of
- * `combat.special-attacks` ("Line Of Force 4d8 (60ft line, ...)") and
+ * `combat.attack.special-attacks` ("Line Of Force 4d8 (60ft line, ...)") and
  * anything else under `combat.attack` ("Sneak Attack +2d6").
  */
 export function getSpecialAttacks(
@@ -521,7 +521,7 @@ export function getSpecialAttacks(
 ): [string, string][] {
   const combat = toRecord(character.combat)
   const attack = toRecord(combat.attack)
-  const listed = Object.entries(toRecord(combat['special-attacks']))
+  const listed = Object.entries(toRecord(attack['special-attacks']))
     .filter(([key]) => !key.startsWith('_'))
     .map(([key, value]): [string, string] => {
       const [total, ...detail] = Array.isArray(value) ? value : [value]

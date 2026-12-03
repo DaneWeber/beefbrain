@@ -46,6 +46,8 @@ character:
         dagger-thrown: [10, 1d4+1, 19-20/x2, _: 10, str: 1, [dagger, 10ft]]
         throwing-axe-thrown: [10, 1d6+1, x2, _: 10, str: 1, [throwing-axe, 10ft]]
       grapple: [8, {bab: 7, str: 1}]
+      options:
+        precise-shot: [no -4 penalty for shooting into melee]
     defense:
       ac: [18, {base: 10, armor: 5, dex: 3}]
       touch-ac: [13, {base: 10, dex: 3}]
@@ -100,7 +102,7 @@ character:
   special:
     feats:
       - [Point Blank Shot, level: 1]
-      - [Precise Shot, human: 1]
+      - [Precise Shot, human: 1, [[combat.attack.options.precise-shot, no -4 penalty for shooting into melee]]]
       - [Weapon Focus (Shortbow), level: 3]
       - [Improved Initiative, level: 6]
     ranger-bonus:

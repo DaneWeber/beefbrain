@@ -329,12 +329,24 @@
       { "name": "ranged", "type": "RangedAttacks" },
       { "name": "grapple", "type": "GrappleBonus" },
       {
+        "name": "special-attacks",
+        "type": "SpecialAttacks",
+        "optional": true,
+        "description": "Attacks that are not weapon attacks, printed in the sheet's Special Attacks (e.g. a breath weapon)"
+      },
+      {
         "name": "options",
         "type": "AttackOptions",
         "optional": true,
         "description": "Choices to make when attacking that change no total, printed in the sheet's Attack Options (e.g. power-attack: [trade attack for damage, up to BAB]). Written by hand, or by a feat's note effect aimed at combat.attack.options.<name>; several feats aimed at one name share its row."
       }
     ]
+  },
+  "SpecialAttacks": {
+    "additionalChildren": {
+      "type": "array",
+      "description": "One special attack, keyed by its slugged name, then everything it lists (e.g. breathe-line-of-force: [60ft line, dc: [19, {base: 10, half-hd: 5, con: 4}], Reflex half])"
+    }
   },
   "AttackOptions": {
     "additionalChildren": {

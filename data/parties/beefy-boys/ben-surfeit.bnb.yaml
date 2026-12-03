@@ -58,14 +58,14 @@ character:
       options:
         hover: [begin turn hovering to full attack without wing attacks]
         flyby-attack: [move before and after a standard action in flight, target has no attack of opportunity (Adroit)]
+      special-attacks:
+        breathe-line-of-force: [60ft line, dc: [19, {base: 10, half-hd: 5, con: 4}], Reflex half, 4d8 force damage (can be non-lethal), 1d4 round recharge]
     defense:
       ac: [26, {base: 10, armor: 1, natural: 10, dex: 5}]
       touch-ac: [15, {base: 10, dex: 5}]
       flat-footed-ac: [21, {base: 10, armor: 1, natural: 10}]
       fire-resistance: 15
       immunities: Sleep, Paralysis, Poison
-    special-attacks:
-      line-of-force: [60ft line, dc: [19, {base: 10, half-hd: 5, con: 4}], Reflex half, 4d8 force damage (can be non-lethal), 1d4 round recharge]
   movement:
     speed: [40, base: 40]
     run: [160, base: x4]
@@ -119,7 +119,7 @@ character:
       - [Flyby Attack, hd: 3, [[combat.attack.options.flyby-attack, move before and after a standard action in flight]]]
       - [Adroit Flyby Attack, hd: 6, [[combat.attack.options.flyby-attack, target has no attack of opportunity (Adroit)]]]
       - [Multiattack, hd: 9, [secondary natural attacks at only -2]]
-    racial:
+    dragon:
       - Immune to Sleep and Paralysis
       - Immune to Poison
       - Blindsense 60 ft
@@ -128,7 +128,7 @@ character:
       - Planar Travel
       - Fire Resistance 15
       - [Force Resistant (+4 saves vs force effects), [[combat.saves.force-resistant, +4 vs. force effects]]]
-      - Line of Force (can be non-lethal)
+      - Breath weapon – line of force (can be non-lethal)
     proficiencies:
       - club, crossbow (light or heavy), dagger, handaxe, javelin, kama, nunchaku, quarterstaff, sai, shuriken, siangham, and sling
     senses: [Blindsense 60ft, Darkvision 120ft, "Keen Senses (2x normal illumination, 4x shadowy)"]

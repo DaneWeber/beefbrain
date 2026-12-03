@@ -1771,14 +1771,17 @@ describe('half-hd binding', () => {
   levels:
     hd: [11, d12]
   combat:
-    special-attacks:
-      line-of-force: [60ft line, dc: [16, {base: 10, half-hd: 2, con: 4}], Reflex half]
+    attack:
+      special-attacks:
+        line-of-force: [60ft line, dc: [16, {base: 10, half-hd: 2, con: 4}], Reflex half]
 `
     const character = parseYAML(updateCalculatedFields(yaml)).character
-    expect(character.combat['special-attacks']['line-of-force']).toEqual([
-      '60ft line',
-      { dc: [19, { base: 10, 'half-hd': 5, con: 4 }] },
-      'Reflex half',
-    ])
+    expect(character.combat.attack['special-attacks']['line-of-force']).toEqual(
+      [
+        '60ft line',
+        { dc: [19, { base: 10, 'half-hd': 5, con: 4 }] },
+        'Reflex half',
+      ],
+    )
   })
 })
