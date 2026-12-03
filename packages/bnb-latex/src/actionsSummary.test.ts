@@ -196,6 +196,7 @@ describe('formatAttackNotes', () => {
         bab: [12],
         melee: {},
         'full-bab': '+12/+7/+2',
+        options: { 'flyby-attack': ['move before and after'] },
         'sneak-attack': '+2d6',
         smite: ['+4', '1/day', 'vs evil'],
         _hidden: 1,
@@ -379,18 +380,19 @@ describe('buildSpellLikeBlock', () => {
 describe('buildAttackOptionRows', () => {
   const classes = new Set(['ranger', 'rogue'])
 
-  it('picks out what bears on an attack, grouped by where it comes from', () => {
+  it('prints combat.attack.options, then traits and items that bear on an attack', () => {
     const rows = buildAttackOptionRows(
+      {
+        'flyby-attack': [
+          'move before and after a standard action in flight',
+          'target gets no AoO',
+        ],
+        'power-attack': 'trade attack for damage, up to BAB',
+      },
       {
         feats: [
           ['Lightning Reflexes', { level: 1 }, ['combat.saves.reflex', 2]],
-          [
-            'Weapon Focus (Sickle)',
-            { fighter: 2 },
-            ['combat.attack.melee.sickle', { atk: 1 }],
-          ],
           ['Point Blank Shot', { level: 3 }, '+1 attack within 30ft'],
-          ['Two-Weapon Defense', { level: 9 }, ['combat.defense.ac', 1]],
           ['Greater Two-Weapon Fighting', { level: 12 }],
         ],
         'class-abilities': {
@@ -418,10 +420,9 @@ describe('buildAttackOptionRows', () => {
       },
     )
     expect(rows.split('\n')).toEqual([
-      '\\traitgroup{Feats}',
-      '\\traitrow{Weapon Focus (Sickle)}{Sickle: Atk +1}',
-      '\\traitrow{Point Blank Shot}{+1 attack within 30ft}',
-      '\\traitrow{Greater Two-Weapon Fighting}{}',
+      '\\stackopen',
+      '\\traitrow{Flyby Attack}{move before and after a standard action in flight; target gets no AoO}',
+      '\\traitrow{Power Attack}{trade attack for damage, up to BAB}',
       '\\traitgroup{Ranger}',
       '\\traitrow{Two-Weapon Fighting}{combat style}',
       '\\traitgroup{Rogue}',
@@ -433,18 +434,11 @@ describe('buildAttackOptionRows', () => {
     ])
   })
 
-  it('reads each shape of feat effect the data uses', () => {
+  it('never guesses a feat into the block, whatever its text or effects', () => {
     const rows = buildAttackOptionRows(
+      undefined,
       {
         feats: [
-          [
-            'Weapon Focus (Sickle)',
-            { fighter: 2 },
-            ['combat.attack.melee.sickle', { atk: 1 }],
-          ],
-          ['Improved Grapple', { level: 6 }, ['combat.attack.grapple', 4]],
-          ['Power Critical', { fighter: 10 }, [{ 'confirm-crit': 4 }]],
-          ['Point Blank Shot', { level: 3 }, '+1 attack within 30ft'],
           [
             'Weapon Focus (Longsword)',
             { fighter: 1 },
@@ -455,49 +449,22 @@ describe('buildAttackOptionRows', () => {
               ],
             ],
           ],
-          [
-            'Weapon Focus (Dagger)',
-            { fighter: 4 },
-            [['combat.attack.*.#dagger[0]', { 'weapon-focus-dagger': 1 }]],
-          ],
-          [
-            'Blind-Fight',
-            { level: 1 },
-            [
-              [
-                'combat.attack.melee._',
-                'Blind Fight: reroll concealment misses',
-              ],
-            ],
-          ],
-          'Awesome Blow',
+          ['Improved Grapple', { level: 6 }, ['combat.attack.grapple', 4]],
+          ['Point Blank Shot', { level: 3 }, '+1 attack within 30ft'],
+          ['Multiattack', { hd: 9 }, ['secondary natural attacks at only -2']],
+          'Power Attack',
         ],
       },
       classes,
       {},
     )
-    // A bonus key named for the feat, and a note opening with its name, are
-    // not repeated.
-    expect(rows.split('\n')).toEqual([
-      '\\traitgroup{Feats}',
-      '\\traitrow{Weapon Focus (Sickle)}{Sickle: Atk +1}',
-      '\\traitrow{Improved Grapple}{Grapple +4}',
-      '\\traitrow{Power Critical}{Confirm Crit +4}',
-      '\\traitrow{Point Blank Shot}{+1 attack within 30ft}',
-      '\\traitrow{Weapon Focus (Longsword)}{Longsword +1}',
-      '\\traitrow{Weapon Focus (Dagger)}{Dagger +1}',
-      '\\traitrow{Blind-Fight}{reroll concealment misses}',
-      '\\traitrow{Awesome Blow}{}',
-    ])
+    expect(rows).toBe('\\traitnone')
   })
 
   it('leaves what the Conditionals print to them', () => {
     const rows = buildAttackOptionRows(
+      { 'power-attack': ['trade attack for damage'], cleave: ['extra attack'] },
       {
-        feats: [
-          ['Point Blank Shot', { level: 3 }, '+1 attack within 30ft'],
-          ['Power Attack', { level: 1 }],
-        ],
         'class-abilities': { rogue: ['Sneak Attack +2d6'] },
         racial: ['Dazzled in Sunlight: -1 attack'],
       },
@@ -508,21 +475,21 @@ describe('buildAttackOptionRows', () => {
         ],
       },
       new Set([
-        'point-blank-shot',
+        'cleave',
         'dazzled-in-sunlight',
         'sneak-attack',
         'silver-sheen',
       ]),
     )
     expect(rows.split('\n')).toEqual([
-      '\\traitgroup{Feats}',
-      '\\traitrow{Power Attack}{}',
+      '\\stackopen',
+      '\\traitrow{Power Attack}{trade attack for damage}',
     ])
   })
 
   it('marks a sheet with none', () => {
-    expect(buildAttackOptionRows({ racial: ['Darkvision'] }, classes, {})).toBe(
-      '\\traitnone',
-    )
+    expect(
+      buildAttackOptionRows({}, { racial: ['Darkvision'] }, classes, {}),
+    ).toBe('\\traitnone')
   })
 })

@@ -888,6 +888,7 @@ function buildFieldMap(data: BeefBrainData, generatedAt: Date): LatexFieldMap {
     ),
     'actions.ammoTable': buildAmmoRows(inventoryContainer),
     'actions.attackOptionsTable': buildAttackOptionRows(
+      attack.options,
       special,
       classes,
       inventoryContainer,

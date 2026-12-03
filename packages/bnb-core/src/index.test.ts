@@ -1052,6 +1052,53 @@ character:
           ])
           expect(output.character.combat.attack.melee._[0]).toBe(0)
         })
+        it('should create combat.attack.options for a feat that describes an attack option', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [10, str: 0]
+  combat:
+    attack:
+      melee:
+        _: [0, {bab: 0, str: 0}]
+  special:
+    feats:
+      - [Flyby Attack, hd: 3, [[combat.attack.options.flyby-attack, move before and after a standard action in flight]]]
+      - [Adroit Flyby Attack, hd: 6, [[combat.attack.options.flyby-attack, target gets no AoO]]]
+      - [Multiattack, hd: 9, [secondary natural attacks at only -2]]
+`
+          const output = parseYAML(updateCalculatedFields(yamlContent))
+          expect(output.character.combat.attack.options).toEqual({
+            'flyby-attack': [
+              'move before and after a standard action in flight',
+              'target gets no AoO',
+            ],
+          })
+          // Recalculating changes nothing.
+          const again = updateCalculatedFields(
+            updateCalculatedFields(yamlContent),
+          )
+          expect(parseYAML(again).character.combat.attack.options).toEqual(
+            output.character.combat.attack.options,
+          )
+        })
+        it('should still throw for a note aimed at a missing section other than combat.attack.options', () => {
+          const yamlContent = `---
+character:
+  abilities:
+    strength: [10, str: 0]
+  combat:
+    attack:
+      melee:
+        _: [0, {bab: 0}]
+  special:
+    feats:
+      - [Flyby Attack, hd: 3, [[combat.attack.optoins.flyby-attack, typo]]]
+`
+          expect(() => updateCalculatedFields(yamlContent)).toThrow(
+            EffectTargetError,
+          )
+        })
         it('should throw for an unimplemented damage-bonus channel', () => {
           const yamlContent = `---
 character:

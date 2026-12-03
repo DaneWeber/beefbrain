@@ -23,6 +23,14 @@ interface ParsedEffect {
 }
 
 const MANAGED_LIST_TARGETS = new Set(['spells._.dc-modifiers'])
+
+/**
+ * Optional sections a note-only effect may create when the character doesn't
+ * have one yet, so a feat can write `combat.attack.options.flyby-attack`
+ * without the YAML first declaring an empty `options: {}`. Limited to these,
+ * so a mistyped path anywhere else still fails.
+ */
+const CREATABLE_SECTIONS = new Set(['combat.attack.options'])
 const MANUAL_LIST_SOURCE = 'manual'
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -435,6 +443,10 @@ function applyEffect(
   effect: ParsedEffect,
 ): boolean {
   const { segments, bracketIndex } = parseTargetPath(effect.path)
+  const created =
+    !effect.bonus && bracketIndex === undefined
+      ? createSection(character, segments.slice(0, -1))
+      : false
   const resolved = resolveParent(character, segments)
   if (!resolved) {
     throw new EffectTargetError(
@@ -444,9 +456,24 @@ function applyEffect(
   const { parent, key } = resolved
 
   if (bracketIndex === undefined) {
-    return applyWithoutBracket(parent, key, effect.path, effect)
+    return applyWithoutBracket(parent, key, effect.path, effect) || created
   }
   return applyWithBracket(parent, key, bracketIndex, effect.path, effect)
+}
+
+/**
+ * Creates the empty map at `segments` when it is one of CREATABLE_SECTIONS,
+ * is missing, and its own parent exists. True when it created one.
+ */
+function createSection(
+  character: Record<string, unknown>,
+  segments: string[],
+): boolean {
+  if (!CREATABLE_SECTIONS.has(segments.join('.'))) return false
+  const resolved = resolveParent(character, segments)
+  if (!resolved || resolved.parent[resolved.key] !== undefined) return false
+  resolved.parent[resolved.key] = {}
+  return true
 }
 
 function collectEffectEntries(effectsValue: unknown): ParsedEffect[] {

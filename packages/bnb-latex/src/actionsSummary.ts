@@ -38,8 +38,9 @@ export function breakableCell(text: string): string {
   return escapeLatexText(text).replace(/\/|\+(?=\d+d\d)/g, '$&\\allowbreak ')
 }
 
-// Keys under combat.attack that the Attack block and the weapon tables print;
-// any other key there is a special attack (`sneak-attack: +2d6`).
+// Keys under combat.attack that the Attack block, the weapon tables and the
+// Attack Options print; any other key there is a special attack
+// (`sneak-attack: +2d6`).
 const ATTACK_KEYS = new Set([
   'bab',
   'full-bab',
@@ -47,6 +48,7 @@ const ATTACK_KEYS = new Set([
   'ranged',
   'grapple',
   'full-attack',
+  'options',
 ])
 
 // A range written as a weapon tag: `110ft`, `10ft/50ft`, `60 ft`.
@@ -517,21 +519,6 @@ function formatFeatSource(source: unknown): string {
     .join(', ')
 }
 
-// A feat's name, what it does and where it came from. A feat is `[name,
-// source, effects?]`, or just a name.
-function summarizeFeat(feat: unknown): [string, string, string] {
-  const [name, source, ...effects] = Array.isArray(feat) ? feat : [feat]
-  const owner = { slug: slugify(String(name ?? '')) }
-  return [
-    String(name ?? ''),
-    effects
-      .map((effect) => formatEffect(effect, owner))
-      .filter((part) => part)
-      .join('; '),
-    formatFeatSource(source),
-  ]
-}
-
 /**
  * A trait written as text splits into a name and its detail at a colon
  * ("Favored Enemy: Humans, Giants") or a closing parenthetical ("Keen Senses
@@ -908,7 +895,7 @@ export function buildSpellLikeBlock(spellLike: unknown): string {
   ].join('\n')
 }
 
-// Words that mark a feat, trait or item as something to use when attacking.
+// Words that mark a trait or item as something to use when attacking.
 // The data does not yet say so itself, so this is a guess from the text;
 // an effect aimed at `combat.attack` is certain.
 const ATTACK_WORDS =
@@ -946,12 +933,18 @@ function isAttackItem(item: unknown[]): boolean {
 }
 
 /**
- * The Attack Options rows: every feat, special trait, class ability and
+ * The Attack Options rows: first every entry of `combat.attack.options`, its
+ * title-cased key beside its notes (`flyby-attack: [move before and after a
+ * standard action in flight, target gets no AoO]`), whether written by hand
+ * or by feats' note effects; then every special trait, class ability and
  * carried item that bears on an attack, grouped by where it comes from.
- * Feats and traits count when an effect targets `combat.attack` or their
- * text is about attacking (see `ATTACK_WORDS`); items when they are tagged
- * `combat-offense` or an effect targets `combat.attack`. Weapons are in their
- * own tables.
+ * Traits count when an effect targets `combat.attack` or their text is about
+ * attacking (see `ATTACK_WORDS`); items when they are tagged `combat-offense`
+ * or an effect targets `combat.attack`. Weapons are in their own tables.
+ *
+ * Feats are never guessed: a feat prints only by name on the Build page
+ * unless one of its effects places it somewhere, such as
+ * `combat.attack.options.<name>` for this block.
  *
  * Anything the sheet's Conditionals name is left to that block, so it is not
  * printed twice: a conditional's key is the slugged name of what it comes
@@ -961,6 +954,7 @@ function isAttackItem(item: unknown[]): boolean {
  * none.
  */
 export function buildAttackOptionRows(
+  options: unknown,
   special: Record<string, unknown>,
   classes: Set<string>,
   inventory: Record<string, unknown>,
@@ -968,16 +962,18 @@ export function buildAttackOptionRows(
 ): string {
   return (
     traitRows(
-      collectAttackOptions(special, classes, inventory, conditionals),
+      collectAttackOptions(options, special, classes, inventory, conditionals),
     ) || '\\traitnone'
   )
 }
 
 /**
  * The groups behind the Attack Options rows (see buildAttackOptionRows):
- * the feats, each source of traits and the items, each possibly empty.
+ * `combat.attack.options`, untitled, then each source of traits and the
+ * items, each possibly empty.
  */
 export function collectAttackOptions(
+  options: unknown,
   special: Record<string, unknown>,
   classes: Set<string>,
   inventory: Record<string, unknown>,
@@ -992,20 +988,17 @@ export function collectAttackOptions(
   }
   const isOption = (entry: unknown, row: [string, string]) =>
     !isConditional(row[0]) && isAttackOption(entry, row)
-  const feats = Array.isArray(special.feats) ? special.feats : []
-  const featGroup: TraitGroup = {
-    title: 'Feats',
-    rows: [],
-    entries: [],
+  const listed = Object.entries(toRecord(options)).filter(
+    ([key]) => !key.startsWith('_') && !isConditional(key),
+  )
+  const optionGroup: TraitGroup = {
+    title: '',
+    rows: listed.map(([key, value]): [string, string] => [
+      formatTitleKey(key),
+      formatDetail(value),
+    ]),
+    entries: listed.map(([, value]) => value),
     short: [],
-  }
-  for (const feat of feats) {
-    const [name, effect] = summarizeFeat(feat)
-    const row: [string, string] = [name, effect]
-    if (isOption(feat, row)) {
-      featGroup.rows.push(row)
-      featGroup.entries.push(feat)
-    }
   }
 
   const traitGroupsFound = Object.entries(special)
@@ -1057,5 +1050,5 @@ export function collectAttackOptions(
     }
   }
 
-  return [featGroup, ...traitGroupsFound, itemGroup]
+  return [optionGroup, ...traitGroupsFound, itemGroup]
 }

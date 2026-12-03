@@ -201,6 +201,11 @@ disambiguate, so the target's own shape says where the note goes (`applyNoteOnly
 
 - Target doesn't exist yet → create it as a fresh `[note]` tag list (how `movement.special` gets
   populated the first time a feat references it).
+  Its parent must exist, except `combat.attack.options`, an optional section that a note creates
+  when the character has none yet. A note aimed at `combat.attack.options.<name>` is how a feat
+  puts itself in the sheet's Attack Options (`[Flyby Attack, hd: 3,
+  [[combat.attack.options.flyby-attack, move before and after a standard action in flight]]]`);
+  several feats aimed at one name collect their notes in one list, and so one row.
 - Target is already a flat tag list (`combat.defense.special: [...]`) → push the note onto it.
 - Target is a tuple whose *last* element is itself an array (`combat.attack.melee._: [total, {mods},
   [tags]]`, and this also covers a named weapon's trailing tags array) → push the note onto that

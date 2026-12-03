@@ -11,6 +11,7 @@ const flowStylePaths = [
   'character.combat.attack.grapple',
   'character.combat.attack.melee.*',
   'character.combat.attack.ranged.*',
+  'character.combat.attack.options.*',
   'character.combat.defense.*',
   'character.combat.special-attacks.*',
   'character.movement.*',

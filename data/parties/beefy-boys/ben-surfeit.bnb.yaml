@@ -55,6 +55,9 @@ character:
         _: [15, {bab: 10, dex: 5}]
         holy-sling-1: [17, 1d4+7, x2, {_: 15, enhancement: 2}, {str: 6, enhancement: 1}, [sling, holy, good-2d6-vs-evil, 50ft]]
       grapple: [16, {bab: 10, str: 6}]
+      options:
+        hover: [begin turn hovering to full attack without wing attacks]
+        flyby-attack: [move before and after a standard action in flight, target has no attack of opportunity (Adroit)]
     defense:
       ac: [26, {base: 10, armor: 1, natural: 10, dex: 5}]
       touch-ac: [15, {base: 10, dex: 5}]
@@ -112,10 +115,10 @@ character:
     use-rope: [5, dex: 5]
   special:
     feats:
-      - [Hover, hd: 1, [begin turn hovering to full attack without wing attacks]]
-      - [Flyby Attack, hd: 3, [move before and after standard action in flight]]
-      - [Adroit Flyby Attack, hd: 6, [target has no attack of opportunity from flyby]]
-      - [Multiattack, hd: 9, [secondary natural weapons at only -2]]
+      - [Hover, hd: 1, [[combat.attack.options.hover, begin turn hovering to full attack without wing attacks]]]
+      - [Flyby Attack, hd: 3, [[combat.attack.options.flyby-attack, move before and after a standard action in flight]]]
+      - [Adroit Flyby Attack, hd: 6, [[combat.attack.options.flyby-attack, target has no attack of opportunity (Adroit)]]]
+      - [Multiattack, hd: 9, [secondary natural attacks at only -2]]
     racial:
       - Immune to Sleep and Paralysis
       - Immune to Poison

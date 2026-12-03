@@ -160,9 +160,9 @@ character:
     expect(latex).toContain(
       '\\meleerow{Longsword}{+4}{1d8+2 slashing}{19-20/x2}{Weapon Focus Longsword +1; Dmg Str +2}',
     )
-    expect(latex).toContain(
-      '\\traitrow{Weapon Focus (Longsword)}{Longsword +1}',
-    )
+    // A feat is in Attack Options only when an effect puts it there; Weapon
+    // Focus is already in the longsword's sources.
+    expect(latex).not.toContain('\\traitrow{Weapon Focus (Longsword)}')
   })
 
   it('prints the Conditionals on the Actions page, and not in the Attack Options too', () => {

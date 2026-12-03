@@ -327,8 +327,20 @@
       { "name": "bab", "type": "BaseAttackBonus" },
       { "name": "melee", "type": "MeleeAttacks" },
       { "name": "ranged", "type": "RangedAttacks" },
-      { "name": "grapple", "type": "GrappleBonus" }
+      { "name": "grapple", "type": "GrappleBonus" },
+      {
+        "name": "options",
+        "type": "AttackOptions",
+        "optional": true,
+        "description": "Choices to make when attacking that change no total, printed in the sheet's Attack Options (e.g. power-attack: [trade attack for damage, up to BAB]). Written by hand, or by a feat's note effect aimed at combat.attack.options.<name>; several feats aimed at one name share its row."
+      }
     ]
+  },
+  "AttackOptions": {
+    "additionalChildren": {
+      "type": "array",
+      "description": "One attack option's notes, keyed by its slugged name (e.g. flyby-attack: [move before and after a standard action in flight, target gets no AoO])"
+    }
   },
   "BaseAttackBonus": {
     "array": {
@@ -727,7 +739,7 @@
       "2": {
         "type": "array",
         "optional": true,
-        "description": "Effects: references to affected fields and modifiers"
+        "description": "Effects: references to affected fields and modifiers. A feat prints only by name on the Build page unless an effect places it elsewhere: a total's sources, combat.attack.options.<name> for Attack Options, and so on"
       }
     }
   },
