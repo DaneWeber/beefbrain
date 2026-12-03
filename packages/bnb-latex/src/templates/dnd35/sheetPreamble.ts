@@ -34,6 +34,11 @@ ${EMOJI_ON}
 \ifsheetemoji
   \usepackage{emoji}
   \setemojifont{Noto Color Emoji}
+  % Emoji newer than the package's table, defined as its table defines them:
+  % code points (ZWJ sequences included), name, aliases, description, version.
+  \ExplSyntaxOn
+  \__emoji_def:nnnnn {^^^^^^01f426^^^^200d^^^^2b1b} {black-bird} {} {Black~Bird} {15.0}
+  \ExplSyntaxOff
 \else
   \newcommand{\emoji}[1]{}
 \fi

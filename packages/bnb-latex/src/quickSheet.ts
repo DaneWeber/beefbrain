@@ -16,7 +16,12 @@ import {
   macro,
   TRICKS_KEY,
 } from './actionsSummary'
-import { buildBlockNotes, separateConditionalSaves } from './sheetExtras'
+import {
+  buildBlockNotes,
+  getMovementIcon,
+  getMovementLabel,
+  separateConditionalSaves,
+} from './sheetExtras'
 import {
   countSpells,
   formatExtra,
@@ -138,7 +143,11 @@ export function buildQuickMovementRows(
     ...Object.entries(movement)
       .filter(([key]) => !key.startsWith('_') && !NOT_SPEED_KEYS.has(key))
       .map(([key, value]) =>
-        macro('qvalrow', ['', formatTitleKey(key), formatSpeed(value)]),
+        macro('qvalrow', [
+          getMovementIcon(key),
+          getMovementLabel(key),
+          formatSpeed(value),
+        ]),
       ),
   ].filter((row) => row)
   return rows.length > 0 ? rows.join('\n') : '\\nonerow{2}'

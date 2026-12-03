@@ -21,6 +21,51 @@ const SPECIAL_LABELS: Record<string, string> = {
   'will-vs-mind-affecting': 'Will vs. Mind-Affecting',
 }
 
+// Icons for the modes of movement that have one: an \emoji name.
+const MOVEMENT_ICONS: [string, string][] = [
+  ['burrow', 'worm'],
+  ['climb', 'spider'],
+  ['fly', 'feather'],
+  ['swim', 'fish'],
+]
+
+// A fly speed's icon by its maneuverability, from the bee that hovers to the
+// turkey that barely gets off the ground. black-bird is defined in the sheet
+// preamble: the emoji package's table predates it.
+const FLY_ICONS: Record<string, string> = {
+  perfect: 'honeybee',
+  good: 'bat',
+  average: 'black-bird',
+  poor: 'swan',
+  clumsy: 'turkey',
+}
+
+// `fly-poor`: a fly speed with its maneuverability.
+const FLY_KEY = /^fly-(perfect|good|average|poor|clumsy)$/i
+
+/**
+ * The icon for a mode of movement, by its key, or '' for none. A fly speed
+ * with its maneuverability (`fly-poor`) has that maneuverability's icon;
+ * any other key that starts with a mode's name gets the mode's icon.
+ */
+export function getMovementIcon(key: string): string {
+  const maneuverability = FLY_KEY.exec(key)?.[1]
+  if (maneuverability) return FLY_ICONS[maneuverability.toLowerCase()]
+  const lower = key.toLowerCase()
+  return MOVEMENT_ICONS.find(([mode]) => lower.startsWith(mode))?.[1] ?? ''
+}
+
+/**
+ * A movement row's label: `fly-poor` reads "Fly (Poor)", and any other key
+ * reads as it does everywhere else.
+ */
+export function getMovementLabel(key: string): string {
+  const maneuverability = FLY_KEY.exec(key)?.[1]
+  return maneuverability
+    ? `Fly (${formatTitleKey(maneuverability.toLowerCase())})`
+    : (SPECIAL_LABELS[key] ?? formatTitleKey(key))
+}
+
 export interface SpecialRowOptions {
   /** Sign the total, as for a save ("+15"); a speed or SR reads unsigned. */
   signed?: boolean
@@ -46,7 +91,7 @@ export function buildSpecialRows(
   return entries
     .filter(([key, value]) => !key.startsWith('_') && value !== undefined)
     .map(([key, value]) => {
-      const label = SPECIAL_LABELS[key] ?? formatTitleKey(key)
+      const label = getMovementLabel(key)
       const parts = Array.isArray(value) ? value : [value]
       const [total] = parts
       if (typeof total === 'number') {
@@ -55,8 +100,10 @@ export function buildSpecialRows(
           .filter((part) => part)
           .join('; ')
         const shown = options.signed ? formatSigned(total) : String(total)
-        // No icon: the row keeps the room for one, so its label lines up.
-        return macro('statrow', ['', label, shown, sources])
+        // A mode of movement has its icon; any other row keeps the room for
+        // one, so its label lines up.
+        const icon = getMovementIcon(key)
+        return macro('statrow', [icon, label, shown, sources])
       }
       const text = parts
         .map(formatDetail)

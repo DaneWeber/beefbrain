@@ -69,7 +69,7 @@ character:
   movement:
     speed: [40, base: 40]
     run: [160, base: x4]
-    fly: [150, poor]
+    fly-poor: [150]
     burrow: [20]
     swim: [10]
     load: [56 lbs, {equipped: 53.3 lbs, pack: 2.7 lbs}]

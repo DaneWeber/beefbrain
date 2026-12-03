@@ -29,9 +29,35 @@ describe('buildSpecialRows', () => {
       ]),
     ).toBe(
       [
-        '\\statrow{}{Fly}{150}{poor}',
-        '\\statrow{}{Burrow}{20}{}',
+        '\\statrow{bat}{Fly}{150}{poor}',
+        '\\statrow{worm}{Burrow}{20}{}',
         '\\statrow{}{SR}{18}{}',
+      ].join('\n'),
+    )
+  })
+
+  it('gives a mode of movement its icon when the key starts with it', () => {
+    expect(buildSpecialRows([['swim-fast', [60]]])).toBe(
+      '\\statrow{fish}{Swim Fast}{60}{}',
+    )
+  })
+
+  it("names a fly speed's maneuverability and gives each its icon", () => {
+    expect(
+      buildSpecialRows([
+        ['fly-perfect', [60]],
+        ['fly-good', [60]],
+        ['fly-average', [60]],
+        ['fly-poor', [150]],
+        ['fly-clumsy', [20]],
+      ]),
+    ).toBe(
+      [
+        '\\statrow{honeybee}{Fly (Perfect)}{60}{}',
+        '\\statrow{bat}{Fly (Good)}{60}{}',
+        '\\statrow{black-bird}{Fly (Average)}{60}{}',
+        '\\statrow{swan}{Fly (Poor)}{150}{}',
+        '\\statrow{turkey}{Fly (Clumsy)}{20}{}',
       ].join('\n'),
     )
   })
