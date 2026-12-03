@@ -3,7 +3,11 @@
 	import { formatKey, parseSumValue, formatMod } from '$lib/format';
 	import { getSkillAbility } from '$lib/skillCategories';
 	import InventorySpreadsheet from '$lib/components/InventorySpreadsheet.svelte';
-	import { extractAllInventoryItems, getInventorySummary } from '$lib/inventory';
+	import {
+		extractAllInventoryItems,
+		getInventorySummary,
+		inventoryLocations
+	} from '$lib/inventory';
 
 	let { data } = $props();
 	const chars = $derived(data.characters);
@@ -505,7 +509,27 @@
 	{#if activeTab === 'inventory'}
 		{@const allItems = extractAllInventoryItems(chars, dmMetadata)}
 		{@const summary = getInventorySummary(allItems)}
-		<InventorySpreadsheet items={allItems} {summary} />
+		<InventorySpreadsheet
+			items={allItems}
+			{summary}
+			editing={data.readOnly
+				? undefined
+				: {
+						party: data.party.slug,
+						characters: chars.map(({ slug, character: c }) => ({
+							slug,
+							name: charName(c),
+							locations: inventoryLocations(c.inventory)
+						})),
+						metadataNextId: Number(dmMetadata.nextId) || 1,
+						metadataDescriptions: Object.fromEntries(
+							Object.entries(dmMetadata.items).map(([id, meta]) => [
+								Number(id),
+								String(meta?.description ?? '')
+							])
+						)
+					}}
+		/>
 	{/if}
 </div>
 

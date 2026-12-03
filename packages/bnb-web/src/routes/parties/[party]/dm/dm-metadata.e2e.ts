@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { copyFile, readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
 async function openInventoryTab(page: Page, party: string) {
 	await page.goto(`/parties/${party}/dm`);
@@ -62,4 +64,109 @@ test('does not apply one party metadata to another', async ({ page }) => {
 
 	// No items at all means nothing to warn about.
 	await expect(page.getByRole('status').filter({ hasText: 'Missing item IDs:' })).toHaveCount(0);
+});
+
+test.describe('editing the DM inventory', () => {
+	// These tests only write Runa's file and the metadata: live-editing.e2e.ts
+	// rewrites Landorf's fixture from another worker at the same time.
+	const sourceDir = resolve(process.cwd(), '../../data/parties/beefy-boys');
+	const fixtureDir = resolve(process.cwd(), '.playwright-data/parties/beefy-boys');
+
+	test.beforeEach(async () => {
+		for (const file of ['runa-frostwhisper.bnb.yaml', 'dm/item-metadata.yaml']) {
+			await copyFile(resolve(sourceDir, file), resolve(fixtureDir, file));
+		}
+	});
+
+	// The warning and the editor's ID hint both use role=status.
+	const missingIdWarning = (page: Page) =>
+		page.getByRole('status').filter({ hasText: 'Missing item IDs:' });
+
+	function rowFor(page: Page, pc: string, name: string) {
+		return page
+			.locator('.inventory-table tbody tr', {
+				has: page.locator('.pc-cell', { hasText: pc })
+			})
+			.filter({ has: page.locator('.description-cell').first().getByText(name, { exact: true }) });
+	}
+
+	test('assigns IDs to every row missing one, keeping prices as values', async ({ page }) => {
+		await openInventoryTab(page, 'beefy-boys');
+		page.once('dialog', (dialog) => dialog.accept());
+		await missingIdWarning(page)
+			.getByRole('button', { name: /Assign IDs to \d+/ })
+			.click();
+
+		await expect(page.getByText(/Assigned IDs \d+–\d+ to \d+ items\./)).toBeVisible();
+		await expect(missingIdWarning(page)).toHaveCount(0);
+
+		const breastplate = rowFor(page, 'Runa Frostwhisper', 'Mithril Breastplate MW');
+		await expect(breastplate.locator('.id-cell')).toHaveText(/^\s*\d+\s*$/);
+		await expect(breastplate.locator('td.numeric').nth(2)).toHaveText('4200');
+
+		const yaml = await readFile(resolve(fixtureDir, 'runa-frostwhisper.bnb.yaml'), 'utf-8');
+		expect(yaml).not.toMatch(/Mithril Breastplate MW, 1, armor, 15 lbs, 4200 gp/);
+	});
+
+	test('adds a new item to a character', async ({ page }) => {
+		await openInventoryTab(page, 'beefy-boys');
+		await page.getByRole('button', { name: '+ Add item' }).click();
+
+		const editor = page.getByRole('form', { name: 'Add item' });
+		await editor.getByLabel('Character').selectOption({ label: 'Runa Frostwhisper' });
+		await editor.getByLabel('Location').fill('pack');
+		await editor.getByLabel('Name', { exact: true }).fill('Cloak of Resistance +1');
+		await editor.getByLabel('Category').fill('gear');
+		await editor.getByLabel('Weight (each)').fill('1');
+		await editor.getByLabel(/^Tags/).fill('magic, shoulders-slot');
+		await editor.getByLabel('Market value (gp, each)').fill('1000');
+		await editor.getByLabel('Aura strength').selectOption('faint');
+		await editor.getByLabel('Origin').fill('Frost giant hoard');
+		await editor.getByRole('button', { name: 'Add item' }).click();
+
+		await expect(
+			page.getByText(/Added "Cloak of Resistance \+1" \(ID \d+\) to Runa/)
+		).toBeVisible();
+		const row = rowFor(page, 'Runa Frostwhisper', 'Cloak of Resistance +1');
+		await expect(row.locator('.origin-cell')).toHaveText('Frost giant hoard');
+		await expect(row.locator('.aura-strength-cell')).toHaveText('faint');
+	});
+
+	test('will not reuse an ID another item already has', async ({ page }) => {
+		await openInventoryTab(page, 'beefy-boys');
+		await rowFor(page, 'Runa Frostwhisper', 'Dagger')
+			.getByRole('button', { name: /^Edit/ })
+			.click();
+
+		const editor = page.getByRole('form', { name: 'Edit item' });
+		await editor.getByLabel('Item ID').fill('209');
+		await expect(editor.locator('#editor-id-status')).toContainText('Already used by Landorf');
+		await expect(editor.getByRole('button', { name: 'Save' })).toBeDisabled();
+	});
+
+	test('links an item to DM notes already on file for its new ID', async ({ page }) => {
+		await openInventoryTab(page, 'beefy-boys');
+		await rowFor(page, 'Runa Frostwhisper', 'Dagger')
+			.getByRole('button', { name: /^Edit/ })
+			.click();
+
+		// ID 1 has notes in the metadata, but its item isn't in this fixture party.
+		const editor = page.getByRole('form', { name: 'Edit item' });
+		await editor.getByLabel('Item ID').fill('1');
+		await expect(editor.locator('#editor-id-status')).toContainText('link');
+
+		let dialogText = '';
+		page.once('dialog', (dialog) => {
+			dialogText = dialog.message();
+			void dialog.accept();
+		});
+		await editor.getByRole('button', { name: 'Save' }).click();
+
+		await expect(page.getByText(/linked to the existing DM notes/)).toBeVisible();
+		expect(dialogText).toContain("Heward's Handy Haversack");
+		const row = page.locator('.inventory-table tbody tr', {
+			has: page.locator('.id-cell', { hasText: /^\s*1\s*$/ })
+		});
+		await expect(row.locator('.description-cell').nth(1)).toHaveText("Heward's Handy Haversack");
+	});
 });

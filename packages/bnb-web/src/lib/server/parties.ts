@@ -35,3 +35,21 @@ export function assertSafeSlug(kind: 'party' | 'character', value: string): stri
 export function partyDir(party: string): string {
 	return join(getPartiesDir(), assertSafeSlug('party', party));
 }
+
+const partyLocks = new Map<string, Promise<unknown>>();
+
+/**
+ * Run `task` only after every earlier write to the same party has finished.
+ * Item IDs are allocated by reading every character file and the DM metadata,
+ * so two overlapping saves could otherwise hand out the same ID.
+ */
+export function withPartyLock<T>(party: string, task: () => Promise<T>): Promise<T> {
+	const previous = partyLocks.get(party) ?? Promise.resolve();
+	const run = previous.then(task, task);
+	const settled = run.catch(() => undefined);
+	partyLocks.set(party, settled);
+	void settled.then(() => {
+		if (partyLocks.get(party) === settled) partyLocks.delete(party);
+	});
+	return run;
+}

@@ -28,6 +28,8 @@ A SvelteKit web application for viewing and managing TTRPG characters stored in 
 - **DM Tools**:
   - Loot metadata management
   - Campaign item tracking
+  - DM inventory editing (local Node server only): add items to any character, edit or move them
+    (including to another character), change item IDs, and assign IDs to rows that lack one
 - **GitHub Pages**: read-only static build (see below)
 - **Responsive Design**: Works on desktop and mobile
 
@@ -98,7 +100,23 @@ own file and never sees another party's notes. A party without one simply has no
 
 Rows that hold something other than an ID there (an unconverted `4200 gp` price, say) cannot be
 linked to metadata. The DM inventory view shows a dash instead of an ID for those rows and warns
-which characters they belong to, so the gap is visible rather than silent.
+which characters they belong to, so the gap is visible rather than silent. Its **Assign IDs** button
+gives each such row the next free ID and moves the price into that item's metadata `marketValue`.
+
+The DM inventory lists every inventory location, not only the carried ones in `_on`, and on the
+Node server each row can be edited (`POST /parties/<party>/dm/inventory`). Edits write the
+character YAML (recalculated, as with sheet edits) and `item-metadata.yaml`; commit both. To keep
+IDs safe:
+
+- An ID used by another row anywhere in the party is refused.
+- An ID that only has metadata (no row points at it) asks first, then links the item to those
+  notes as they are. The item's previous notes stay on file, unattached.
+- Changing an ID to a free one moves its notes to the new ID.
+- New IDs start after `nextId`, every row ID, and every metadata ID, so orphaned notes are never
+  reused by accident.
+- Every file is rendered and validated before any is written, an edit to a row that changed on disk
+  since the page loaded is refused, a metadata file that won't parse is never overwritten, and
+  writes to one party run one at a time.
 
 ### Project Structure
 
@@ -117,17 +135,20 @@ src/
 │   │       │       ├── latex/            # GET: .tex download
 │   │       │       └── pdf/              # GET: .pdf download
 │   │       └── dm/                       # DM-only pages
+│   │           └── inventory/            # POST: add/edit items, change or assign IDs
 │   └── demo/                     # SvelteKit scaffold leftovers
 ├── lib/
 │   ├── components/               # Reusable components
 │   │   ├── StreamlinedSheet.svelte
 │   │   ├── DetailedSheet.svelte
 │   │   ├── InventorySection.svelte
-│   │   └── InventorySpreadsheet.svelte
+│   │   ├── InventorySpreadsheet.svelte
+│   │   └── InventoryItemEditor.svelte
 │   ├── server/                   # Server-side modules
 │   │   ├── characters.ts         # Character loading, saving, LaTeX/PDF
-│   │   ├── parties.ts            # Party directory resolution
-│   │   └── dmMetadata.ts         # DM metadata
+│   │   ├── parties.ts            # Party directory resolution + per-party write lock
+│   │   ├── dmMetadata.ts         # DM metadata
+│   │   └── dmInventory.ts        # DM inventory edits and item ID rules
 │   ├── format.ts                 # Display formatting
 │   ├── inventory.ts              # Inventory logic
 │   ├── skillCategories.ts        # Skill grouping for the sheets
@@ -336,8 +357,7 @@ function applyEffect(character: Character, effect: Effect): Character {
    - Drag-and-drop YAML upload
    - Multi-file upload for campaign management
 6. **Inventory management**
-   - Add/remove items
-   - Edit mundane item properties (weight, value, description)
+   - Remove items (adding and editing are done, in the DM view)
    - Bulk operations (sort, filter, search)
 
 ### Phase 3: Live Gameplay Features ⚔️

@@ -47,12 +47,12 @@ function toCharacterSlug(file: string): string | null {
 	return ext ? file.slice(0, -ext.length) : null;
 }
 
-interface CharacterFile {
+export interface CharacterFile {
 	slug: string;
 	file: string;
 }
 
-async function listCharacterFiles(party: string): Promise<CharacterFile[]> {
+export async function listCharacterFiles(party: string): Promise<CharacterFile[]> {
 	let entries: string[];
 	try {
 		entries = await readdir(partyDir(party));
@@ -70,7 +70,7 @@ async function listCharacterFiles(party: string): Promise<CharacterFile[]> {
 }
 
 /** Resolve a character slug to its file on disk, whatever YAML extension it uses. */
-async function characterPath(party: string, slug: string): Promise<string> {
+export async function characterPath(party: string, slug: string): Promise<string> {
 	assertSafeSlug('character', slug);
 	const match = (await listCharacterFiles(party)).find((entry) => entry.slug === slug);
 	if (!match) {
@@ -261,9 +261,20 @@ function applyItemEdits(
  * then run updateCalculatedFields so derived stats stay in sync.
  */
 async function saveAndRecalculate(filePath: string, data: BeefBrainData): Promise<void> {
-	const compactYaml = dataToCompactYAML(data);
-	const recalculated = updateCalculatedFields(compactYaml);
-	await writeFile(filePath, recalculated, 'utf-8');
+	await writeFile(filePath, serializeCharacter(data), 'utf-8');
+}
+
+/**
+ * Render character data as the compact YAML written to disk, with derived
+ * fields recalculated. Throws instead of returning YAML that would no longer
+ * load, so callers can check every file they mean to write before writing any.
+ */
+export function serializeCharacter(data: BeefBrainData): string {
+	const recalculated = updateCalculatedFields(dataToCompactYAML(data));
+	if (!validateBeefBrainData(recalculated)) {
+		throw new Error('The edited character no longer passes validation');
+	}
+	return recalculated;
 }
 
 /**

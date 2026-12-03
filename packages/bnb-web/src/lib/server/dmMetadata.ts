@@ -46,6 +46,30 @@ function emptyMetadata(): DMMetadata {
 	return { nextId: 1, items: {}, itemMapping: {} };
 }
 
+/** Notes for an item the DM hasn't described yet. */
+export function emptyItemMetadata(): ItemMetadata {
+	return {
+		description: '',
+		marketValue: 0,
+		auraStrength: 'none',
+		auraType: 'universal',
+		origin: '',
+		dmNotes: ''
+	};
+}
+
+function parseMetadata(raw: string): DMMetadata {
+	const data = (yaml.load(raw) ?? {}) as YAMLData;
+	if (typeof data !== 'object' || Array.isArray(data)) {
+		throw new Error('DM metadata is not a YAML mapping');
+	}
+	return {
+		nextId: data.nextId ?? 1,
+		items: data.items ?? {},
+		itemMapping: data.itemMapping ?? {}
+	};
+}
+
 /**
  * Load one party's DM metadata, or empty metadata when the party has none.
  */
@@ -54,16 +78,33 @@ export async function loadDMMetadata(party: string): Promise<DMMetadata> {
 	// reported as "this party has no metadata".
 	const filePath = dmMetadataPath(party);
 	try {
-		const raw = await readFile(filePath, 'utf-8');
-		const data = yaml.load(raw) as YAMLData;
-		return {
-			nextId: data.nextId ?? 1,
-			items: data.items ?? {},
-			itemMapping: data.itemMapping ?? {}
-		};
+		return parseMetadata(await readFile(filePath, 'utf-8'));
 	} catch {
 		// Return empty metadata if the party has no file (or an unreadable one)
 		return emptyMetadata();
+	}
+}
+
+/**
+ * Load DM metadata in order to change it. Only a missing file counts as empty:
+ * a file that exists but can't be read or parsed raises, because saving over it
+ * would throw away every note it holds.
+ */
+export async function loadDMMetadataForUpdate(party: string): Promise<DMMetadata> {
+	const filePath = dmMetadataPath(party);
+	let raw: string;
+	try {
+		raw = await readFile(filePath, 'utf-8');
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return emptyMetadata();
+		throw error;
+	}
+	try {
+		return parseMetadata(raw);
+	} catch (error) {
+		throw new Error(`Refusing to overwrite unreadable DM metadata at ${filePath}: ${error}`, {
+			cause: error
+		});
 	}
 }
 
@@ -72,11 +113,16 @@ export async function loadDMMetadata(party: string): Promise<DMMetadata> {
  */
 export async function saveDMMetadata(party: string, metadata: DMMetadata): Promise<void> {
 	const filePath = dmMetadataPath(party);
-	const yamlContent = yaml.dump({
-		nextId: metadata.nextId,
-		items: metadata.items,
-		itemMapping: metadata.itemMapping
-	});
+	// lineWidth -1 keeps long descriptions on one line, matching the file as
+	// written by hand, so a save only changes the entries that were edited.
+	const yamlContent = yaml.dump(
+		{
+			nextId: metadata.nextId,
+			items: metadata.items,
+			itemMapping: metadata.itemMapping
+		},
+		{ lineWidth: -1 }
+	);
 	await mkdir(dirname(filePath), { recursive: true });
 	await writeFile(filePath, yamlContent, 'utf-8');
 }

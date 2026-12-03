@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { moveCharacterMagicItem, saveCharacterMagicItem } from '$lib/server/characters';
+import { withPartyLock } from '$lib/server/parties';
 
 export async function POST({ request, params }) {
 	const form = await request.formData();
@@ -28,13 +29,15 @@ export async function POST({ request, params }) {
 				if (key) effects[key] = value;
 			}
 
-			await saveCharacterMagicItem(
-				params.party,
-				params.slug,
-				location,
-				itemOrderIndex,
-				name.trim(),
-				effects
+			await withPartyLock(params.party, () =>
+				saveCharacterMagicItem(
+					params.party,
+					params.slug,
+					location,
+					itemOrderIndex,
+					name.trim(),
+					effects
+				)
 			);
 			return json({ success: true });
 		}
@@ -46,12 +49,8 @@ export async function POST({ request, params }) {
 				return json({ error: 'Source and destination locations are required' }, { status: 400 });
 			}
 
-			await moveCharacterMagicItem(
-				params.party,
-				params.slug,
-				fromLocation,
-				toLocation,
-				itemOrderIndex
+			await withPartyLock(params.party, () =>
+				moveCharacterMagicItem(params.party, params.slug, fromLocation, toLocation, itemOrderIndex)
 			);
 			return json({ success: true });
 		}

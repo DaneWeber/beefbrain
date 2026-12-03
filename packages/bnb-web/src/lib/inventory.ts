@@ -3,7 +3,7 @@
  * Handles parsing, enriching, and exporting inventory data from all characters
  */
 
-import { splitItem } from 'bnb-core/items';
+import { itemEditLines, splitItem } from 'bnb-core/items';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type CharacterData = Record<string, any>;
@@ -14,6 +14,9 @@ export type CharacterData = Record<string, any>;
 export interface InventoryItem {
 	itemId: number; // Unique integer ID tracking the item across transfers
 	id: string; // Display identifier (e.g., "001" or "Illigrim/equipped/0")
+	key: string; // Row identity on disk: "<slug>/<location>/<index>" (IDs can be missing)
+	slug: string; // Character file slug
+	index: number; // Position of the row within its location
 	pcName: string; // Character name
 	location: string; // equipped, pack, horse, etc.
 	category: string; // weapon, armor, gear, supplies, potion, scroll, wand, tool, container, magic, etc.
@@ -27,6 +30,54 @@ export interface InventoryItem {
 	marketValue: number; // in gp (from DM metadata if set, otherwise parsed from YAML)
 	tags: string[]; // magic, mw, nonlethal, cold-iron, etc.
 	notes: string; // Additional metadata as JSON string
+	weightText: string; // Weight exactly as written in the YAML (e.g. "1 lb")
+	detailLines: string; // Props and effects as editable `key: value` lines
+	dmNotes: string; // DM-only notes from metadata
+	legacyPrice: string | null; // A price string sitting where the ID belongs, if any
+}
+
+/** Inventory keys that are not item lists. */
+const NON_ITEM_KEYS = new Set(['money']);
+
+/**
+ * Every item list in a character's inventory, in file order. This is every
+ * location, not just the carried ones in `_on`: a mount's saddlebags or a bag
+ * of holding left at camp are still the party's items.
+ */
+export function inventoryLocations(inventory: unknown): string[] {
+	if (!inventory || typeof inventory !== 'object') return [];
+	return Object.entries(inventory as Record<string, unknown>)
+		.filter(
+			([key, value]) => !key.startsWith('_') && !NON_ITEM_KEYS.has(key) && Array.isArray(value)
+		)
+		.map(([key]) => key);
+}
+
+const COIN_TO_GP: Record<string, number> = { pp: 10, gp: 1, sp: 0.1, cp: 0.01 };
+
+/**
+ * Parse a price such as "4200 gp", "2.05 gp" or "5 sp" into gold pieces.
+ * Returns null for anything that isn't a single amount in a known coin.
+ */
+export function parsePriceGp(value: unknown): number | null {
+	if (typeof value !== 'string') return null;
+	const match = /^\s*(\d+(?:\.\d+)?)\s*(pp|gp|sp|cp)\s*$/i.exec(value);
+	if (!match) return null;
+	const gp = Number(match[1]) * COIN_TO_GP[match[2].toLowerCase()];
+	return Math.round(gp * 100) / 100;
+}
+
+/**
+ * The next item ID nothing has claimed: past the metadata's own counter, every
+ * ID on a character row, and every ID the metadata has notes for (including
+ * notes no row points at any more, so they are never silently adopted).
+ */
+export function nextFreeItemId(metadataNextId: number, usedIds: Iterable<number>): number {
+	let next = Number.isSafeInteger(metadataNextId) && metadataNextId > 0 ? metadataNextId : 1;
+	for (const id of usedIds) {
+		if (Number.isSafeInteger(id) && id >= next) next = id + 1;
+	}
+	return next;
 }
 
 /**
@@ -35,13 +86,14 @@ export interface InventoryItem {
  */
 function parseItem(
 	itemArray: unknown[],
+	slug: string,
 	characterName: string,
 	location: string,
 	itemIndex: number,
 	dmMetadata?: { items: Record<number, unknown>; itemMapping: Record<string, number> },
 	unmappedIdCounter?: number
 ): InventoryItem | null {
-	if (!Array.isArray(itemArray) || itemArray.length < 5) return null;
+	if (!Array.isArray(itemArray) || itemArray.length < 4) return null;
 
 	// Format: [description, quantity, category, weight, itemId, properties?, tags?, effects?]
 	const [description, quantity, category, weight, itemIdRaw] = itemArray;
@@ -69,10 +121,13 @@ function parseItem(
 			? String((enrichedMetadata as Record<string, unknown>).description) || String(description)
 			: String(description);
 
+	// Rows without an ID often still carry their price in the ID slot; show it
+	// rather than 0 until the DM records a value in the metadata.
+	const legacyPrice = typeof itemIdRaw === 'string' ? itemIdRaw : null;
 	const metadataValue =
 		enrichedMetadata && typeof enrichedMetadata === 'object' && 'marketValue' in enrichedMetadata
 			? Number((enrichedMetadata as Record<string, unknown>).marketValue)
-			: 0;
+			: (parsePriceGp(legacyPrice) ?? 0);
 
 	const auraStrength =
 		enrichedMetadata && typeof enrichedMetadata === 'object' && 'auraStrength' in enrichedMetadata
@@ -91,11 +146,19 @@ function parseItem(
 			? String((enrichedMetadata as Record<string, unknown>).origin)
 			: '';
 
+	const dmNotes =
+		enrichedMetadata && typeof enrichedMetadata === 'object' && 'dmNotes' in enrichedMetadata
+			? String((enrichedMetadata as Record<string, unknown>).dmNotes ?? '')
+			: '';
+
 	const tagList = Array.isArray(tags) ? (tags as string[]) : [];
 
 	return {
 		itemId,
 		id,
+		key: `${slug}/${location}/${itemIndex}`,
+		slug,
+		index: itemIndex,
 		pcName: characterName,
 		location,
 		category: String(category),
@@ -108,7 +171,11 @@ function parseItem(
 		weight: wt,
 		marketValue: metadataValue,
 		tags: tagList,
-		notes: Object.keys(metadata).length > 0 ? JSON.stringify(metadata) : ''
+		notes: Object.keys(metadata).length > 0 ? JSON.stringify(metadata) : '',
+		weightText: typeof weight === 'number' ? `${weight} lbs` : String(weight ?? ''),
+		detailLines: itemEditLines(itemArray).join('\n'),
+		dmNotes,
+		legacyPrice
 	};
 }
 
@@ -128,7 +195,7 @@ function parseWeight(weight: unknown): number {
  * Estimate aura strength based on market value
  * D&D 3.5 magic item pricing guidelines
  */
-function getAuraStrength(marketValue: number): string {
+export function getAuraStrength(marketValue: number): string {
 	if (marketValue === 0) return 'none';
 	if (marketValue < 1000) return 'faint';
 	if (marketValue < 5000) return 'moderate';
@@ -140,7 +207,7 @@ function getAuraStrength(marketValue: number): string {
  * Extract aura type (magic school) from item description or metadata
  * This is a heuristic that can be improved with a proper item database
  */
-function extractAuraType(description: string, metadata: unknown): string {
+export function extractAuraType(description: string, metadata: unknown): string {
 	const desc = description.toLowerCase();
 
 	// Heuristic mappings based on common item keywords
@@ -184,13 +251,7 @@ export function extractAllInventoryItems(
 
 		if (!inventory || typeof inventory !== 'object') continue;
 
-		// Get list of locations to check
-		const locations = Array.isArray(inventory._on)
-			? (inventory._on as string[])
-			: Object.keys(inventory).filter((k) => !k.startsWith('_') && k !== 'money');
-
-		// Process each location
-		for (const location of locations) {
+		for (const location of inventoryLocations(inventory)) {
 			const locationItems = inventory[location];
 			if (!Array.isArray(locationItems)) continue;
 
@@ -198,6 +259,7 @@ export function extractAllInventoryItems(
 			for (let i = 0; i < locationItems.length; i++) {
 				const item = parseItem(
 					locationItems[i] as unknown[],
+					slug,
 					charName,
 					location,
 					i,

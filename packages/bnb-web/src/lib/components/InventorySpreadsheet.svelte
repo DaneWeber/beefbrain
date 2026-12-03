@@ -1,10 +1,18 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { base } from '$app/paths';
+	import { invalidateAll } from '$app/navigation';
 	import { downloadInventoryCSV } from '$lib/csvExport';
 	import {
 		formatMissingItemIdWarning,
 		getMissingItemIds,
+		nextFreeItemId,
 		type InventoryItem
 	} from '$lib/inventory';
+	import InventoryItemEditor, {
+		type EditorCharacter,
+		type IdContext
+	} from './InventoryItemEditor.svelte';
 
 	interface Props {
 		items: InventoryItem[];
@@ -16,9 +24,100 @@
 			byCategory: Record<string, InventoryItem[]>;
 			byPC: Record<string, InventoryItem[]>;
 		};
+		/** Editing needs all of these; without `editing` the table is read-only. */
+		editing?: {
+			party: string;
+			characters: EditorCharacter[];
+			/** DM metadata: its own ID counter and the notes it holds, by ID. */
+			metadataNextId: number;
+			metadataDescriptions: Record<number, string>;
+		};
 	}
 
-	let { items, summary }: Props = $props();
+	let { items, summary, editing }: Props = $props();
+
+	/** null: closed; 'new': adding; otherwise the key of the row being edited. */
+	let editorTarget: string | null = $state(null);
+	let statusMessage: string | null = $state(null);
+	let actionError: string | null = $state(null);
+	let assigning = $state(false);
+	let editorElement: HTMLElement | undefined = $state();
+
+	const editingItem = $derived(
+		editorTarget && editorTarget !== 'new'
+			? (items.find((item) => item.key === editorTarget) ?? null)
+			: null
+	);
+
+	const idContext: IdContext = $derived.by(() => {
+		const rowIds = new Map<number, { key: string; label: string }>();
+		for (const item of items) {
+			if (item.itemId > 0) {
+				rowIds.set(item.itemId, {
+					key: item.key,
+					label: `${item.pcName}'s "${item.description}" (${item.location})`
+				});
+			}
+		}
+		const metadataDescriptions = editing?.metadataDescriptions ?? {};
+		return {
+			rowIds,
+			metadataDescriptions,
+			nextId: nextFreeItemId(editing?.metadataNextId ?? 1, [
+				...rowIds.keys(),
+				...Object.keys(metadataDescriptions).map(Number)
+			])
+		};
+	});
+
+	async function openEditor(target: string) {
+		editorTarget = target;
+		statusMessage = null;
+		actionError = null;
+		await tick();
+		editorElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
+
+	function closeEditor(message?: string) {
+		editorTarget = null;
+		if (message) statusMessage = message;
+	}
+
+	async function assignMissingIds() {
+		if (!editing || !missingItemIds) return;
+		const count = missingItemIds.count;
+		const ok = confirm(
+			`Give ${count} item${count === 1 ? '' : 's'} new IDs, starting at ${idContext.nextId}?\n\n` +
+				'Each gets a DM-notes entry. A price written where the ID belongs (like "2 gp") becomes ' +
+				"that entry's market value. Only the rows without an ID change."
+		);
+		if (!ok) return;
+		assigning = true;
+		actionError = null;
+		statusMessage = null;
+		try {
+			const response = await fetch(`${base}/parties/${editing.party}/dm/inventory`, {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ action: 'assignMissingIds' })
+			});
+			const body = await response.json();
+			if (!response.ok) {
+				actionError = body.error ?? 'Assigning IDs failed';
+				return;
+			}
+			const assigned = body.assigned as { id: number }[];
+			await invalidateAll();
+			statusMessage =
+				assigned.length === 0
+					? 'Every item already has an ID.'
+					: `Assigned IDs ${assigned[0].id}–${assigned[assigned.length - 1].id} to ${assigned.length} items.`;
+		} catch (caught) {
+			actionError = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			assigning = false;
+		}
+	}
 
 	type SortField =
 		| 'itemId'
@@ -153,8 +252,38 @@
 <div class="inventory-grid">
 	{#if missingItemIds}
 		<div class="missing-id-warning" role="status">
-			<strong>Missing item IDs:</strong>
-			{formatMissingItemIdWarning(missingItemIds)}
+			<span>
+				<strong>Missing item IDs:</strong>
+				{formatMissingItemIdWarning(missingItemIds)}
+			</span>
+			{#if editing}
+				<button class="assign-btn no-print" onclick={assignMissingIds} disabled={assigning}>
+					{assigning ? 'Assigning…' : `Assign IDs to ${missingItemIds.count}`}
+				</button>
+			{/if}
+		</div>
+	{/if}
+
+	{#if statusMessage}
+		<p class="save-status" role="status">{statusMessage}</p>
+	{/if}
+	{#if actionError}
+		<p class="action-error" role="alert">{actionError}</p>
+	{/if}
+
+	{#if editing && editorTarget}
+		<div bind:this={editorElement}>
+			{#key editorTarget}
+				<InventoryItemEditor
+					party={editing.party}
+					characters={editing.characters}
+					{categories}
+					{idContext}
+					item={editingItem}
+					onDone={(message) => closeEditor(message)}
+					onCancel={() => closeEditor()}
+				/>
+			{/key}
 		</div>
 	{/if}
 
@@ -234,6 +363,9 @@
 			</select>
 
 			<button onclick={handleCSVExport} class="export-btn">📥 Export CSV</button>
+			{#if editing}
+				<button onclick={() => openEditor('new')} class="add-btn no-print">+ Add item</button>
+			{/if}
 		</div>
 	</div>
 
@@ -263,11 +395,12 @@
 					</th>
 					<th class="numeric">Total Value</th>
 					<th>Tags</th>
+					{#if editing}<th class="no-print"><span class="visually-hidden">Actions</span></th>{/if}
 				</tr>
 			</thead>
 			<tbody>
-				{#each sortedItems as item (item.itemId)}
-					<tr class:magic={item.tags.includes('magic')}>
+				{#each sortedItems as item (item.key)}
+					<tr class:magic={item.tags.includes('magic')} class:editing={item.key === editorTarget}>
 						<td class="id-cell">
 							{#if item.itemId > 0}
 								{item.itemId}
@@ -292,6 +425,15 @@
 								<span class="tag-list">{item.tags.join(', ')}</span>
 							{/if}
 						</td>
+						{#if editing}
+							<td class="no-print">
+								<button
+									class="row-edit-btn"
+									onclick={() => openEditor(item.key)}
+									aria-label={`Edit ${item.description} (${item.pcName})`}>Edit</button
+								>
+							</td>
+						{/if}
 					</tr>
 				{/each}
 			</tbody>
@@ -313,8 +455,76 @@
 		padding: 0.6rem 0.8rem;
 		color: #7a4b12;
 	}
+	.missing-id-warning {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
 	.no-id {
 		color: #999;
+	}
+	.assign-btn,
+	.add-btn {
+		padding: 0.5rem 0.9rem;
+		border-radius: 3px;
+		font-weight: 600;
+		cursor: pointer;
+		white-space: nowrap;
+	}
+	.assign-btn {
+		background: #7a4b12;
+		color: white;
+		border: none;
+	}
+	.add-btn {
+		background: white;
+		color: #1a5490;
+		border: 1px solid #1a5490;
+	}
+	.assign-btn:disabled {
+		opacity: 0.6;
+		cursor: wait;
+	}
+	.save-status,
+	.action-error {
+		margin: 0;
+		padding: 0.5rem 0.8rem;
+		border-radius: 4px;
+	}
+	.save-status {
+		background: #e8f5e9;
+		border: 1px solid #a5d6a7;
+		color: #1b5e20;
+	}
+	.action-error {
+		background: #fdecea;
+		border: 1px solid #f5c2c0;
+		color: #c62828;
+	}
+	.row-edit-btn {
+		padding: 0.15rem 0.5rem;
+		font-size: 0.78rem;
+		border: 1px solid #bbb;
+		background: white;
+		border-radius: 3px;
+		cursor: pointer;
+	}
+	.row-edit-btn:hover {
+		border-color: #1a5490;
+		color: #1a5490;
+	}
+	.inventory-table tbody tr.editing {
+		outline: 2px solid #1a5490;
+		outline-offset: -2px;
+	}
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
 	}
 
 	.inventory-grid {
