@@ -191,7 +191,12 @@ export function getOrCreateItemId(
  */
 export function getItemMetadata(itemId: number, metadata: DMMetadata): ItemMetadata | null {
 	const stored = metadata.items[itemId];
-	return stored ? resolveItemMetadata(stored, metadata.templates) : null;
+	if (!stored) return null;
+	// An entry may leave fields to its template, or omit them altogether.
+	return {
+		...emptyItemMetadata(),
+		...resolveItemMetadata(stored, metadata.templates)
+	} as ItemMetadata;
 }
 
 /**

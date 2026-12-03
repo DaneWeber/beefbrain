@@ -11,10 +11,16 @@ await mkdir(resolve(targetDir, 'beefy-boys'), { recursive: true });
 await mkdir(resolve(targetDir, 'brainy-boys'), { recursive: true });
 
 // Landorf's items carry unique IDs and Runa's still carry prices, so the DM
-// view exercises both the metadata lookup and the missing-ID warning.
-for (const file of ['ryan-landorf.bnb.yaml', 'runa-frostwhisper.bnb.yaml']) {
-	await copyFile(resolve(partiesDir, 'beefy-boys', file), resolve(targetDir, 'beefy-boys', file));
-}
+// view exercises both the metadata lookup and the missing-ID warning. Runa's
+// copy is frozen from before IDs were assigned to the real party.
+await copyFile(
+	resolve(partiesDir, 'beefy-boys', 'ryan-landorf.bnb.yaml'),
+	resolve(targetDir, 'beefy-boys', 'ryan-landorf.bnb.yaml')
+);
+await copyFile(
+	resolve(import.meta.dirname, 'fixtures', 'runa-frostwhisper.bnb.yaml'),
+	resolve(targetDir, 'beefy-boys', 'runa-frostwhisper.bnb.yaml')
+);
 await copyFile(
 	resolve(partiesDir, 'brainy-boys', 'voidan.bnb.yaml'),
 	resolve(targetDir, 'brainy-boys', 'voidan.bnb.yaml')

@@ -533,9 +533,7 @@
 						metadataDescriptions: Object.fromEntries(
 							Object.entries(dmMetadata.items).map(([id, meta]) => [
 								Number(id),
-								String(
-									resolveItemMetadata(meta ?? {}, dmMetadata.templates).description ?? ''
-								)
+								String(resolveItemMetadata(meta ?? {}, dmMetadata.templates).description ?? '')
 							])
 						)
 					}}

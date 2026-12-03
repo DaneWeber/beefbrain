@@ -69,13 +69,19 @@ test('does not apply one party metadata to another', async ({ page }) => {
 test.describe('editing the DM inventory', () => {
 	// These tests only write Runa's file and the metadata: live-editing.e2e.ts
 	// rewrites Landorf's fixture from another worker at the same time.
+	// Runa's copy is frozen from before IDs were assigned, so her rows still carry prices.
 	const sourceDir = resolve(process.cwd(), '../../data/parties/beefy-boys');
 	const fixtureDir = resolve(process.cwd(), '.playwright-data/parties/beefy-boys');
 
 	test.beforeEach(async () => {
-		for (const file of ['runa-frostwhisper.bnb.yaml', 'dm/item-metadata.yaml']) {
-			await copyFile(resolve(sourceDir, file), resolve(fixtureDir, file));
-		}
+		await copyFile(
+			resolve(process.cwd(), 'tests/fixtures/runa-frostwhisper.bnb.yaml'),
+			resolve(fixtureDir, 'runa-frostwhisper.bnb.yaml')
+		);
+		await copyFile(
+			resolve(sourceDir, 'dm/item-metadata.yaml'),
+			resolve(fixtureDir, 'dm/item-metadata.yaml')
+		);
 	});
 
 	// The warning and the editor's ID hint both use role=status.
@@ -114,13 +120,14 @@ test.describe('editing the DM inventory', () => {
 
 		const editor = page.getByRole('form', { name: 'Add item' });
 		await editor.getByLabel('Character').selectOption({ label: 'Runa Frostwhisper' });
-		await editor.getByLabel('Location', { exact: true }).selectOption('pack');
+		await editor.getByRole('combobox', { name: 'Location', exact: true }).selectOption('pack');
 		await editor.getByLabel('Name', { exact: true }).fill('Cloak of Resistance +1');
 		await editor.getByLabel('Category').fill('gear');
 		await editor.getByLabel('Weight (each)').fill('1');
 		await editor.getByLabel(/^Tags/).fill('magic, shoulders-slot');
 		await editor.getByLabel('Market value (gp, each)').fill('1000');
 		await editor.getByLabel('Aura strength').selectOption('faint');
+		await editor.getByRole('combobox', { name: 'Aura type' }).selectOption('psychokinesis');
 		await editor.getByLabel('Origin').fill('Frost giant hoard');
 		await editor.getByRole('button', { name: 'Add item' }).click();
 
@@ -130,6 +137,7 @@ test.describe('editing the DM inventory', () => {
 		const row = rowFor(page, 'Runa Frostwhisper', 'Cloak of Resistance +1');
 		await expect(row.locator('.origin-cell')).toHaveText('Frost giant hoard');
 		await expect(row.locator('.aura-strength-cell')).toHaveText('faint');
+		await expect(row.locator('.aura-type-cell')).toHaveText('psychokinesis');
 	});
 
 	test('will not reuse an ID another item already has', async ({ page }) => {
