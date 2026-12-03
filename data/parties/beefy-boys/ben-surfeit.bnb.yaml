@@ -69,7 +69,7 @@ character:
     fly: [150, poor]
     burrow: [20]
     swim: [10]
-    load: [56.1 lbs, {equipped: 54 lbs, pack: 2.1 lbs}]
+    load: [56 lbs, {equipped: 53.3 lbs, pack: 2.7 lbs}]
     capacity: {light: 260 lbs, medium: 520 lbs, heavy: 780 lbs, lift: 1560 lbs, drag: 3900 lbs}
   skills:
     _points: [104, dragon: 104]
@@ -156,12 +156,12 @@ character:
       - [Sling Ammo Cold Iron, 58, ammo, 0.5 lbs, 53, [cold-iron]]
       - [Potion Barkskin, 1, potion, 0.1 lbs, 54]
       - [Potion Fly, 5, potion, 0.1 lbs, 55]
-      - [Potion Blur, 3, potion, 0.1 lbs, 56]
-      - [Potion Cure Light Wounds 1d8+1, 2, potion, 0.1 lbs, 57]
-      - [Potion Reduce Person, 1, potion, 0.1 lbs, 58]
-      - [diamond for resurrection, 1, gear, 0.1 lbs, 59, {}, [magic]]
       - [Belt of Giant's Strength +4, 1, gear, 1 lb, 60, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
-    pack: []
+    pack:
+      - [diamond for resurrection, 1, gear, 0.1 lbs, 59, {}, [magic]]
+      - [Potion Reduce Person, 1, potion, 0.1 lbs, 58]
+      - [Potion Blur, 2, potion, 0.1 lbs, 56]
+      - [Potion Cure Light Wounds 1d8+1, 2, potion, 0.1 lbs, 57]
   view-notes:
     movement: "Hover: move action to halt in flight, then fly any direction at half speed"
   notes:

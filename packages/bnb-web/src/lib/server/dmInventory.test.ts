@@ -7,6 +7,8 @@ import * as yaml from 'js-yaml';
 import {
 	addInventoryItem,
 	assignMissingItemIds,
+	bulkUpdateInventoryItems,
+	listAllItemTags,
 	updateInventoryItem,
 	type ItemInput,
 	type ItemRef
@@ -399,5 +401,85 @@ describe.sequential('DM inventory editing', () => {
 			)
 		);
 		expect(new Set(results.map((r) => r.id)).size).toBe(4);
+	});
+	describe('changing several items at once', () => {
+		async function refsFor(slug: string, location: string, indexes: number[]): Promise<ItemRef[]> {
+			const rows = (await readCharacter(slug)).character.inventory[location];
+			return indexes.map((index) => ({
+				slug,
+				location,
+				index,
+				id: typeof rows[index][4] === 'number' ? rows[index][4] : null,
+				name: String(rows[index][0])
+			}));
+		}
+
+		it('moves rows to another character, keeping IDs, props and order', async () => {
+			const before = (await readCharacter('ryan-landorf')).character.inventory.pack;
+			const refs = await refsFor('ryan-landorf', 'pack', [0, 2, 3]);
+			const result = await bulkUpdateInventoryItems(PARTY, refs, {
+				move: { slug: 'runa-frostwhisper', location: 'cart' }
+			});
+			expect(result).toEqual({ changed: 3, moved: 3 });
+
+			const pack = (await readCharacter('ryan-landorf')).character.inventory.pack;
+			const cart = (await readCharacter('runa-frostwhisper')).character.inventory.cart;
+			expect(cart).toEqual([before[0], before[2], before[3]]);
+			expect(pack).toEqual(before.filter((_: unknown, i: number) => ![0, 2, 3].includes(i)));
+			const ids = await allRowIds();
+			expect(new Set(ids).size).toBe(ids.length);
+		});
+
+		it('sets the category and adds and removes tags without touching the rest', async () => {
+			const before = (await readCharacter('ryan-landorf')).character.inventory.pack;
+			const refs = await refsFor('ryan-landorf', 'pack', [0, 1]);
+			await bulkUpdateInventoryItems(PARTY, refs, { addTags: ['loot', 'loot'] });
+			await bulkUpdateInventoryItems(PARTY, refs, {
+				category: 'treasure',
+				removeTags: ['loot']
+			});
+			await bulkUpdateInventoryItems(PARTY, refs, { addTags: ['sold'] });
+
+			const pack = (await readCharacter('ryan-landorf')).character.inventory.pack;
+			for (const index of [0, 1]) {
+				const parts = splitItem(pack[index]);
+				const was = splitItem(before[index]);
+				expect(parts.head).toEqual([...was.head.slice(0, 2), 'treasure', ...was.head.slice(3)]);
+				expect(parts.tags).toEqual([...was.tags.filter((tag) => tag !== 'sold'), 'sold']);
+				expect(parts.props).toEqual(was.props);
+				expect(parts.effects).toEqual(was.effects);
+			}
+			expect(pack.slice(2)).toEqual(before.slice(2));
+		});
+
+		it('changes nothing when any selected row has moved since the page loaded', async () => {
+			const files = await snapshotFiles();
+			const refs = await refsFor('ryan-landorf', 'pack', [0, 1]);
+			refs[1] = { ...refs[1], name: 'Something else' };
+			await expect(bulkUpdateInventoryItems(PARTY, refs, { addTags: ['loot'] })).rejects.toThrow(
+				/no longer where/
+			);
+			expect(await snapshotFiles()).toEqual(files);
+		});
+
+		it('refuses an empty change or an empty selection', async () => {
+			const refs = await refsFor('ryan-landorf', 'pack', [0]);
+			await expect(bulkUpdateInventoryItems(PARTY, refs, {})).rejects.toThrow('Nothing to change');
+			await expect(bulkUpdateInventoryItems(PARTY, [], { addTags: ['x'] })).rejects.toThrow(
+				'Select at least one item'
+			);
+		});
+	});
+
+	it('lists every tag used in any party, once each', async () => {
+		await addInventoryItem(PARTY, {
+			item: item({ tags: ['zz-test-tag', 'magic'] }),
+			metadata: meta()
+		});
+		const tags = await listAllItemTags();
+		expect(tags).toContain('zz-test-tag');
+		expect(tags).toContain('magic');
+		expect(new Set(tags).size).toBe(tags.length);
+		expect([...tags].sort((a, b) => a.localeCompare(b))).toEqual(tags);
 	});
 });

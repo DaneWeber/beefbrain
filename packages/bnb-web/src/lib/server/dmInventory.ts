@@ -23,7 +23,7 @@ import {
 	parsePriceGp,
 	resolveItemMetadata
 } from '$lib/inventory';
-import { listCharacterFiles, serializeCharacter } from './characters';
+import { listCharacterFiles, listParties, serializeCharacter } from './characters';
 import {
 	emptyItemMetadata,
 	loadDMMetadataForUpdate,
@@ -93,6 +93,28 @@ export interface SaveItemResult {
 	location: string;
 	/** True when the item now uses DM notes that were already on file for its ID. */
 	linkedExistingMetadata: boolean;
+}
+
+/**
+ * One change applied to several rows at once. Any combination of the fields
+ * may be given; at least one must be. IDs (and so the DM notes) never change.
+ */
+export interface BulkChange {
+	/** Move every row to the end of this character's list. */
+	move?: { slug: string; location: string } | null;
+	/** Set every row's category. */
+	category?: string | null;
+	/** Add these tags to every row that lacks them. */
+	addTags?: string[];
+	/** Take these tags off every row that has them. */
+	removeTags?: string[];
+}
+
+export interface BulkResult {
+	/** Rows that actually changed. */
+	changed: number;
+	/** Of those, rows that moved to another list. */
+	moved: number;
 }
 
 export interface AssignIdsResult {
@@ -315,6 +337,26 @@ function checkLocation(location: string): string {
 	return name;
 }
 
+/** Add a row at the end of one of a character's lists, creating the list if need be. */
+function appendRow(target: LoadedCharacter, location: string, row: unknown[]): void {
+	const inventory = inventoryOf(target);
+	const list = inventory[location];
+	if (Array.isArray(list)) {
+		// A placeholder `- []` row is how an empty list is written; replace it.
+		const placeholder = list.findIndex((entry) => Array.isArray(entry) && entry.length === 0);
+		if (placeholder === -1) list.push(row);
+		else list.splice(placeholder, 1, row);
+	} else if (list === undefined || list === null) {
+		inventory[location] = [row];
+	} else {
+		throw new InventoryEditError(
+			`"${location}" in ${target.name}'s inventory isn't an item list`,
+			400
+		);
+	}
+	target.changed = true;
+}
+
 /** Rewrite the metadata so notes filed under `from` are filed under `to`. */
 function renumberMetadata(metadata: DMMetadata, from: number, to: number): void {
 	if (from in metadata.items) {
@@ -413,29 +455,15 @@ function applySave(
 	const row = buildRow(source?.row ?? null, item, id);
 
 	// Place the row: in place when it stays put, otherwise at the end of its new list.
-	const targetInventory = inventoryOf(target);
 	const stays = source && source.character === target && source.location === location;
 	if (stays) {
-		(targetInventory[location] as unknown[])[source.index] = row;
+		(inventoryOf(target)[location] as unknown[])[source.index] = row;
 	} else {
 		if (source) {
 			(inventoryOf(source.character)[source.location] as unknown[]).splice(source.index, 1);
 			source.character.changed = true;
 		}
-		const list = targetInventory[location];
-		if (Array.isArray(list)) {
-			// A placeholder `- []` row is how an empty list is written; replace it.
-			const placeholder = list.findIndex((entry) => Array.isArray(entry) && entry.length === 0);
-			if (placeholder === -1) list.push(row);
-			else list.splice(placeholder, 1, row);
-		} else if (list === undefined || list === null) {
-			targetInventory[location] = [row];
-		} else {
-			throw new InventoryEditError(
-				`"${location}" in ${target.name}'s inventory isn't an item list`,
-				400
-			);
-		}
+		appendRow(target, location, row);
 	}
 	target.changed = true;
 
@@ -537,4 +565,107 @@ export function assignMissingItemIds(party: string): Promise<AssignIdsResult> {
 		}
 		return { assigned };
 	});
+}
+
+function cleanTags(tags: unknown, field: string): string[] {
+	if (tags === undefined || tags === null) return [];
+	if (!Array.isArray(tags)) throw new InventoryEditError(`${field} must be a list`, 400);
+	return [...new Set(tags.map((tag) => cleanText(tag, field)).filter(Boolean))];
+}
+
+/**
+ * Apply one change to several rows: move them (to another location or another
+ * character), set their category, and add or remove tags. Every row is found
+ * as the page showed it before anything changes, so a stale page changes
+ * nothing.
+ */
+export function bulkUpdateInventoryItems(
+	party: string,
+	refs: ItemRef[],
+	change: BulkChange
+): Promise<BulkResult> {
+	return withPartyLock(party, async () => {
+		if (!Array.isArray(refs) || refs.length === 0) {
+			throw new InventoryEditError('Select at least one item', 400);
+		}
+		const category =
+			change.category === undefined || change.category === null
+				? null
+				: cleanText(change.category, 'Category', { required: true });
+		const addTags = cleanTags(change.addTags, 'Tag');
+		const removeTags = new Set(cleanTags(change.removeTags, 'Tag'));
+		if (!change.move && category === null && addTags.length === 0 && removeTags.size === 0) {
+			throw new InventoryEditError('Nothing to change', 400);
+		}
+
+		const snapshot = await loadParty(party);
+		const target = change.move ? findCharacter(snapshot, change.move.slug) : null;
+		const location = change.move ? checkLocation(change.move.location) : null;
+
+		const seen = new Set<string>();
+		const holders: RowHolder[] = [];
+		for (const ref of refs) {
+			const key = `${ref.slug}/${ref.location}/${ref.index}`;
+			if (seen.has(key)) continue;
+			seen.add(key);
+			holders.push(findRow(snapshot, ref));
+		}
+
+		// Rewrite each row in place first, while every index still holds.
+		let changed = 0;
+		const moving: { holder: RowHolder; row: unknown[] }[] = [];
+		for (const holder of holders) {
+			const parts = splitItem(holder.row);
+			const head = [...parts.head];
+			if (category !== null) head[2] = category;
+			const tags = [
+				...parts.tags.filter((tag) => !removeTags.has(tag)),
+				...addTags.filter((tag) => !parts.tags.includes(tag))
+			];
+			const row = joinItem({ ...parts, head, tags });
+			const edited = JSON.stringify(row) !== JSON.stringify(holder.row);
+			if (edited) {
+				(inventoryOf(holder.character)[holder.location] as unknown[])[holder.index] = row;
+				holder.character.changed = true;
+			}
+			const moves =
+				target !== null && (holder.character !== target || holder.location !== location);
+			if (moves) moving.push({ holder, row });
+			if (edited || moves) changed++;
+		}
+
+		// Then take the movers out, last index first so earlier ones stay put,
+		// and add them to the target list in the order they were given.
+		const removals = [...moving].sort((a, b) => b.holder.index - a.holder.index);
+		for (const { holder } of removals) {
+			(inventoryOf(holder.character)[holder.location] as unknown[]).splice(holder.index, 1);
+			holder.character.changed = true;
+		}
+		for (const { row } of moving) appendRow(target!, location!, row);
+
+		if (changed > 0) await commit(snapshot);
+		return { changed, moved: moving.length };
+	});
+}
+
+/** Every tag on any item row in any party, sorted, for suggestions while editing. */
+export async function listAllItemTags(): Promise<string[]> {
+	const tags = new Set<string>();
+	for (const { slug: party } of await listParties()) {
+		for (const { file } of await listCharacterFiles(party)) {
+			let data: Json;
+			try {
+				data = yaml.load(await readFile(join(partyDir(party), file), 'utf-8')) as Json;
+			} catch {
+				continue;
+			}
+			const inventory = data?.character?.inventory;
+			for (const location of inventoryLocations(inventory)) {
+				for (const row of inventory[location] as unknown[]) {
+					if (isItemRow(row)) for (const tag of splitItem(row).tags) if (tag) tags.add(tag);
+				}
+			}
+		}
+	}
+	return [...tags].sort((a, b) => a.localeCompare(b));
 }

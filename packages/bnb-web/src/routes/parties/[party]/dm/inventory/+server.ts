@@ -2,8 +2,10 @@ import { json } from '@sveltejs/kit';
 import {
 	addInventoryItem,
 	assignMissingItemIds,
+	bulkUpdateInventoryItems,
 	InventoryEditError,
 	updateInventoryItem,
+	type BulkChange,
 	type ItemRef,
 	type SaveItemRequest
 } from '$lib/server/dmInventory';
@@ -12,6 +14,7 @@ import {
  * DM inventory changes. Body: `{ action, ... }` as JSON.
  * - `add`: `{ item, metadata, templateKey?, linkExistingMetadata? }`
  * - `update`: `{ ref, item, metadata, templateKey?, linkExistingMetadata? }`
+ * - `bulkUpdate`: `{ refs, change }` (see BulkChange)
  * - `assignMissingIds`: no other fields
  */
 export async function POST({ request, params }) {
@@ -19,7 +22,12 @@ export async function POST({ request, params }) {
 		return json({ error: 'This deployment is read-only' }, { status: 403 });
 	}
 
-	let body: { action?: string; ref?: ItemRef } & Partial<SaveItemRequest>;
+	let body: {
+		action?: string;
+		ref?: ItemRef;
+		refs?: ItemRef[];
+		change?: BulkChange;
+	} & Partial<SaveItemRequest>;
 	try {
 		body = await request.json();
 	} catch {
@@ -33,6 +41,11 @@ export async function POST({ request, params }) {
 			case 'update':
 				if (!body.ref) return json({ error: 'Which item to update is missing' }, { status: 400 });
 				return json(await updateInventoryItem(params.party, body.ref, toSaveRequest(body)));
+			case 'bulkUpdate':
+				if (!body.change || typeof body.change !== 'object') {
+					return json({ error: 'What to change is missing' }, { status: 400 });
+				}
+				return json(await bulkUpdateInventoryItems(params.party, body.refs ?? [], body.change));
 			case 'assignMissingIds':
 				return json(await assignMissingItemIds(params.party));
 			default:

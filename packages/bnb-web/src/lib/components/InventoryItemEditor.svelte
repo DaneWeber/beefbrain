@@ -30,6 +30,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { AURA_TYPES, type InventoryItem } from '$lib/inventory';
+	import TagInput from './TagInput.svelte';
 
 	interface Props {
 		party: string;
@@ -37,14 +38,25 @@
 		categories: string[];
 		idContext: IdContext;
 		templates: EditorTemplate[];
+		/** Tags already in use, to suggest. */
+		knownTags: string[];
 		/** The row being edited, or null to add a new item. */
 		item: InventoryItem | null;
 		onDone: (message: string) => void;
 		onCancel: () => void;
 	}
 
-	let { party, characters, categories, idContext, templates, item, onDone, onCancel }: Props =
-		$props();
+	let {
+		party,
+		characters,
+		categories,
+		idContext,
+		templates,
+		knownTags,
+		item,
+		onDone,
+		onCancel
+	}: Props = $props();
 
 	/** Select value meaning "type a new one" for locations and standard items. */
 	const NEW = '__new__';
@@ -62,7 +74,7 @@
 		quantity: item?.quantity ?? 1,
 		category: item?.category ?? 'gear',
 		weight: item?.weightText ?? '0 lbs',
-		tagsText: item?.tags.join(', ') ?? '',
+		tags: [...(item?.tags ?? [])],
 		details: item?.detailLines ?? '',
 		description: item?.trueDescription ?? '',
 		marketValue: item?.marketValue ?? 0,
@@ -100,7 +112,7 @@
 	let quantity = $state(seed.quantity);
 	let category = $state(seed.category);
 	let weight = $state(seed.weight);
-	let tagsText = $state(seed.tagsText);
+	let tags: string[] = $state(seed.tags);
 	let details = $state(seed.details);
 	let description = $state(seed.description);
 	let marketValue = $state(seed.marketValue);
@@ -128,7 +140,7 @@
 		quantity = item?.quantity ?? 1;
 		category = item?.category ?? 'gear';
 		weight = item?.weightText ?? '0 lbs';
-		tagsText = item?.tags.join(', ') ?? '';
+		tags = [...(item?.tags ?? [])];
 		details = item?.detailLines ?? '';
 		description = item?.trueDescription ?? '';
 		marketValue = item?.marketValue ?? 0;
@@ -225,10 +237,7 @@
 				quantity: Number(quantity),
 				category,
 				weight,
-				tags: tagsText
-					.split(',')
-					.map((tag) => tag.trim())
-					.filter(Boolean),
+				tags,
 				details
 			},
 			templateKey: templateKey || null,
@@ -378,10 +387,13 @@
 			Weight (each)
 			<input name="weight" bind:value={weight} placeholder="2 lbs" />
 		</label>
-		<label class="wide">
-			Tags <span class="hint">comma-separated, e.g. magic, waist-slot</span>
-			<input name="tags" bind:value={tagsText} />
-		</label>
+		<div class="field wide">
+			<label for="editor-tags"
+				>Tags <span class="hint">e.g. magic, waist-slot; suggestions come from every party</span
+				></label
+			>
+			<TagInput id="editor-tags" bind:tags suggestions={knownTags} />
+		</div>
 		<label class="full">
 			Properties &amp; effects
 			<span class="hint"
@@ -519,6 +531,12 @@
 		font-weight: 600;
 		color: #444;
 	}
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+	.field.wide,
 	label.wide {
 		grid-column: span 2;
 	}

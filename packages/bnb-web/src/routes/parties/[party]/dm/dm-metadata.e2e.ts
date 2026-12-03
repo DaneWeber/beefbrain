@@ -140,6 +140,56 @@ test.describe('editing the DM inventory', () => {
 		await expect(row.locator('.aura-type-cell')).toHaveText('psychokinesis');
 	});
 
+	test('tags, recategorizes and moves several selected items at once', async ({ page }) => {
+		await openInventoryTab(page, 'beefy-boys');
+		await rowFor(page, 'Runa Frostwhisper', 'Dagger').getByRole('checkbox').check();
+		await rowFor(page, 'Runa Frostwhisper', 'Throwing Axe').getByRole('checkbox').check();
+
+		const bar = page.getByRole('region', { name: 'Change selected items' });
+		await expect(bar).toContainText('2 items selected');
+
+		await bar.getByLabel('Add tag').fill('thrown');
+		await bar.getByRole('button', { name: 'Add', exact: true }).click();
+		await expect(page.getByText('Tagged 2 items "thrown".')).toBeVisible();
+		await expect(rowFor(page, 'Runa Frostwhisper', 'Dagger').locator('.tags-cell')).toHaveText(
+			'thrown'
+		);
+
+		await bar.getByLabel('Category').fill('sidearm');
+		await bar.getByRole('button', { name: 'Set' }).click();
+		await expect(page.getByText('Set category "sidearm" on 2 items.')).toBeVisible();
+
+		await bar.getByLabel('Move to', { exact: true }).selectOption({ label: 'Runa Frostwhisper' });
+		await bar.getByLabel('Move to location').selectOption('pack');
+		await bar.getByRole('button', { name: 'Move', exact: true }).click();
+		await expect(page.getByText('Moved 2 items to Runa Frostwhisper / pack.')).toBeVisible();
+		await expect(rowFor(page, 'Runa Frostwhisper', 'Dagger').locator('.location-cell')).toHaveText(
+			'pack'
+		);
+		await expect(bar).toHaveCount(0);
+
+		const yaml = await readFile(resolve(fixtureDir, 'runa-frostwhisper.bnb.yaml'), 'utf-8');
+		expect(yaml).toMatch(/pack:[\s\S]*- \[Dagger, 1, sidearm, 1 lb, 2 gp, \{[^}]*\}, \[thrown\]\]/);
+	});
+
+	test('suggests tags already used in any party', async ({ page }) => {
+		await openInventoryTab(page, 'beefy-boys');
+		await page.getByRole('button', { name: '+ Add item' }).click();
+		const editor = page.getByRole('form', { name: 'Add item' });
+		await expect(
+			editor.locator('datalist#editor-tags-suggestions option[value="light-armor"]')
+		).toHaveCount(1);
+
+		await editor.getByLabel(/^Tags/).fill('magic, ranged');
+		await editor.getByLabel(/^Tags/).blur();
+		await expect(editor.getByRole('button', { name: 'Remove tag magic' })).toBeVisible();
+		await expect(editor.getByRole('button', { name: 'Remove tag ranged' })).toBeVisible();
+		// A tag already chosen is no longer suggested.
+		await expect(
+			editor.locator('datalist#editor-tags-suggestions option[value="ranged"]')
+		).toHaveCount(0);
+	});
+
 	test('will not reuse an ID another item already has', async ({ page }) => {
 		await openInventoryTab(page, 'beefy-boys');
 		await rowFor(page, 'Runa Frostwhisper', 'Dagger')

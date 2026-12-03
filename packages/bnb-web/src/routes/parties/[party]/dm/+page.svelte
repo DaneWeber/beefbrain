@@ -529,6 +529,7 @@
 							auraStrength: String(template?.auraStrength ?? 'none'),
 							auraType: String(template?.auraType ?? 'universal')
 						})),
+						knownTags: data.knownTags,
 						metadataNextId: Number(dmMetadata.nextId) || 1,
 						metadataDescriptions: Object.fromEntries(
 							Object.entries(dmMetadata.items).map(([id, meta]) => [

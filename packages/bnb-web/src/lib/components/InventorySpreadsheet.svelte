@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import { base } from '$app/paths';
 	import { invalidateAll } from '$app/navigation';
 	import { downloadInventoryCSV } from '$lib/csvExport';
@@ -31,6 +32,8 @@
 			characters: EditorCharacter[];
 			/** The party's standard items, without usage counts (those come from the rows). */
 			templates: Omit<EditorTemplate, 'usedBy'>[];
+			/** Tags used on items in any party, to suggest. */
+			knownTags: string[];
 			/** DM metadata: its own ID counter and the notes it holds, by ID. */
 			metadataNextId: number;
 			metadataDescriptions: Record<number, string>;
@@ -78,6 +81,13 @@
 			...template,
 			usedBy: items.filter((item) => item.templateKey === template.key).length
 		}))
+	);
+
+	/** Tags to suggest: those used in any party plus any on these rows. */
+	const allTags = $derived(
+		Array.from(
+			new Set([...(editing?.knownTags ?? []), ...items.flatMap((item) => item.tags)])
+		).sort((a, b) => a.localeCompare(b))
 	);
 
 	async function openEditor(target: string) {
@@ -258,6 +268,186 @@
 		return { totalValue, totalWeight, totalQty, magicCount };
 	});
 
+	// ---- Selection, for changing several rows at once ----
+
+	/**
+	 * Selected rows by key, each with what the row was when selected. Keys are
+	 * positions, so after any save a key can name a different row; only rows
+	 * that still match stay selected.
+	 */
+	const selected = new SvelteMap<string, string>();
+	let lastToggled: string | null = null;
+	const rowSignature = (item: InventoryItem) => `${item.itemId}|${item.description}`;
+
+	$effect.pre(() => {
+		const byKey = new Map(items.map((item) => [item.key, rowSignature(item)]));
+		untrack(() => {
+			for (const [key, signature] of [...selected]) {
+				if (byKey.get(key) !== signature) selected.delete(key);
+			}
+		});
+	});
+
+	const selectedItems = $derived(items.filter((item) => selected.has(item.key)));
+
+	function setSelected(item: InventoryItem, on: boolean) {
+		if (on) selected.set(item.key, rowSignature(item));
+		else selected.delete(item.key);
+	}
+
+	/** Shift-click selects (or clears) everything shown between this row and the last one clicked. */
+	function checkboxClicked(event: MouseEvent, item: InventoryItem) {
+		const on = (event.currentTarget as HTMLInputElement).checked;
+		const from = lastToggled ? sortedItems.findIndex((row) => row.key === lastToggled) : -1;
+		const to = sortedItems.findIndex((row) => row.key === item.key);
+		if (event.shiftKey && from !== -1 && to !== -1) {
+			const [start, end] = from < to ? [from, to] : [to, from];
+			for (const row of sortedItems.slice(start, end + 1)) setSelected(row, on);
+		} else {
+			setSelected(item, on);
+		}
+		lastToggled = item.key;
+	}
+
+	const allShownSelected = $derived(
+		sortedItems.length > 0 && sortedItems.every((item) => selected.has(item.key))
+	);
+	const someShownSelected = $derived(sortedItems.some((item) => selected.has(item.key)));
+
+	function toggleAllShown() {
+		const on = !allShownSelected;
+		for (const item of sortedItems) setSelected(item, on);
+		lastToggled = null;
+	}
+
+	/** Select value meaning "type a new location". */
+	const NEW_LOCATION = '__new__';
+	let bulkSlug = $state('');
+	let bulkLocationChoice = $state('');
+	let bulkNewLocation = $state('');
+	let bulkCategory = $state('');
+	let bulkAddTag = $state('');
+	let bulkRemoveTag = $state('');
+	let bulkBusy = $state(false);
+
+	const bulkCharacter = $derived(
+		editing?.characters.find((c) => c.slug === bulkSlug) ?? editing?.characters[0]
+	);
+	const bulkLocationOptions = $derived(bulkCharacter?.locations ?? []);
+	const bulkShownLocation = $derived(
+		bulkLocationChoice === NEW_LOCATION || bulkLocationOptions.includes(bulkLocationChoice)
+			? bulkLocationChoice
+			: (bulkLocationOptions[0] ?? NEW_LOCATION)
+	);
+	const bulkLocation = $derived(
+		bulkShownLocation === NEW_LOCATION
+			? bulkNewLocation.trim().toLowerCase().replace(/\s+/g, '-')
+			: bulkShownLocation
+	);
+	/** Tags on at least one selected row, with how many carry each. */
+	const selectedTags = $derived.by(() => {
+		const counts = new Map<string, number>();
+		for (const item of selectedItems) {
+			for (const tag of item.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+		}
+		return [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
+	});
+	const shownRemoveTag = $derived(
+		selectedTags.some(([tag]) => tag === bulkRemoveTag)
+			? bulkRemoveTag
+			: (selectedTags[0]?.[0] ?? '')
+	);
+
+	const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+	async function applyBulk(
+		change: {
+			move?: { slug: string; location: string };
+			category?: string;
+			addTags?: string[];
+			removeTags?: string[];
+		},
+		describe: (changed: number) => string
+	) {
+		if (!editing || selectedItems.length === 0) return;
+		bulkBusy = true;
+		actionError = null;
+		statusMessage = null;
+		try {
+			const response = await fetch(`${base}/parties/${editing.party}/dm/inventory`, {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({
+					action: 'bulkUpdate',
+					refs: selectedItems.map((item) => ({
+						slug: item.slug,
+						location: item.location,
+						index: item.index,
+						id: item.itemId > 0 ? item.itemId : null,
+						name: item.description
+					})),
+					change
+				})
+			});
+			const body = await response.json();
+			if (!response.ok) {
+				actionError = body.error ?? 'Changing the selected items failed';
+				return;
+			}
+			// Moves renumber rows, so start the next change from a fresh selection.
+			if (body.moved > 0) selected.clear();
+			editorTarget = null;
+			await invalidateAll();
+			statusMessage = describe(body.changed);
+		} catch (caught) {
+			actionError = caught instanceof Error ? caught.message : String(caught);
+		} finally {
+			bulkBusy = false;
+		}
+	}
+
+	function bulkMove() {
+		if (!bulkCharacter) return;
+		if (!bulkLocation) {
+			actionError = 'Give the new location a name.';
+			return;
+		}
+		const to = `${bulkCharacter.name} / ${bulkLocation}`;
+		applyBulk({ move: { slug: bulkCharacter.slug, location: bulkLocation } }, (changed) =>
+			changed === 0 ? `Already in ${to}.` : `Moved ${plural(changed, 'item')} to ${to}.`
+		);
+	}
+
+	function bulkSetCategory() {
+		const category = bulkCategory.trim();
+		if (!category) return;
+		applyBulk({ category }, (changed) =>
+			changed === 0
+				? `Already in category "${category}".`
+				: `Set category "${category}" on ${plural(changed, 'item')}.`
+		);
+	}
+
+	function bulkTagAdd() {
+		const tag = bulkAddTag.trim();
+		if (!tag) return;
+		applyBulk({ addTags: [tag] }, (changed) => {
+			bulkAddTag = '';
+			return changed === 0
+				? `Every selected item already has "${tag}".`
+				: `Tagged ${plural(changed, 'item')} "${tag}".`;
+		});
+	}
+
+	function bulkTagRemove() {
+		const tag = shownRemoveTag;
+		if (!tag) return;
+		applyBulk(
+			{ removeTags: [tag] },
+			(changed) => `Removed "${tag}" from ${plural(changed, 'item')}.`
+		);
+	}
+
 	function handleSort(field: SortField) {
 		if (sortField === field) {
 			sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
@@ -309,6 +499,7 @@
 						{categories}
 						{idContext}
 						templates={editorTemplates}
+						knownTags={allTags}
 						item={editingItem}
 						onDone={(message) => closeEditor(message)}
 						onCancel={() => closeEditor()}
@@ -404,10 +595,133 @@
 		</div>
 	</div>
 
+	{#if editing && selectedItems.length > 0}
+		<div class="bulk-bar no-print" role="region" aria-label="Change selected items">
+			<div class="bulk-count">
+				<strong>{plural(selectedItems.length, 'item')} selected</strong>
+				<button type="button" class="link-btn" onclick={() => selected.clear()}>Clear</button>
+			</div>
+			<form
+				class="bulk-group"
+				onsubmit={(event) => {
+					event.preventDefault();
+					bulkMove();
+				}}
+			>
+				<label for="bulk-character">Move to</label>
+				<select
+					id="bulk-character"
+					value={bulkCharacter?.slug}
+					onchange={(event) => (bulkSlug = event.currentTarget.value)}
+				>
+					{#each editing.characters as character (character.slug)}
+						<option value={character.slug}>{character.name}</option>
+					{/each}
+				</select>
+				<select
+					aria-label="Move to location"
+					value={bulkShownLocation}
+					onchange={(event) => (bulkLocationChoice = event.currentTarget.value)}
+				>
+					{#each bulkLocationOptions as option (option)}
+						<option value={option}>{option}</option>
+					{/each}
+					<option value={NEW_LOCATION}>New location…</option>
+				</select>
+				{#if bulkShownLocation === NEW_LOCATION}
+					<input
+						aria-label="New location"
+						bind:value={bulkNewLocation}
+						placeholder="bag-of-holding"
+						size="14"
+					/>
+				{/if}
+				<button type="submit" disabled={bulkBusy}>Move</button>
+			</form>
+			<form
+				class="bulk-group"
+				onsubmit={(event) => {
+					event.preventDefault();
+					bulkSetCategory();
+				}}
+			>
+				<label for="bulk-category">Category</label>
+				<input
+					id="bulk-category"
+					bind:value={bulkCategory}
+					list="bulk-categories"
+					size="10"
+					autocomplete="off"
+				/>
+				<datalist id="bulk-categories">
+					{#each categories as option (option)}
+						<option value={option}></option>
+					{/each}
+				</datalist>
+				<button type="submit" disabled={bulkBusy || !bulkCategory.trim()}>Set</button>
+			</form>
+			<form
+				class="bulk-group"
+				onsubmit={(event) => {
+					event.preventDefault();
+					bulkTagAdd();
+				}}
+			>
+				<label for="bulk-add-tag">Add tag</label>
+				<input
+					id="bulk-add-tag"
+					bind:value={bulkAddTag}
+					list="bulk-tags"
+					size="12"
+					autocomplete="off"
+				/>
+				<datalist id="bulk-tags">
+					{#each allTags as tag (tag)}
+						<option value={tag}></option>
+					{/each}
+				</datalist>
+				<button type="submit" disabled={bulkBusy || !bulkAddTag.trim()}>Add</button>
+			</form>
+			<form
+				class="bulk-group"
+				onsubmit={(event) => {
+					event.preventDefault();
+					bulkTagRemove();
+				}}
+			>
+				<label for="bulk-remove-tag">Remove tag</label>
+				<select
+					id="bulk-remove-tag"
+					value={shownRemoveTag}
+					onchange={(event) => (bulkRemoveTag = event.currentTarget.value)}
+					disabled={selectedTags.length === 0}
+				>
+					{#each selectedTags as [tag, count] (tag)}
+						<option value={tag}>{tag} ({count})</option>
+					{:else}
+						<option value="">no tags</option>
+					{/each}
+				</select>
+				<button type="submit" disabled={bulkBusy || !shownRemoveTag}>Remove</button>
+			</form>
+		</div>
+	{/if}
+
 	<div class="table-container">
 		<table class="inventory-table">
 			<thead>
 				<tr>
+					{#if editing}
+						<th class="select-cell no-print">
+							<input
+								type="checkbox"
+								checked={allShownSelected}
+								indeterminate={someShownSelected && !allShownSelected}
+								onchange={toggleAllShown}
+								aria-label="Select all shown items"
+							/>
+						</th>
+					{/if}
 					<th onclick={() => handleSort('itemId')}>Item ID {getSortIndicator('itemId')}</th>
 					<th onclick={() => handleSort('pcName')}>PC {getSortIndicator('pcName')}</th>
 					<th onclick={() => handleSort('location')}>Location {getSortIndicator('location')}</th>
@@ -438,12 +752,23 @@
 					<tr
 						class:magic={item.tags.includes('magic')}
 						class:editing={item.key === editorTarget}
+						class:selected={selected.has(item.key)}
 						class:clickable={!!editing}
 						onclick={(event) => rowClicked(event, item.key)}
 						onkeydown={(event) => rowKeydown(event, item.key)}
 						tabindex={editing ? 0 : undefined}
 						aria-label={editing ? `Edit ${item.description} (${item.pcName})` : undefined}
 					>
+						{#if editing}
+							<td class="select-cell no-print">
+								<input
+									type="checkbox"
+									checked={selected.has(item.key)}
+									onclick={(event) => checkboxClicked(event, item)}
+									aria-label={`Select ${item.description} (${item.pcName})`}
+								/>
+							</td>
+						{/if}
 						<td class="id-cell">
 							{#if item.itemId > 0}
 								{item.itemId}
@@ -480,7 +805,7 @@
 					</tr>
 					{#if editing && item.key === editorTarget}
 						<tr class="editor-row no-print">
-							<td colspan="15">{@render editor()}</td>
+							<td colspan="16">{@render editor()}</td>
 						</tr>
 					{/if}
 				{/each}
@@ -572,6 +897,77 @@
 	.row-edit-btn:hover {
 		border-color: #1a5490;
 		color: #1a5490;
+	}
+	.select-cell {
+		width: 1.5rem;
+		text-align: center;
+		cursor: default;
+	}
+	.select-cell input {
+		cursor: pointer;
+	}
+	.inventory-table tbody tr.selected,
+	.inventory-table tbody tr.selected:hover {
+		background: #fff8d6;
+	}
+	.bulk-bar {
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1.25rem;
+		background: #eef4fb;
+		border: 1px solid #1a5490;
+		border-radius: 4px;
+		padding: 0.6rem 0.8rem;
+		font-size: 0.85rem;
+	}
+	.bulk-count {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+	.bulk-group {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin: 0;
+	}
+	.bulk-group label {
+		font-weight: 600;
+		color: #333;
+	}
+	.bulk-group input,
+	.bulk-group select {
+		font: inherit;
+		padding: 0.25rem 0.4rem;
+		border: 1px solid #bbb;
+		border-radius: 3px;
+		background: white;
+	}
+	.bulk-group button {
+		padding: 0.25rem 0.7rem;
+		border: 1px solid #1a5490;
+		background: #1a5490;
+		color: white;
+		border-radius: 3px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.bulk-group button:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+	.link-btn {
+		border: none;
+		background: none;
+		color: #1a5490;
+		text-decoration: underline;
+		cursor: pointer;
+		padding: 0;
+		font: inherit;
 	}
 	.inventory-table tbody tr.editing {
 		outline: 2px solid #1a5490;
