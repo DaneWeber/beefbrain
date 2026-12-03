@@ -98,7 +98,7 @@ character:
   special:
     feats:
       - [Acrobatic, level: 1, [{jump: 2, tumble: 2}]]
-      - [Improved Initiative, human: 1, [combat.initiative, 4]]
+      - [Improved Initiative, human: 1, [[combat.initiative, improved-initiative: 4]]]
       - [Exotic Weapon Proficiency (Bastard Sword), fighter: 1]
       - [Power Attack, fighter: 2]
       - [Cleave, level: 3]
@@ -106,7 +106,7 @@ character:
       - [Weapon Focus (Bastard Sword), fighter: 6, [combat.attack.melee.bastard-sword, atk: 1]]
       - [Weapon Specialization (Bastard Sword), level: 6, [combat.attack.melee.bastard-sword, dmg: 2]]
       - [Leap Attack, fighter: 8]
-      - [Shield Ward, level: 9, [combat.defense.touch-ac, shield-ward: shield]]
+      - [Shield Ward, level: 9, [[combat.defense.touch-ac, shield-ward: 4]]]
       - [Power Critical, fighter: 10, [confirm-crit: 4]]
       - [Improved Grapple, level: 12]
       - [Improved Critical (Bastard Sword), fighter: 12, [combat.attack.melee.bastard-sword, crit-range: x2]]

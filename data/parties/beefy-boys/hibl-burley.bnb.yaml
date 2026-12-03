@@ -88,8 +88,8 @@ character:
     use-rope: [4, dex: 4]
   special:
     feats:
-      - [Improved Initiative, level: 1, [combat.initiative, 4]]
-      - [Improved Toughness, level: 3, [hp-per-hd: 1]]
+      - [Improved Initiative, level: 1, [[combat.initiative, improved-initiative: 4]]]
+      - [Improved Toughness, level: 3, [[levels.max-hp, improved-toughness: 13], +1 HP per Hit Die]]
       - [Still Spell, level: 6, [metamagic, +1 spell level]]
     racial:
       - +2 Dexterity, -2 Constitution

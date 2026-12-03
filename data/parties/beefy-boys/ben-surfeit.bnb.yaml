@@ -41,6 +41,7 @@ character:
       fortitude: [11, {dragon: 7, con: 4}]
       reflex: [12, {dragon: 7, dex: 5}]
       will: [10, {dragon: 7, wis: 3}]
+      force-resistant: [+4 vs. force effects]
     attack:
       bab: [10, dragon: 10]
       melee:
@@ -57,6 +58,8 @@ character:
       ac: [26, {base: 10, armor: 1, natural: 10, dex: 5}]
       touch-ac: [15, {base: 10, dex: 5}]
       flat-footed-ac: [21, {base: 10, armor: 1, natural: 10}]
+      fire-resistance: 15
+      immunities: Sleep, Paralysis, Poison
     special-attacks:
       line-of-force:
         - 4d8
@@ -125,9 +128,8 @@ character:
       - Darkvision 120 ft
       - Planar Travel
       - Fire Resistance 15
-      - Force Resistant (+4 saves vs force effects)
+      - [Force Resistant (+4 saves vs force effects), [[combat.saves.force-resistant, +4 vs. force effects]]]
       - Line of Force (can be non-lethal)
-      - DR 5/magic
     proficiencies:
       - club, crossbow (light or heavy), dagger, handaxe, javelin, kama, nunchaku, quarterstaff, sai, shuriken, siangham, and sling
     senses: [Blindsense 60ft, Darkvision 120ft, "Keen Senses (2x normal illumination, 4x shadowy)"]
@@ -153,9 +155,9 @@ character:
       - [Everburning Candle, 1, gear, 1 lb, 48, [magic]]
       - [Turkey bone, 1, gear, 0.1 lbs, 49]
       - [Cloak of Charisma +2, 1, gear, 0 lbs, 50, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
-      - [Sling Ammo Adamantine, 5, supplies, 0.5 lbs, 51, [adamantine]]
-      - [Sling Ammo Silvered, 18, supplies, 0.5 lbs, 52, [silver]]
-      - [Sling Ammo Cold Iron, 58, supplies, 0.5 lbs, 53, [cold-iron]]
+      - [Sling Ammo Adamantine, 5, ammo, 0.5 lbs, 51, [adamantine]]
+      - [Sling Ammo Silvered, 18, ammo, 0.5 lbs, 52, [silver]]
+      - [Sling Ammo Cold Iron, 58, ammo, 0.5 lbs, 53, [cold-iron]]
       - [Potion Barkskin, 1, potion, 0.1 lbs, 54]
       - [Potion Fly, 5, potion, 0.1 lbs, 55]
       - [Potion Blur, 3, potion, 0.1 lbs, 56]

@@ -99,7 +99,7 @@ character:
     feats:
       - [Empower Spell, level: 1]
       - [Spell Focus (Enchantment), level: 3]
-      - [Improved Initiative, wizard: 5, [combat.initiative, 4]]
+      - [Improved Initiative, wizard: 5, [[combat.initiative, improved-initiative: 4]]]
       - [Silent Spell, level: 6]
       - [Spell Penetration, level: 9, [caster-level-sr-check, 2]]
       - [Greater Spell Penetration, wizard: 10, [caster-level-sr-check, 2]]

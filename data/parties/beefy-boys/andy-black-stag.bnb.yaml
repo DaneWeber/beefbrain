@@ -37,12 +37,11 @@ character:
       full-bab: +12/+7/+2
       melee:
         _: [17, {bab: 12, str: 5}]
-        sickle-1-solo: [20, 1d6+6, x2, {_: 17, enhancement: 1, weapon-focus: 1, weapon-finesse: 1}, {str: 5, enhancement: 1}, [sickle]]
-        sickle-1-two-weapon: [18, 1d6+6, x2, {_: 17, enhancement: 1, weapon-focus: 1, weapon-finesse: 1, two-weapon: -2}, {str: 5, enhancement: 1}, [sickle, two-weapon]]
+        sickle: [20, 1d6+6, x2, {_: 17, enhancement: 1, weapon-focus: 1, weapon-finesse: 1}, {str: 5, enhancement: 1}, [sickle]]
         horned-helm-1: [14, 1d8+5, x2, {_: 17, enhancement: 1, secondary: -4}, str: 5, [helm, natural]]
         dagger-stab: [18, 1d4+5, 19-20/x2, {_: 17, weapon-finesse: 1}, str: 5, [dagger]]
       ranged:
-        _: [18, {bab: 12, dex: 6}]
+        _: [18, {bab: 12, dex: 6, note: "Point Blank Shot: +1 attack and damage within 30ft"}]
         bow-of-the-wintermoon: [19, 1d8+6, x3, {_: 18, enhancement: 1}, {str: 5, enhancement: 1}, [longbow, composite, 110ft]]
         dagger-throw: [18, 1d4+5, 19-20/x2, _: 18, str: 5, [dagger, 10ft/50ft]]
       grapple: [21, {bab: 12, str: 5, improved-grapple: 4}]
@@ -109,29 +108,28 @@ character:
     use-rope: [6, dex: 6]
   special:
     feats:
-      - [Lightning Reflexes, level: 1, [combat.saves.reflex, 2]]
+      - [Lightning Reflexes, level: 1, [[combat.saves.reflex, lightning-reflexes: 2]]]
       - [Weapon Finesse, human: 1]
-      - [Point Blank Shot, level: 3, [combat.ranged._conditional, +1 attack and damage within 30ft]]
+      - [Point Blank Shot, level: 3, [[combat.attack.ranged._, "Point Blank Shot: +1 attack and damage within 30ft"]]]
       - [Improved Unarmed Strike, fighter: 1, no AoO on unarmed attacks]
-      - [Weapon Focus (Sickle), fighter: 2, [combat.attack.melee.sickle, atk: 1]]
-      - [Improved Grapple, level: 6, [combat.attack.grapple, 4]]
-      - [Two-Weapon Defense, level: 9, [combat.defense.ac, shield: 1]]
+      - [Weapon Focus (Sickle), fighter: 2, [["combat.attack.melee.sickle[0]", weapon-focus: 1]]]
+      - [Improved Grapple, level: 6, [[combat.attack.grapple, improved-grapple: 4]]]
+      - [Two-Weapon Defense, level: 9, [[combat.defense.ac, shield: 1]]]
       - [Greater Two-Weapon Fighting, level: 12]
-    class-abilities:
-      ranger:
-        - Track
-        - [Spiritual Connection, [spell-like-abilities.ranger.speak-with-animals-or-plants, [3/day, Spiritual Connection as per spells]]]
-        - "Favored Enemy: Humans, Giants (+4 bonus to Bluff, Listen, Sense Motive, Spot, Survival, and weapon damage)"
-        - Two-Weapon Fighting (combat style)
-        - Endurance
-        - Distracting Attack
-        - Improved Two-Weapon Fighting (combat style)
-      rogue:
-        - Trap-finding
-        - Sneak Attack +2d6
-        - Evasion
-        - Trap Sense +1
-        - Disruptive Attack
+    ranger:
+      - Track
+      - [Spiritual Connection, [[spell-like-abilities.ranger.speak-with-animals-or-plants, [3/day, Spiritual Connection as per spells]]]]
+      - "Favored Enemy: Humans, Giants (+4 bonus to Bluff, Listen, Sense Motive, Spot, Survival, and weapon damage)"
+      - Two-Weapon Fighting (combat style)
+      - Endurance
+      - Distracting Attack
+      - Improved Two-Weapon Fighting (combat style)
+    rogue:
+      - Trap-finding
+      - Sneak Attack +2d6
+      - Evasion
+      - Trap Sense +1
+      - Disruptive Attack
     racial:
       - Darkvision 60'
       - "Dazzled in Sunlight: -1 attack, Spot, Search"

@@ -99,7 +99,7 @@ character:
       - [Mobility, level: 3, [+4 AC on AoOs]]
       - [Combat Expertise, level: 6]
       - [Multiattack, level: 9, [secondary attacks at -2 instead of -5]]
-      - [Iron Will, were-rat: bonus, [combat.saves.will, 2]]
+      - [Iron Will, were-rat: bonus, [[combat.saves.will, iron-will: 2]]]
       - [Alertness, were-rat: bonus, [{listen: 2, spot: 2}]]
       - [Weapon Finesse, were-rat: bonus, [use-dex-for-melee]]
     racial:
