@@ -93,6 +93,8 @@ bnb latex --list-templates          # List built-in sheet templates
 
 `make pdfs` builds every character in `data/parties/` with each template into `out/pdfs/`.
 
+`make packets` makes one `<character>-packet.pdf` each: the detailed sheet, then the spell prep/cast tracker and spellbook from [dnd354ever](https://github.com/DaneWeber/dnd354ever)'s `bnb-spellbook` (fetched with `pnpm dlx` from its `spellbook-cli` branch; needs `qpdf` and Chrome/Chromium; non-casters get the sheet only).
+
 **Dependencies**: `bnb-core`, `bnb-latex`
 
 **Testing**: Vitest (`src/index.test.ts`)

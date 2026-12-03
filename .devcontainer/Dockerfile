@@ -18,6 +18,7 @@ RUN apt-get update \
 	&& apt-get install -y --no-install-recommends \
 		curl \
 		fontconfig \
+		qpdf \
 		fonts-noto-color-emoji \
 		texlive-latex-base \
 		texlive-latex-recommended \
