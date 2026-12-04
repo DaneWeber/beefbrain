@@ -1,2 +1,5 @@
 dist
 coverage
+
+# Character sheets use the project's own compact YAML layout (one flow-style row per item)
+*.bnb.yaml

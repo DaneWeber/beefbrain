@@ -1,6 +1,5 @@
-import { readFileSync } from 'fs'
-import { resolve } from 'path'
 import { describe, expect, it } from 'vitest'
+import { readFixture } from './testFixtures'
 import { renderLatex } from './renderLatex'
 import {
   buildStatBlockDefense,
@@ -11,16 +10,10 @@ import {
 } from './statBlock'
 import { summarizeSpellcasting } from './spellSummary'
 
-const PARTY = resolve(__dirname, '../../../data/parties')
-
-function readSheet(path: string): string {
-  return readFileSync(resolve(PARTY, path), 'utf-8')
-}
-
 // The template's lines, one entry each.
-function render(path: string): string {
+function render(name: string): string {
   return renderLatex({
-    yaml: readSheet(path),
+    yaml: readFixture(name),
     templateKey: 'dnd35-stat-block',
   }).latex
 }
@@ -69,7 +62,7 @@ character:
 
 describe('dnd35-stat-block', () => {
   it('prints Black Stag as a stat block, section by section', () => {
-    const latex = render('beefy-boys/andy-black-stag.bnb.yaml')
+    const latex = render('andy-black-stag')
     expect(latex).toContain('\\sbname{ Black Stag }{ Andy O }')
     expect(latex).toContain(
       '\\sbidentity{Male Orc Ranger 6/Fighter 3/Rogue 4}\n\\sbidentity{CG Medium}',

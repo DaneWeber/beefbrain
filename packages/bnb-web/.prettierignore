@@ -10,3 +10,6 @@ bun.lockb
 
 # Character sheets use the project's own compact YAML layout (one flow-style row per item)
 *.bnb.yaml
+
+# Test fixtures are frozen copies of campaign data, kept byte-for-byte in its own layout
+/tests/fixtures/

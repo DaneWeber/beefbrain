@@ -1,6 +1,5 @@
-import { readFileSync } from 'fs'
-import { resolve } from 'path'
 import { describe, expect, it } from 'vitest'
+import { readFixture } from './testFixtures'
 import { renderLatex } from './renderLatex'
 import {
   buildQuickDefenseNotes,
@@ -16,13 +15,7 @@ import {
 } from './quickSheet'
 import { summarizeSpellcasting } from './spellSummary'
 
-const ANDY = readFileSync(
-  resolve(
-    __dirname,
-    '../../../data/parties/beefy-boys/andy-black-stag.bnb.yaml',
-  ),
-  'utf-8',
-)
+const ANDY = readFixture('andy-black-stag')
 
 describe('dnd35-quick-reference', () => {
   const { latex } = renderLatex({

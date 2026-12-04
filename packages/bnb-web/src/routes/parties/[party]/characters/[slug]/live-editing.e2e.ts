@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 const party = 'beefy-boys';
 const slug = 'ryan-landorf';
-const sourceYamlPath = resolve(process.cwd(), '../../data/parties', party, `${slug}.bnb.yaml`);
+const sourceYamlPath = resolve(process.cwd(), 'tests/fixtures/parties', party, `${slug}.bnb.yaml`);
 const testYamlPath = resolve(process.cwd(), '.playwright-data/parties', party, `${slug}.bnb.yaml`);
 
 test.beforeEach(async () => {

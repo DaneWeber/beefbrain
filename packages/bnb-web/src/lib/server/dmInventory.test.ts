@@ -16,19 +16,13 @@ import {
 import { emptyItemMetadata, type DMMetadata, type ItemMetadata } from './dmMetadata';
 import { itemEditLines, splitItem } from 'bnb-core/items';
 
-const SOURCE_PARTY = join(
-	fileURLToPath(new URL('.', import.meta.url)),
-	'../../../../../data/parties/beefy-boys'
+// Frozen copies, so editing the real campaign data cannot break these tests.
+// Runa's rows still carry prices where the ID belongs; Landorf's all carry IDs.
+const SOURCE_PARTY = fileURLToPath(
+	new URL('../../../tests/fixtures/parties/beefy-boys', import.meta.url)
 );
-// Runa's fixture is frozen from before IDs were assigned: her rows still carry
-// prices where the ID belongs. Landorf's live rows all carry IDs.
-const FIXTURES = fileURLToPath(new URL('../../../tests/fixtures', import.meta.url));
 const PARTY = 'test-party';
 const FILES = ['ryan-landorf.bnb.yaml', 'runa-frostwhisper.bnb.yaml'];
-const SOURCES: Record<string, string> = {
-	'ryan-landorf.bnb.yaml': SOURCE_PARTY,
-	'runa-frostwhisper.bnb.yaml': FIXTURES
-};
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = Record<string, any>;
@@ -91,7 +85,7 @@ describe.sequential('DM inventory editing', () => {
 		// Fresh copies each time, so the repository's YAML is never rewritten.
 		await rm(partyRoot, { recursive: true, force: true });
 		await mkdir(join(partyRoot, 'dm'), { recursive: true });
-		for (const file of FILES) await copyFile(join(SOURCES[file], file), join(partyRoot, file));
+		for (const file of FILES) await copyFile(join(SOURCE_PARTY, file), join(partyRoot, file));
 		await copyFile(
 			join(SOURCE_PARTY, 'dm', 'item-metadata.yaml'),
 			join(partyRoot, 'dm', 'item-metadata.yaml')

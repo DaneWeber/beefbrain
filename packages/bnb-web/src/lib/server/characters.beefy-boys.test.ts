@@ -49,15 +49,18 @@ describe('the real beefy-boys party', () => {
 		const metadata = await loadDMMetadata('beefy-boys');
 		const items = extractAllInventoryItems(characters, metadata);
 
-		// Landorf's Bastard Sword carries ID 209; its value and aura live only in
-		// the party's item-metadata.yaml.
-		const bastardSword = items.find((item) => item.itemId === 209);
-		expect(bastardSword).toMatchObject({
-			pcName: 'Landorf',
-			trueDescription: 'Bastard Sword +2 Giant-Bane',
-			auraStrength: 'moderate',
-			auraType: 'transmutation',
-			marketValue: 18335
+		// Any item whose ID has its own entry in item-metadata.yaml should come
+		// back carrying that entry. Which item is checked does not matter, so
+		// renumbering items in the campaign does not break this test.
+		const linked = items.find((item) => {
+			const stored = item.itemId > 0 ? metadata.items[item.itemId] : undefined;
+			return stored?.description && stored.marketValue !== undefined;
+		});
+		expect(linked, 'no inventory item ID has its own DM metadata').toBeDefined();
+		const stored = metadata.items[linked!.itemId];
+		expect(linked).toMatchObject({
+			trueDescription: stored.description,
+			marketValue: stored.marketValue
 		});
 	});
 

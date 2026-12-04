@@ -1,0 +1,123 @@
+---
+character:
+  description:
+    name: Voidan
+    race: Storm Giant
+    alignment: CG
+    size: H
+    sex: M
+    height: 22' 0"
+    weight: 20,000 lbs
+    eyes: Indigo
+    hair: Black
+    complexion: Violet
+  abilities:
+    strength: [39, str: 14]
+    dexterity: [14, dex: 2]
+    constitution: [23, con: 6]
+    intelligence: [16, int: 3]
+    wisdom: [20, wis: 5]
+    charisma: [15, cha: 2]
+  levels:
+    xp: 0
+    hd: [19, d8: 19]
+    hp: [199, {max-hp: 199, damage: 0}]
+    max-hp: [199, {con: 114, rolls: 85}]
+    giant-hd: [19, hp: [4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4], {hd: 8, bab: average, fort: good, ref: poor, will: poor}]
+  combat:
+    initiative: [2, dex: 2]
+    saves:
+      fortitude: [17, {giant-hd: 11, con: 6}]
+      reflex: [8, {giant-hd: 6, dex: 2}]
+      will: [13, {giant-hd: 6, wis: 5, iron-will: 2}]
+    attack:
+      bab: [14, giant-hd: 14]
+      melee:
+        _: [26, {bab: 14, str: 14, size-huge: -2}]
+        greatsword: [26, 4d6+21, 19-20/x2, _: 26, {str: 14, two-handed: 7}, {}, [greatsword]]
+      ranged:
+        _: [14, {bab: 14, dex: 2, size-huge: -2}]
+      grapple: [36, {bab: 14, str: 14, size-huge: 8}]
+      options:
+        awesome-blow: ["standard action, -4 melee attack: a hit on a smaller foe knocks it 10ft and prone unless it makes a Reflex save (DC = damage)"]
+        cleave: ["drop a foe: extra melee attack on an adjacent foe (1/round)"]
+        combat-reflexes: [3 attacks of opportunity per round; can make them while flat-footed]
+        improved-bull-rush: [no attack of opportunity; +4 on the Strength check]
+        improved-sunder: [no attack of opportunity; +4 on the attack roll]
+        power-attack: [trade up to -14 melee attack for +14 damage (+28 two-handed)]
+    defense:
+      ac: [27, {base: 10, dex: 2, size-huge: -2, natural: 12, breastplate: 5}]
+      touch-ac: [10, {base: 10, dex: 2, size-huge: -2}]
+      flat-footed-ac: [25, {base: 10, size-huge: -2, natural: 12, breastplate: 5}]
+      max-dex: [3, breastplate: 3]
+  movement:
+    speed: [35, {base: 50, breastplate: -15}]
+    run: [140, base: x4]
+    swim: [30, {base: 40, breastplate: -10}]
+  spell-like-abilities:
+    storm-giant:
+      _: {cl: 20, save: cha}
+      call-lightning: [1/day, dc: [15, {base: 13, cha: 2}]]
+      chain-lightning: [1/day, dc: [18, {base: 16, cha: 2}]]
+      control-weather: [2/day]
+      levitate: [2/day]
+  special:
+    qualities:
+      - Freedom of Movement (Su)
+      - Immunity to Electricity
+      - Low-Light Vision
+      - Rock Catching (Ex)
+      - Water Breathing (Ex)
+    senses: [Low-light Vision]
+    languages:
+      - Common
+      - Giant
+    feats:
+      - [Awesome Blow, {}, [[combat.attack.options.awesome-blow, "standard action, -4 melee attack: a hit on a smaller foe knocks it 10ft and prone unless it makes a Reflex save (DC = damage)"]]]
+      - [Cleave, {}, [[combat.attack.options.cleave, "drop a foe: extra melee attack on an adjacent foe (1/round)"]]]
+      - [Combat Reflexes, {}, [[combat.attack.options.combat-reflexes, 3 attacks of opportunity per round; can make them while flat-footed]]]
+      - [Improved Bull Rush, {}, [[combat.attack.options.improved-bull-rush, no attack of opportunity; +4 on the Strength check]]]
+      - [Improved Sunder, {}, [[combat.attack.options.improved-sunder, no attack of opportunity; +4 on the attack roll]]]
+      - [Iron Will, {}, [[combat.saves.will, iron-will: 2]]]
+      - [Power Attack, {}, [[combat.attack.options.power-attack, trade up to -14 melee attack for +14 damage (+28 two-handed)]]]
+    storm-giant:
+      - [Enhanced Swimming, [[skills.swim, "+8 for special actions/avoid hazards, can always take 10, swim 'run', ignore weight penalties"]]]
+  skills:
+    _acp: [-4, breastplate: -4]
+    appraise: [3, int: 3]
+    balance: [-2, {dex: 2, acp: -4}]
+    bluff: [2, cha: 2]
+    climb: [16, {str: 14, ranks: 6, acp: -4}]
+    concentration: [26, {con: 6, ranks: 20}]
+    craft: [3, int: 3]
+    decipher-script: [.nan, {int: 3, not-trained: .nan}]
+    diplomacy: [4, {cha: 2, synergy-sense-motive: 2}]
+    disable-device: [.nan, {int: 3, not-trained: .nan}]
+    disguise: [2, cha: 2]
+    escape-artist: [-2, {dex: 2, acp: -4}]
+    forgery: [3, int: 3]
+    gather-information: [2, cha: 2]
+    handle-animal: [.nan, {cha: 2, not-trained: .nan}]
+    heal: [5, wis: 5]
+    hide: [-2, {dex: 2, acp: -4}]
+    intimidate: [12, {cha: 2, ranks: 10}]
+    jump: [20, {str: 14, ranks: 10, acp: -4}]
+    knowledge: [.nan, {int: 3, not-trained: .nan}]
+    listen: [15, {wis: 5, ranks: 10}]
+    move-silently: [-2, {dex: 2, acp: -4}]
+    open-lock: [.nan, {dex: 2, not-trained: .nan}]
+    perform: [2, cha: 2]
+    perform-sing: [12, {cha: 2, ranks: 10}]
+    profession-fisherman: [15, {wis: 5, ranks: 10}]
+    ride: [2, dex: 2]
+    search: [3, int: 3]
+    sense-motive: [15, {wis: 5, ranks: 10}]
+    sleight-of-hand: [.nan, {dex: 2, acp: -4, not-trained: .nan}]
+    speak-language: [.nan, not-trained: .nan]
+    spellcraft: [.nan, {int: 3, not-trained: .nan}]
+    spot: [25, {wis: 5, ranks: 20}]
+    survival: [5, wis: 5]
+    swim: [10, {str: 14, ranks: 4, acp: -8}, ["+8 for special actions/avoid hazards, can always take 10, swim 'run', ignore weight penalties"]]
+    tumble: [.nan, {dex: 2, acp: -4, not-trained: .nan, synergy-jump: 2}]
+    use-magic-device: [.nan, {cha: 2, not-trained: .nan}]
+    use-rope: [2, dex: 2]

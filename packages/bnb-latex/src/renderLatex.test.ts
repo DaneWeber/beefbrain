@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { describe, expect, it } from 'vitest'
+import { readFixture } from './testFixtures'
 import { renderLatex } from './renderLatex'
 import { LatexGenerationError } from './errors'
 import { BNB_LATEX_VERSION } from './version'
@@ -69,26 +70,14 @@ describe('renderLatex', () => {
 
   it('leaves out the ACP row for a character with no penalty', () => {
     const { latex } = renderLatex({
-      yaml: readFileSync(
-        resolve(
-          __dirname,
-          '../../../data/parties/beefy-boys/andy-black-stag.bnb.yaml',
-        ),
-        'utf-8',
-      ),
+      yaml: readFixture('andy-black-stag'),
     })
     expect(latex).toContain('\\skillrow{gem-stone}{Appraise}')
     expect(latex).not.toContain('{ACP}')
   })
 
   it('drops the w/o AC Penalty column for a character with no penalty', () => {
-    const surfeit = readFileSync(
-      resolve(
-        __dirname,
-        '../../../data/parties/beefy-boys/ben-surfeit.bnb.yaml',
-      ),
-      'utf-8',
-    )
+    const surfeit = readFixture('ben-surfeit')
     expect(renderLatex({ yaml: surfeit }).latex).toMatch(
       /^\\skillstablenoacp$/m,
     )
@@ -121,13 +110,7 @@ character:
     const switchFor = (yaml: string) =>
       renderLatex({ yaml, templateContent: '{{{spells.pageSwitch}}}' }).latex
     expect(switchFor(VALID_YAML)).toBe('\\sheetspellsfalse')
-    const andy = readFileSync(
-      resolve(
-        __dirname,
-        '../../../data/parties/beefy-boys/andy-black-stag.bnb.yaml',
-      ),
-      'utf-8',
-    )
+    const andy = readFixture('andy-black-stag')
     expect(switchFor(andy)).toBe('\\sheetspellstrue')
   })
 
@@ -553,8 +536,8 @@ character:
           ['t-shirt', 'Torso'],
           ['mechanical-arm', 'Arms'],
           ['gloves', 'Hands'],
-          ['ring', 'Left Ring'],
-          ['ring', 'Right Ring'],
+          ['ring', 'L Ring'],
+          ['ring', 'R Ring'],
           ['scarf', 'Waist'],
           ['hiking-boot', 'Feet'],
         ].map(([icon, slot]) => `\\slotrow{${icon}}{${slot}`),

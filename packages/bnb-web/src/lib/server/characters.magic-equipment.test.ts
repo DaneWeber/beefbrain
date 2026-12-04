@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 import * as yaml from 'js-yaml';
 import { moveCharacterMagicItem, saveCharacterMagicItem } from './characters';
 
-const SOURCE_YAML = join(
-	fileURLToPath(new URL('.', import.meta.url)),
-	'../../../../../data/parties/beefy-boys/andy-black-stag.bnb.yaml'
+// A frozen copy, so editing the real campaign data cannot break these tests.
+// It is outside tests/fixtures/parties so the e2e party does not gain a character.
+const SOURCE_YAML = fileURLToPath(
+	new URL('../../../tests/fixtures/andy-black-stag.bnb.yaml', import.meta.url)
 );
 
 const PARTY = 'test-party';

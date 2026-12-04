@@ -96,13 +96,13 @@ test('does not apply one party metadata to another', async ({ page }) => {
 test.describe('editing the DM inventory', () => {
 	// These tests only write Runa's file and the metadata: live-editing.e2e.ts
 	// rewrites Landorf's fixture from another worker at the same time.
-	// Runa's copy is frozen from before IDs were assigned, so her rows still carry prices.
-	const sourceDir = resolve(process.cwd(), '../../data/parties/beefy-boys');
+	// Runa's rows still carry prices where the ID belongs.
+	const sourceDir = resolve(process.cwd(), 'tests/fixtures/parties/beefy-boys');
 	const fixtureDir = resolve(process.cwd(), '.playwright-data/parties/beefy-boys');
 
 	test.beforeEach(async () => {
 		await copyFile(
-			resolve(process.cwd(), 'tests/fixtures/runa-frostwhisper.bnb.yaml'),
+			resolve(sourceDir, 'runa-frostwhisper.bnb.yaml'),
 			resolve(fixtureDir, 'runa-frostwhisper.bnb.yaml')
 		);
 		await copyFile(
