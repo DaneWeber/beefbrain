@@ -46,7 +46,7 @@ character:
   movement:
     speed: [15, {base: 20, medium-load: -5}]
     run: [60, base: x4]
-    load: [26.6 lbs, {equipped: 9.6 lbs, pack: 17 lbs}]
+    load: [29.5 lbs, {equipped: 12.5 lbs, pack: 17 lbs}]
     capacity: {light: 25 lbs, medium: 50 lbs, heavy: 75 lbs, lift: 150 lbs, drag: 375 lbs}
   skills:
     _points: [87, {wizard: 75, first-level: 12}]
@@ -139,21 +139,20 @@ character:
       _total: 3471.8 gp
       coins: [3471.8 gp, 69.58 lbs, bag-of-holding, {pp: 0, gp: 3471, sp: 8, cp: 0}, 0.02 lbs]
     equipped:
-      - [Clothes Artisan Outfit, 1, clothing, 1 lb, 79]
+      - [Clothes Artisan Outfit, 1, clothing, 4 lbs, 79]
       - [Cloak of Resistance +2, 1, gear, 1 lb, 80, saves-resistance: 2, [magic, shoulders-slot]]
       - [Metamagic Rod of Empower lesser (level 1-3), 1, gear, 5 lbs, 81, [magic]]
-      - [Ring of Protection +2, 1, gear, 0.01 lbs, 82, deflection: 2, [magic, right-ring-slot]]
-      - [Ring of Mind Shielding, 1, gear, 0.01 lbs, 83, [magic, left-ring-slot]]
+      - [Ring of Protection +2, 1, gear, 0.1 lbs, 82, deflection: 2, [magic, right-ring-slot]]
+      - [Ring of Mind Shielding, 1, gear, 0.1 lbs, 83, [magic, left-ring-slot]]
       - [Wand Magic Missile 9th level (48/50 charges), 1, wand, 0.1 lbs, 84, [magic]]
       - [Wand Bull's Strength 3rd level (50/50), 1, wand, 0.1 lbs, 85, [magic]]
       - [Spell Component Pouch, 1, gear, 2 lbs, 86]
       - [Sling, 1, weapon, 0.1 lbs, 87, {damage: 1d3, crit: x2, range: 50ft}]
-      - [Spells copied into spellbook, 1, gear, 0 lbs, 89]
       - [Wand of Detect Secret Doors (30 charges), 1, wand, 0.1 lbs, 332, [magic]]
       - [Wand of True Strike (5 charges), 1, wand, 0.1 lbs, 333, [magic]]
       - [Wand of Orb of Sound CL7 (10 charges), 1, wand, 0.1 lbs, 334, [magic]]
-      - [Third Eye Penetrate, 1, gear, 0 lbs, 335, [magic, face-slot]]
-      - [Githborn Talisman, 1, gear, 0 lbs, 336, [magic]]
+      - [Third Eye Penetrate, 1, gear, 0.1 lbs, 335, [magic, face-slot]]
+      - [Githborn Talisman, 1, gear, 0.1 lbs, 336, [magic]]
     pack:
       - [Bag of Holding I (250 lbs capacity), 1, container, 15 lbs, 90, [magic]]
       - [Backpack, 1, container, 2 lbs, 91]
@@ -189,8 +188,17 @@ character:
       - [Scroll Greater Dispelling Screen, 1, scroll, 0.1 lbs, 350, [magic]]
       - [Scroll Mass Make Manifest, 1, scroll, 0.1 lbs, 351, [magic]]
       - [Scroll Mind Blank, 1, scroll, 0.1 lbs, 352, [magic]]
-      - [Diamond Dust (50 gp), 20, supplies, 0 lbs, 353]
+      - [Diamond Dust (50 gp), 20, supplies, 0.1 lbs, 353]
       - ["Tuning Fork, Elysium", 1, gear, 0.1 lbs, 354]
+      - [Pearls (100 gp), 12, supplies, 0.01 lbs, 1324]
+      - [Alchemist's Fire, 6, supplies, 1 lb, 1394]
+      - [Flame bullets (for sling), 1, ammo, 0.7 lbs, 1395]
+      - [Lantern Bullseye, 1, gear, 3 lbs, 1396]
+      - [Oil Smokeless 1 pint, 4, supplies, 1 lb, 1397]
+      - [Parchment, 10, supplies, 0.1 lbs, 1398]
+      - [Specialty inks for scribing scrolls and copying spellbooks, 100, supplies, 0.01 lbs, 1399]
+      - [Sunrod, 6, supplies, 1 lb, 1400]
+      - [Rations Trail (per day), 6, supplies, 1 lb, 1401]
   spells:
     caster-class: wizard
     caster-level: 12

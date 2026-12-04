@@ -1,4 +1,25 @@
-nextId: 362
+nextId: 1423
+templates:
+  smokestick:
+    description: Smokestick
+    marketValue: 20
+    auraStrength: none
+    auraType: none
+  quarterstaff:
+    description: Quarterstaff
+    marketValue: 0
+    auraStrength: none
+    auraType: none
+  flask:
+    description: Flask
+    marketValue: 0.03
+    auraStrength: none
+    auraType: none
+  monk-s-outfit:
+    description: Monk's Outfit
+    marketValue: 5
+    auraStrength: none
+    auraType: none
 items:
   '1':
     description: Heward's Handy Haversack
@@ -34,21 +55,21 @@ items:
     auraStrength: moderate
     auraType: conjuration
     origin: ''
-    dmNotes: 'Downgraded from Greater at Mercane for 1,000 gp credit (2026-12).'
+    dmNotes: Downgraded from Greater at Mercane for 1,000 gp credit (2026-12).
   '6':
     description: Weapon Crystal Energy Assault Lesser (Shocking)
     marketValue: 2000
     auraStrength: moderate
     auraType: evocation
     origin: ''
-    dmNotes: 'Downgraded from Greater at Mercane for 1,000 gp credit (2026-12).'
+    dmNotes: Downgraded from Greater at Mercane for 1,000 gp credit (2026-12).
   '7':
     description: Weapon Crystal Energy Assault Lesser (Fire)
     marketValue: 2000
     auraStrength: moderate
     auraType: evocation
     origin: ''
-    dmNotes: 'Downgraded from Greater at Mercane for 1,000 gp credit (2026-12).'
+    dmNotes: Downgraded from Greater at Mercane for 1,000 gp credit (2026-12).
   '8':
     description: Dagger
     marketValue: 2
@@ -76,7 +97,7 @@ items:
     auraStrength: moderate
     auraType: transmutation
     origin: ''
-    dmNotes: 'Traded in to Mercane for 2,550 gp credit (2026-12).'
+    dmNotes: Traded in to Mercane for 2,550 gp credit (2026-12).
   '12':
     description: Arrows
     marketValue: 0.05
@@ -104,7 +125,7 @@ items:
     auraStrength: faint
     auraType: abjuration
     origin: ''
-    dmNotes: 'Traded in to Mercane for 1,500 gp credit (2026-12).'
+    dmNotes: Traded in to Mercane for 1,500 gp credit (2026-12).
   '16':
     description: Gloves of Dexterity +2
     marketValue: 4000
@@ -146,7 +167,7 @@ items:
     auraStrength: faint
     auraType: transmutation
     origin: ''
-    dmNotes: 'Traded in to Mercane for 1,875 gp credit (2026-12).'
+    dmNotes: Traded in to Mercane for 1,875 gp credit (2026-12).
   '22':
     description: Flask Holy Water
     marketValue: 25
@@ -231,20 +252,13 @@ items:
     auraType: transmutation
     origin: ''
     dmNotes: ''
-  '34':
-    description: Belt of Giant's Strength +4
-    marketValue: 16000
-    auraStrength: moderate
-    auraType: transmutation
-    origin: ''
-    dmNotes: ''
   '35':
     description: Tan Bag of Tricks
     marketValue: 6300
     auraStrength: faint
     auraType: conjuration
     origin: ''
-    dmNotes: 'Traded in to Mercane for 4,725 gp credit (2026-12).'
+    dmNotes: Traded in to Mercane for 4,725 gp credit (2026-12).
   '36':
     description: Holy Symbol golden (Pelor)
     marketValue: 100
@@ -275,65 +289,53 @@ items:
     dmNotes: ''
   '40':
     description: Wooden Bowl
-    marketValue: 0
+    marketValue: 0.02
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '41':
-    description: Smokestick
-    marketValue: 0
-    auraStrength: none
-    auraType: none
+    template: smokestick
     origin: ''
     dmNotes: ''
   '42':
-    description: Flask
-    marketValue: 0
-    auraStrength: none
-    auraType: none
+    template: flask
     origin: ''
     dmNotes: ''
   '43':
-    description: Quarterstaff
-    marketValue: 0
-    auraStrength: none
-    auraType: none
+    template: quarterstaff
     origin: ''
     dmNotes: ''
   '44':
-    description: Monk's Robes
-    marketValue: 0
-    auraStrength: none
-    auraType: none
+    template: monk-s-outfit
     origin: ''
     dmNotes: ''
   '45':
     description: Sling +1 Holy
-    marketValue: 0
+    marketValue: 18300
     auraStrength: moderate
     auraType: evocation
-    origin: ''
+    origin: Mercane
     dmNotes: ''
   '46':
     description: Bracers of Armor +1
-    marketValue: 0
-    auraStrength: faint
-    auraType: abjuration
+    marketValue: 1000
+    auraStrength: moderate
+    auraType: conjuration
     origin: ''
     dmNotes: ''
   '47':
     description: Amulet of Natural Armor +1
-    marketValue: 0
+    marketValue: 2000
     auraStrength: faint
     auraType: transmutation
     origin: ''
-    dmNotes: 'Given by Surfeit to Illigrim (Mercane spreadsheet, 2026-12).'
+    dmNotes: Given by Surfeit to Illigrim (Mercane spreadsheet, 2026-12).
   '48':
     description: Everburning Candle
-    marketValue: 0
+    marketValue: 110
     auraStrength: faint
-    auraType: transmutation
+    auraType: evocation
     origin: ''
     dmNotes: ''
   '49':
@@ -345,79 +347,72 @@ items:
     dmNotes: ''
   '50':
     description: Cloak of Charisma +2
-    marketValue: 0
-    auraStrength: faint
+    marketValue: 4000
+    auraStrength: moderate
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '51':
     description: Sling Ammo Adamantine
-    marketValue: 0
+    marketValue: 60.01
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '52':
     description: Sling Ammo Silvered
-    marketValue: 0
+    marketValue: 2.01
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '53':
     description: Sling Ammo Cold Iron
-    marketValue: 0
+    marketValue: 0.02
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '54':
     description: Potion Barkskin
-    marketValue: 0
+    marketValue: 300
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '55':
     description: Potion Fly
-    marketValue: 0
+    marketValue: 750
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '56':
     description: Potion Blur
-    marketValue: 0
+    marketValue: 300
     auraStrength: faint
     auraType: illusion
     origin: ''
     dmNotes: ''
   '57':
     description: Potion Cure Light Wounds 1d8+1
-    marketValue: 0
+    marketValue: 50
     auraStrength: faint
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '58':
     description: Potion Reduce Person
-    marketValue: 0
+    marketValue: 250
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '59':
     description: diamond for resurrection
-    marketValue: 0
+    marketValue: 10000
     auraStrength: none
     auraType: none
-    origin: ''
-    dmNotes: ''
-  '60':
-    description: Belt of Giant's Strength +4
-    marketValue: 0
-    auraStrength: moderate
-    auraType: transmutation
     origin: ''
     dmNotes: ''
   '61':
@@ -443,14 +438,14 @@ items:
     dmNotes: ''
   '64':
     description: Diamond dust for Glyph of Warding (200gp/casting)
-    marketValue: 0
+    marketValue: 200
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '65':
     description: Powdered silver for Wall of Good (25gp/casting)
-    marketValue: 0
+    marketValue: 25
     auraStrength: none
     auraType: none
     origin: ''
@@ -478,7 +473,7 @@ items:
     dmNotes: ''
   '69':
     description: Holy Symbol
-    marketValue: 0
+    marketValue: 25
     auraStrength: none
     auraType: none
     origin: ''
@@ -506,7 +501,7 @@ items:
     dmNotes: ''
   '73':
     description: Walking cane (light mace)
-    marketValue: 0
+    marketValue: 5
     auraStrength: none
     auraType: none
     origin: ''
@@ -520,7 +515,7 @@ items:
     dmNotes: ''
   '75':
     description: +2 Ring of Protection
-    marketValue: 0
+    marketValue: 8000
     auraStrength: faint
     auraType: abjuration
     origin: ''
@@ -534,7 +529,7 @@ items:
     dmNotes: ''
   '77':
     description: Saddle exotic military (+2 ride)
-    marketValue: 0
+    marketValue: 60
     auraStrength: none
     auraType: none
     origin: ''
@@ -545,59 +540,59 @@ items:
     auraStrength: moderate
     auraType: transmutation
     origin: ''
-    dmNotes: 'Traded in to Mercane for 6,750 gp credit (2026-12).'
+    dmNotes: Traded in to Mercane for 6,750 gp credit (2026-12).
   '79':
     description: Clothes Artisan Outfit
-    marketValue: 0
+    marketValue: 1
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '80':
     description: Cloak of Resistance +2
-    marketValue: 0
+    marketValue: 4000
     auraStrength: faint
     auraType: abjuration
     origin: ''
     dmNotes: ''
   '81':
     description: Metamagic Rod of Empower lesser (level 1-3)
-    marketValue: 0
+    marketValue: 9000
     auraStrength: strong
-    auraType: transmutation
+    auraType: universal
     origin: ''
     dmNotes: ''
   '82':
     description: Ring of Protection +2
-    marketValue: 0
+    marketValue: 8000
     auraStrength: faint
     auraType: abjuration
     origin: ''
     dmNotes: ''
   '83':
     description: Ring of Mind Shielding
-    marketValue: 0
+    marketValue: 8000
     auraStrength: faint
     auraType: abjuration
     origin: ''
     dmNotes: ''
   '84':
     description: Wand Magic Missile 9th level (48/50 charges)
-    marketValue: 0
+    marketValue: 6750
     auraStrength: moderate
     auraType: evocation
     origin: ''
     dmNotes: ''
   '85':
     description: Wand Bull's Strength 3rd level (50/50)
-    marketValue: 0
+    marketValue: 4500
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '86':
     description: Spell Component Pouch
-    marketValue: 0
+    marketValue: 5
     auraStrength: none
     auraType: none
     origin: ''
@@ -615,7 +610,7 @@ items:
     auraStrength: moderate
     auraType: evocation
     origin: ''
-    dmNotes: 'Traded in to Mercane for 16,875 gp credit (2026-12).'
+    dmNotes: Traded in to Mercane for 16,875 gp credit (2026-12).
   '89':
     description: Spells copied into spellbook
     marketValue: 0
@@ -625,64 +620,57 @@ items:
     dmNotes: ''
   '90':
     description: Bag of Holding I (250 lbs capacity)
-    marketValue: 0
+    marketValue: 2500
     auraStrength: moderate
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '91':
     description: Backpack
-    marketValue: 0
+    marketValue: 2
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '92':
     description: Dagger
-    marketValue: 0
+    marketValue: 2
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '93':
     description: Heward's Handy Haversack
-    marketValue: 0
+    marketValue: 2000
     auraStrength: moderate
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '94':
     description: Robe of the Archmagi
-    marketValue: 0
+    marketValue: 75000
     auraStrength: strong
     auraType: abjuration
     origin: ''
     dmNotes: ''
   '95':
     description: +2 Gloves of Dexterity
-    marketValue: 0
-    auraStrength: faint
+    marketValue: 4000
+    auraStrength: moderate
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '96':
     description: +3 Amulet of Natural Armor
-    marketValue: 0
-    auraStrength: moderate
-    auraType: transmutation
-    origin: ''
-    dmNotes: ''
-  '97':
-    description: +2 Ring of Protection
-    marketValue: 0
+    marketValue: 18000
     auraStrength: faint
-    auraType: abjuration
+    auraType: transmutation
     origin: ''
     dmNotes: ''
   '98':
     description: +2 Charisma Cloak
-    marketValue: 0
-    auraStrength: faint
+    marketValue: 4000
+    auraStrength: moderate
     auraType: transmutation
     origin: ''
     dmNotes: ''
@@ -695,56 +683,56 @@ items:
     dmNotes: Traded in to Mercane for 17.5 gp credit (2026-12).
   '100':
     description: Bolts
-    marketValue: 0
+    marketValue: 0.1
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '101':
     description: Dimension Stride Boots
-    marketValue: 0
+    marketValue: 2000
     auraStrength: moderate
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '102':
     description: Healing Belt
-    marketValue: 0
+    marketValue: 750
     auraStrength: faint
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '103':
     description: Wand of Floating Disk
-    marketValue: 0
+    marketValue: 750
     auraStrength: faint
     auraType: evocation
     origin: ''
     dmNotes: ''
   '104':
     description: Wand of Non Detection
-    marketValue: 0
+    marketValue: 11250
     auraStrength: faint
     auraType: abjuration
     origin: ''
     dmNotes: ''
   '105':
     description: Potion Cure Light Wounds
-    marketValue: 0
+    marketValue: 50
     auraStrength: faint
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '106':
     description: Scroll See Invisible
-    marketValue: 0
+    marketValue: 150
     auraStrength: faint
     auraType: divination
     origin: ''
     dmNotes: ''
   '107':
     description: Spiked Gauntlet
-    marketValue: 0
+    marketValue: 5
     auraStrength: none
     auraType: none
     origin: ''
@@ -758,35 +746,35 @@ items:
     dmNotes: ''
   '109':
     description: Light Warhorse
-    marketValue: 0
+    marketValue: 150
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '110':
     description: Military Saddle
-    marketValue: 0
+    marketValue: 20
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '111':
     description: Flint and Steel
-    marketValue: 0
+    marketValue: 1
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '112':
     description: Everburning Torch (green)
-    marketValue: 0
+    marketValue: 110
     auraStrength: faint
-    auraType: transmutation
+    auraType: evocation
     origin: ''
     dmNotes: ''
   '113':
     description: Fish Hook
-    marketValue: 0
+    marketValue: 0.1
     auraStrength: none
     auraType: none
     origin: ''
@@ -800,21 +788,21 @@ items:
     dmNotes: ''
   '115':
     description: Feather Token anchor
-    marketValue: 0
-    auraStrength: strong
+    marketValue: 50
+    auraStrength: moderate
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '116':
     description: Flask Acid
-    marketValue: 0
+    marketValue: 10
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '117':
     description: Caltrops Bag
-    marketValue: 0
+    marketValue: 1
     auraStrength: none
     auraType: none
     origin: ''
@@ -828,77 +816,63 @@ items:
     dmNotes: ''
   '119':
     description: Smoke Stick
-    marketValue: 0
+    marketValue: 20
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '120':
     description: Sunrod
-    marketValue: 0
+    marketValue: 2
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '121':
     description: Tanglefoot bag
-    marketValue: 0
+    marketValue: 50
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '122':
     description: Thieves' Tools MW (+2)
-    marketValue: 0
+    marketValue: 100
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '123':
     description: Universal Solvent
-    marketValue: 0
-    auraStrength: none
-    auraType: none
-    origin: ''
-    dmNotes: ''
-  '124':
-    description: Immovable Rod
-    marketValue: 0
-    auraStrength: faint
-    auraType: transmutation
-    origin: ''
-    dmNotes: ''
-  '125':
-    description: Ring of 2 Wishes
-    marketValue: 0
+    marketValue: 50
     auraStrength: strong
-    auraType: universal
+    auraType: transmutation
     origin: ''
     dmNotes: ''
   '126':
     description: Cloak of Resistance +3
-    marketValue: 0
+    marketValue: 9000
     auraStrength: faint
     auraType: abjuration
     origin: ''
     dmNotes: ''
   '127':
     description: Dagger MW
-    marketValue: 0
+    marketValue: 302
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '128':
     description: Dagger Punching
-    marketValue: 0
+    marketValue: 2
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '129':
     description: Sap
-    marketValue: 0
+    marketValue: 1
     auraStrength: none
     auraType: none
     origin: ''
@@ -912,8 +886,8 @@ items:
     dmNotes: ''
   '131':
     description: Gloves of Dex +2
-    marketValue: 0
-    auraStrength: faint
+    marketValue: 4000
+    auraStrength: moderate
     auraType: transmutation
     origin: ''
     dmNotes: ''
@@ -926,9 +900,9 @@ items:
     dmNotes: ''
   '133':
     description: Celestial Armor (5 AC +3 2 ACP fly 1/day)
-    marketValue: 0
+    marketValue: 22400
     auraStrength: faint
-    auraType: abjuration
+    auraType: transmutation
     origin: ''
     dmNotes: ''
   '134':
@@ -940,77 +914,77 @@ items:
     dmNotes: ''
   '135':
     description: Ring of Protection +1
-    marketValue: 0
+    marketValue: 2000
     auraStrength: faint
     auraType: abjuration
     origin: ''
     dmNotes: ''
   '136':
     description: Dagger Punching
-    marketValue: 0
+    marketValue: 2
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '137':
     description: Lantern Bullseye
-    marketValue: 0
+    marketValue: 12
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '138':
     description: Oil Pint
-    marketValue: 0
+    marketValue: 0.1
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '139':
     description: Rapier MW Cold Iron
-    marketValue: 0
+    marketValue: 340
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '140':
     description: MW Mighty +4 Composite Longbow
-    marketValue: 0
+    marketValue: 800
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '141':
     description: Oil Bless Weapon
-    marketValue: 0
+    marketValue: 100
     auraStrength: faint
-    auraType: evocation
+    auraType: transmutation
     origin: ''
     dmNotes: ''
   '142':
     description: Potion Water Breathing
-    marketValue: 0
+    marketValue: 750
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '143':
     description: Potion Cure Light Wounds
-    marketValue: 0
+    marketValue: 50
     auraStrength: faint
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '144':
     description: Potion Cure Moderate Wounds
-    marketValue: 0
+    marketValue: 300
     auraStrength: faint
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '145':
     description: 'Healing Belt (1: 2d8, 2: 3d8, 3: 4d8, +2 heal)'
-    marketValue: 0
+    marketValue: 750
     auraStrength: faint
     auraType: conjuration
     origin: ''
@@ -1031,21 +1005,21 @@ items:
     dmNotes: ''
   '148':
     description: Wand Cure Light (50 charges)
-    marketValue: 0
+    marketValue: 750
     auraStrength: faint
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '149':
     description: Wand Invisibility
-    marketValue: 0
+    marketValue: 4500
     auraStrength: faint
     auraType: illusion
     origin: ''
     dmNotes: ''
   '150':
     description: Javelins Cold Iron
-    marketValue: 0
+    marketValue: 2
     auraStrength: none
     auraType: none
     origin: ''
@@ -1057,51 +1031,44 @@ items:
     auraType: none
     origin: ''
     dmNotes: ''
-  '152':
-    description: Staff of Fire & Ice (35 charges)
-    marketValue: 0
-    auraStrength: strong
-    auraType: evocation
-    origin: ''
-    dmNotes: ''
   '153':
     description: Waterskin 1 day
-    marketValue: 0
+    marketValue: 1
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '154':
     description: Towel
-    marketValue: 0
+    marketValue: 0.4
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '155':
     description: Silk Rope 50 ft
-    marketValue: 0
+    marketValue: 10
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '156':
     description: Rations Trail 5 days
-    marketValue: 0
+    marketValue: 0.5
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '157':
     description: Backpack
-    marketValue: 0
+    marketValue: 2
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '158':
     description: Chalk Piece
-    marketValue: 0
+    marketValue: 0.01
     auraStrength: none
     auraType: none
     origin: ''
@@ -1115,21 +1082,21 @@ items:
     dmNotes: ''
   '160':
     description: Grappling Hook
-    marketValue: 0
+    marketValue: 1
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '161':
     description: Ink Pen
-    marketValue: 0
+    marketValue: 0.1
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '162':
     description: Ink Vial
-    marketValue: 0
+    marketValue: 8
     auraStrength: none
     auraType: none
     origin: ''
@@ -1150,30 +1117,30 @@ items:
     dmNotes: ''
   '165':
     description: Antitoxin +5
-    marketValue: 0
+    marketValue: 50
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '166':
     description: Kit Disguise
-    marketValue: 0
+    marketValue: 50
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '167':
     description: Kit Healer's
-    marketValue: 0
+    marketValue: 50
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '168':
     description: Potion Fire Resistance 10
-    marketValue: 0
+    marketValue: 300
     auraStrength: faint
-    auraType: conjuration
+    auraType: abjuration
     origin: ''
     dmNotes: ''
   '169':
@@ -1185,133 +1152,126 @@ items:
     dmNotes: ''
   '170':
     description: Scroll Bane
-    marketValue: 0
+    marketValue: 25
     auraStrength: faint
     auraType: enchantment
     origin: ''
     dmNotes: ''
   '171':
     description: Scroll Cure Light Wounds
-    marketValue: 0
+    marketValue: 25
     auraStrength: faint
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '172':
     description: Scroll Delay Poison
-    marketValue: 0
+    marketValue: 150
     auraStrength: faint
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '173':
     description: Scroll Endure Elements
-    marketValue: 0
+    marketValue: 25
     auraStrength: faint
     auraType: abjuration
     origin: ''
     dmNotes: ''
   '174':
     description: Scroll Entangle
-    marketValue: 0
+    marketValue: 25
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '175':
     description: Scroll Knock
-    marketValue: 0
+    marketValue: 150
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '176':
     description: Scroll Mage Armor
-    marketValue: 0
+    marketValue: 25
     auraStrength: faint
     auraType: conjuration
     origin: ''
     dmNotes: ''
   '177':
     description: Scroll Magic Weapon
-    marketValue: 0
+    marketValue: 25
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '178':
     description: Scroll Shield of Faith
-    marketValue: 0
+    marketValue: 25
     auraStrength: faint
     auraType: abjuration
     origin: ''
     dmNotes: ''
   '179':
     description: Unguent of Timelessness
-    marketValue: 0
-    auraStrength: none
-    auraType: none
-    origin: ''
-    dmNotes: ''
-  '180':
-    description: Potion of Jump
-    marketValue: 0
-    auraStrength: faint
-    auraType: conjuration
-    origin: ''
-    dmNotes: ''
-  '181':
-    description: Potion of Water Breathing
-    marketValue: 0
+    marketValue: 150
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
-  '182':
-    description: Incense of Obsession
-    marketValue: 0
-    auraStrength: moderate
-    auraType: enchantment
+  '180':
+    description: Potion of Jump
+    marketValue: 50
+    auraStrength: faint
+    auraType: transmutation
+    origin: ''
+    dmNotes: ''
+  '181':
+    description: Potion of Water Breathing
+    marketValue: 750
+    auraStrength: faint
+    auraType: transmutation
     origin: ''
     dmNotes: ''
   '183':
     description: Bedroll
-    marketValue: 0
+    marketValue: 0.1
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '184':
     description: Clothes Spare Explorers
-    marketValue: 0
+    marketValue: 10
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '185':
     description: Waterskin 1 day
-    marketValue: 0
+    marketValue: 1
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '186':
     description: Silk Rope 50 ft
-    marketValue: 0
+    marketValue: 10
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '187':
     description: Heavy Warhorse
-    marketValue: 0
+    marketValue: 400
     auraStrength: none
     auraType: none
     origin: ''
     dmNotes: ''
   '188':
     description: Military Saddle
-    marketValue: 0
+    marketValue: 20
     auraStrength: none
     auraType: none
     origin: ''
@@ -1322,7 +1282,7 @@ items:
     auraStrength: moderate
     auraType: conjuration
     origin: ''
-    dmNotes: 'Traded in to Mercane for 6,240 gp credit (2026-12).'
+    dmNotes: Traded in to Mercane for 6,240 gp credit (2026-12).
   '190':
     description: Mithril Breastplate MW
     marketValue: 4200
@@ -1456,20 +1416,13 @@ items:
     auraType: none
     origin: ''
     dmNotes: ''
-  '209':
-    description: Bastard Sword +2 Giant-Bane
-    marketValue: 18335
-    auraStrength: moderate
-    auraType: transmutation
-    origin: ''
-    dmNotes: ''
   '210':
     description: Frost Brand Greatsword +3
     marketValue: 0
     auraStrength: strong
     auraType: evocation
     origin: ''
-    dmNotes: 'Traded in to Mercane for 40,856.25 gp credit (2026-12).'
+    dmNotes: Traded in to Mercane for 40,856.25 gp credit (2026-12).
   '211':
     description: Mithril Plate of Speed +1
     marketValue: 26500
@@ -1566,13 +1519,6 @@ items:
     marketValue: 0
     auraStrength: none
     auraType: none
-    origin: ''
-    dmNotes: ''
-  '225':
-    description: Belt of Giant's Strength +4
-    marketValue: 16000
-    auraStrength: moderate
-    auraType: transmutation
     origin: ''
     dmNotes: ''
   '226':
@@ -1805,7 +1751,7 @@ items:
     auraStrength: none
     auraType: universal
     origin: ''
-    dmNotes: ''
+    dmNotes: Sheet had 3 books in Undercommon; two are loot serials 1019 and 1020. This row is the third, not on the loot list.
   '259':
     description: Flute reed MW
     marketValue: 100
@@ -1855,46 +1801,39 @@ items:
     auraType: universal
     origin: ''
     dmNotes: ''
-  '266':
-    description: Map of path through Underdark
-    marketValue: 0
-    auraStrength: none
-    auraType: universal
-    origin: ''
-    dmNotes: ''
   '267':
     description: Potion Cure Moderate Wounds
     marketValue: 300
-    auraStrength: none
-    auraType: universal
+    auraStrength: faint
+    auraType: conjuration
     origin: ''
     dmNotes: ''
   '268':
     description: Potion Endure Elements
     marketValue: 50
-    auraStrength: none
-    auraType: universal
+    auraStrength: faint
+    auraType: abjuration
     origin: ''
     dmNotes: ''
   '269':
     description: Potion Remove Fear
     marketValue: 50
-    auraStrength: none
-    auraType: universal
+    auraStrength: faint
+    auraType: abjuration
     origin: ''
     dmNotes: ''
   '270':
     description: Potion Lesser Restoration
     marketValue: 300
-    auraStrength: none
-    auraType: universal
+    auraStrength: faint
+    auraType: conjuration
     origin: ''
     dmNotes: ''
   '271':
     description: Potion Remove Paralysis
     marketValue: 300
-    auraStrength: none
-    auraType: universal
+    auraStrength: faint
+    auraType: conjuration
     origin: ''
     dmNotes: ''
   '272':
@@ -2070,62 +2009,62 @@ items:
     marketValue: 4200
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '297':
     description: +1 Composite Shortbow
-    marketValue: 2400
-    auraStrength: none
-    auraType: universal
-    origin: ''
+    marketValue: 2375
+    auraStrength: faint
+    auraType: evocation
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '298':
     description: Dagger
     marketValue: 2
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '299':
     description: Throwing Axe
     marketValue: 8
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '300':
     description: Arrows
     marketValue: 0.05
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '301':
     description: Arrows Cold Iron
     marketValue: 0.1
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '302':
     description: Arrows Silvered
     marketValue: 2.05
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '303':
     description: Traveler's Outfit
     marketValue: 2
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '304':
     description: Wand of Cure Light Wounds (50 charges)
     marketValue: 750
-    auraStrength: none
-    auraType: universal
+    auraStrength: faint
+    auraType: conjuration
     origin: ''
     dmNotes: ''
   '305':
@@ -2133,70 +2072,70 @@ items:
     marketValue: 8
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '306':
     description: Backpack
     marketValue: 2
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '307':
     description: Bedroll
     marketValue: 0.1
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '308':
     description: Fishhook
     marketValue: 0.1
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '309':
     description: Lantern Bullseye
     marketValue: 12
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '310':
     description: Oil Smokeless 1 pint
     marketValue: 0.1
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '311':
     description: Iron Pot
     marketValue: 0.5
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '312':
     description: Waterskin
     marketValue: 1
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '313':
     description: Silk Rope 50 ft
     marketValue: 10
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '314':
     description: Sewing Needle
     marketValue: 0.5
     auraStrength: none
     auraType: universal
-    origin: ''
+    origin: Purchased from Ulthirmbor
     dmNotes: ''
   '315':
     description: Sun Blade
@@ -2246,14 +2185,14 @@ items:
     auraStrength: moderate
     auraType: transmutation
     origin: Purchased from Mercane
-    dmNotes: 'Party loot, bought with party trade-in credit.'
+    dmNotes: Party loot, bought with party trade-in credit.
   '322':
     description: Wand of Cure Light Wounds (50 charges)
     marketValue: 750
     auraStrength: faint
     auraType: conjuration
     origin: Purchased from Mercane
-    dmNotes: 'Party loot, bought with party trade-in credit.'
+    dmNotes: Party loot, bought with party trade-in credit.
   '323':
     description: Rapier +3
     marketValue: 18320
@@ -2316,7 +2255,7 @@ items:
     auraStrength: moderate
     auraType: conjuration
     origin: Purchased from Mercane
-    dmNotes: 'Spreadsheet line "Illigrim swap of Acid Crystal" (Illigrim paid 4,000 gp). Grade not recorded; check.'
+    dmNotes: Spreadsheet line "Illigrim swap of Acid Crystal" (Illigrim paid 4,000 gp). Grade not recorded; check.
   '332':
     description: Wand of Detect Secret Doors (30 charges)
     marketValue: 450
@@ -2472,7 +2411,7 @@ items:
     origin: Purchased from Mercane
     dmNotes: ''
   '354':
-    description: 'Tuning Fork, Elysium'
+    description: Tuning Fork, Elysium
     marketValue: 0
     auraStrength: none
     auraType: universal
@@ -2492,13 +2431,6 @@ items:
     auraType: divination
     origin: Purchased from Mercane
     dmNotes: ''
-  '357':
-    description: Cloak of Charisma +2
-    marketValue: 4000
-    auraStrength: moderate
-    auraType: transmutation
-    origin: Party loot
-    dmNotes: 'From party loot (Mercane trade-in list ID 1165, "given to Phil") instead of being sold.'
   '358':
     description: Ring Gates (pair)
     marketValue: 40000
@@ -2512,21 +2444,707 @@ items:
     auraStrength: moderate
     auraType: transmutation
     origin: Purchased from Mercane
-    dmNotes: 'One in hand, one on order from Mercane (2026-12-03).'
+    dmNotes: One in hand, one on order from Mercane (2026-12-03).
   '360':
-    description: 'Druid''s Vestments'
+    description: Druid's Vestments
     marketValue: 10000
     auraStrength: strong
     auraType: transmutation
     origin: Purchased from Mercane
     dmNotes: ''
   '361':
-    description: 'Wand of Tiger''s Tooth (20 charges)'
+    description: Wand of Tiger's Tooth (20 charges)
     marketValue: 1800
     auraStrength: moderate
     auraType: transmutation
     origin: Purchased from Mercane
     dmNotes: ''
+  '1019':
+    description: Book in Undercommon; stories collected by an underground civilization of victims whose brains were removed from their bodies
+    marketValue: 0
+    auraStrength: none
+    auraType: none
+    origin: the blessed
+    dmNotes: Loot serial 1019.
+  '1020':
+    description: Book in Undercommon; apparently by the same author, makes almost no sense, seems to be a travelog through a dream/nightmare
+    marketValue: 0
+    auraStrength: none
+    auraType: none
+    origin: the blessed
+    dmNotes: Loot serial 1020.
+  '1033':
+    description: Amazing chest
+    marketValue: 14000
+    auraStrength: strong
+    auraType: conjuration
+    origin: dyson, tiefling sorcerer
+    dmNotes: 'Loot serial 1033. Aura: strong transmutation and conjuration. Holds party loot; managed by Burley.'
+  '1034':
+    description: Key to amazing chest
+    marketValue: 5
+    auraStrength: strong
+    auraType: conjuration
+    origin: dyson, tiefling sorcerer
+    dmNotes: 'Loot serial 1034. Aura: strong transmutation and conjuration.'
+  '1041':
+    description: Incense of Obsession
+    marketValue: 200
+    auraStrength: moderate
+    auraType: enchantment
+    origin: henwen, druid/cleric
+    dmNotes: Loot serial 1041 (was ID 182). Cursed item (SRD).
+  '1059':
+    description: Belt with gold and gem buckle
+    marketValue: 1400
+    auraStrength: none
+    auraType: universal
+    origin: Giants' Lodge
+    dmNotes: ''
+  '1073':
+    description: Immovable Rod
+    marketValue: 5000
+    auraStrength: moderate
+    auraType: transmutation
+    origin: Giants' Lodge
+    dmNotes: Loot serial 1073, both rods (was ID 124).
+  '1109':
+    description: Ring of Three Wishes (2 wishes left)
+    marketValue: 65300
+    auraStrength: strong
+    auraType: evocation
+    origin: Frost Giants, Upper Level
+    dmNotes: Loot serial 1109 (was ID 125). SRD price 97,950 gp with 3 wishes; valued at 2/3.
+  '1110':
+    description: Bastard Sword +2 Giant-Bane
+    marketValue: 18335
+    auraStrength: moderate
+    auraType: conjuration
+    origin: Frost Giants, Upper Level
+    dmNotes: Loot serial 1110 (was ID 209). Kept, not traded to Mercane.
+  '1155':
+    description: Belt of Giant Strength +4
+    marketValue: 16000
+    auraStrength: moderate
+    auraType: transmutation
+    origin: Frost Giant Jarl
+    dmNotes: 'Loot serial 1155: four belts, one each for Surfeit (1155.1, was ID 60), Tallinn (1155.2), Black Stag (1155.3, was ID 34) and Landorf (1155.4, was ID 225).'
+  '1165':
+    description: Cloak of Charisma +2
+    marketValue: 4000
+    auraStrength: moderate
+    auraType: transmutation
+    origin: Frost Giant Jarl
+    dmNotes: Loot serial 1165 (was ID 357). From party loot (Mercane trade-in list, "given to Phil") instead of being sold.
+  '1169':
+    description: Staff of Fire & Ice (35 charges)
+    marketValue: 47865
+    auraStrength: moderate
+    auraType: evocation
+    origin: Frost Giant Sorceress
+    dmNotes: 'Loot serial 1169 (was ID 152). Custom staff: +1 flaming/+1 frost quarterstaff; cone of cold, orb of cold, orb of fire, fireball (1 charge); mass fire shield, wall of ice, wall of fire (2 charges). CL 10. New price 70,506 gp; loot list values it at 47,865 gp with 35 charges. Weight 4 lb.'
+  '1171':
+    description: +2 Ring of Protection
+    marketValue: 8000
+    auraStrength: faint
+    auraType: abjuration
+    origin: Frost Giant Sorceress
+    dmNotes: Loot serial 1171 (was ID 97). Assumed to be the ring already on the sheet; Sheet7 gives Burley one +2 ring.
+  '1191':
+    description: Vellum map with notes on route through tunnels
+    marketValue: 0
+    auraStrength: none
+    auraType: none
+    origin: Fire Giant Squad
+    dmNotes: Loot serial 1191 (was ID 266).
+  '1200':
+    description: Silver pieces (sp)
+    marketValue: 0.1
+    auraStrength: none
+    auraType: none
+    origin: Fire Giant Squad
+    dmNotes: Loot serial 1200.
+  '1216':
+    description: Gold pieces (gp)
+    marketValue: 1
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker
+    dmNotes: Loot serial 1216.
+  '1217':
+    description: Platinum pieces (pp)
+    marketValue: 10
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker
+    dmNotes: Loot serial 1217.
+  '1284':
+    description: Copper pieces (cp)
+    marketValue: 0.01
+    auraStrength: none
+    auraType: none
+    origin: Myconids
+    dmNotes: Loot serial 1284.
+  '1285':
+    description: Silver pieces (sp)
+    marketValue: 0.1
+    auraStrength: none
+    auraType: none
+    origin: Myconids
+    dmNotes: Loot serial 1285.
+  '1286':
+    description: Gold pieces (gp)
+    marketValue: 1
+    auraStrength: none
+    auraType: none
+    origin: Myconids
+    dmNotes: Loot serial 1286.
+  '1291':
+    description: Gloves of Swimming and Climbing
+    marketValue: 6250
+    auraStrength: faint
+    auraType: transmutation
+    origin: Myconids
+    dmNotes: Loot serial 1291. Identified at Mercane (100 gp).
+  '1294':
+    description: Platinum pieces (pp)
+    marketValue: 10
+    auraStrength: none
+    auraType: none
+    origin: Duergar Vampire
+    dmNotes: Loot serial 1294.
+  '1295':
+    description: Diamond, clear (500 gp value)
+    marketValue: 500
+    auraStrength: none
+    auraType: none
+    origin: Duergar Vampire
+    dmNotes: Loot serial 1295.
+  '1300':
+    description: Platinum pieces (pp)
+    marketValue: 10
+    auraStrength: none
+    auraType: none
+    origin: Ulthirmbor Merchants
+    dmNotes: Loot serial 1300.
+  '1301':
+    description: Copper pieces (cp)
+    marketValue: 0.01
+    auraStrength: none
+    auraType: none
+    origin: Ulthirmbor Merchants
+    dmNotes: Loot serial 1301.
+  '1302':
+    description: Large bleached corpse of frost giant
+    marketValue: 0
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1302.
+  '1313':
+    description: Platinum pieces (pp)
+    marketValue: 10
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1313.
+  '1314':
+    description: Gold pieces (gp)
+    marketValue: 1
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1314.
+  '1315':
+    description: Medium bleached corpse of fish-person
+    marketValue: 0
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1315.
+  '1316':
+    description: Platinum pieces (pp)
+    marketValue: 10
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1316.
+  '1317':
+    description: Gold pieces (gp)
+    marketValue: 1
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1317.
+  '1318':
+    description: Medium bleached corpse of elf
+    marketValue: 0
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1318.
+  '1324':
+    description: Pearls (100 gp each)
+    marketValue: 100
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1324. Separate from the 6 identify pearls (ID 281) already on the sheet.
+  '1327':
+    description: Platinum pieces (pp)
+    marketValue: 10
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1327.
+  '1328':
+    description: Gold pieces (gp)
+    marketValue: 1
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1328.
+  '1329':
+    description: Medium bleached corpse of orc
+    marketValue: 0
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1329.
+  '1342':
+    description: Platinum pieces (pp)
+    marketValue: 10
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1342.
+  '1343':
+    description: Gold pieces (gp)
+    marketValue: 1
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1343.
+  '1344':
+    description: Medium bleached corpse of human
+    marketValue: 0
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1344.
+  '1363':
+    description: Platinum pieces (pp)
+    marketValue: 10
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1363.
+  '1364':
+    description: Gold pieces (gp)
+    marketValue: 1
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1364.
+  '1365':
+    description: Many, many bones
+    marketValue: 0
+    auraStrength: none
+    auraType: none
+    origin: Nightwalker 2
+    dmNotes: Loot serial 1365.
+  '1367':
+    description: Potion Belt, Masterwork
+    marketValue: 60
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1368':
+    description: Vial Bandolier, Masterwork
+    marketValue: 90
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1369':
+    description: Alchemical Sleep Gas
+    marketValue: 30
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1370':
+    description: Alchemist's Silence
+    marketValue: 350
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1371':
+    description: 'Bird Bomb: Dust (glow)'
+    marketValue: 25
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1372':
+    description: 'Bird Bomb: Reek (nausea)'
+    marketValue: 40
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1373':
+    description: Blackwater
+    marketValue: 100
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1374':
+    description: Bottled Air (alchemical)
+    marketValue: 50
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1375':
+    description: Clearbreath
+    marketValue: 50
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1376':
+    description: Dog Smoke
+    marketValue: 75
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1377':
+    description: Dwarfblind
+    marketValue: 50
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1378':
+    description: Firmament Stone (moon)
+    marketValue: 110
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1379':
+    description: Firmament Stone (sun)
+    marketValue: 110
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1380':
+    description: Ghostblight Capsule
+    marketValue: 100
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1381':
+    description: Instant Rope
+    marketValue: 25
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1382':
+    description: Oil of Nausea
+    marketValue: 60
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1383':
+    description: Shedden
+    marketValue: 75
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1384':
+    description: Slimebane
+    marketValue: 15
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1385':
+    description: Tanglefoot Bag
+    marketValue: 50
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 50 gp, 4 lb.'
+  '1386':
+    description: Verminbane
+    marketValue: 20
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1387':
+    description: Wittlewart Brew
+    marketValue: 30
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1388':
+    description: Alchemical Sleep Gas
+    marketValue: 30
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1389':
+    description: Alchemist's Fire
+    marketValue: 20
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 20 gp, 1 lb.'
+  '1390':
+    description: Bandolier
+    marketValue: 0.5
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1391':
+    description: Oil Smokeless 1 pint (5 gal. barrel)
+    marketValue: 0.1
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD oil: 1 sp, 1 lb per pint.'
+  '1392':
+    description: Powdered diamond (100 gp)
+    marketValue: 100
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: ''
+  '1393':
+    description: Powdered silver (100 gp)
+    marketValue: 100
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: ''
+  '1394':
+    description: Alchemist's Fire
+    marketValue: 20
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 20 gp, 1 lb.'
+  '1395':
+    description: Flame bullets (for sling)
+    marketValue: 20
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1396':
+    description: Lantern Bullseye
+    marketValue: 12
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 12 gp, 3 lb.'
+  '1397':
+    description: Oil Smokeless 1 pint
+    marketValue: 0.1
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD oil: 1 sp, 1 lb.'
+  '1398':
+    description: Parchment
+    marketValue: 0.2
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 2 sp, no weight.'
+  '1399':
+    description: Specialty inks for scribing scrolls and copying spellbooks
+    marketValue: 12.5
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Each is 1/8 of a spellbook page or one 1st-level scroll.
+  '1400':
+    description: Sunrod
+    marketValue: 2
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 2 gp, 1 lb.'
+  '1401':
+    description: Rations Trail (per day)
+    marketValue: 0.5
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 5 sp, 1 lb per day.'
+  '1402':
+    description: Everfull Mug
+    marketValue: 200
+    auraStrength: faint
+    auraType: conjuration
+    origin: Purchased from Ulthirmbor
+    dmNotes: Not SRD; price from Ulthirmbor list.
+  '1403':
+    description: Everlasting Rations
+    marketValue: 350
+    auraStrength: faint
+    auraType: conjuration
+    origin: Purchased from Ulthirmbor
+    dmNotes: Not SRD; price from Ulthirmbor list.
+  '1404':
+    description: Rations Trail (per day)
+    marketValue: 0.5
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 5 sp, 1 lb per day.'
+  '1405':
+    description: Heward's Handy Haversack
+    marketValue: 2000
+    auraStrength: moderate
+    auraType: conjuration
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 2,000 gp, 5 lb.'
+  '1406':
+    description: Backpack
+    marketValue: 2
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 2 gp, 2 lb.'
+  '1407':
+    description: Berry, cave
+    marketValue: 0.05
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: ''
+  '1408':
+    description: Tiger chow (per day)
+    marketValue: 6
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 20 lb, 1/3 cubic foot; half the cost of meat.
+  '1409':
+    description: Potion Remove Fear
+    marketValue: 50
+    auraStrength: faint
+    auraType: abjuration
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD: 50 gp.'
+  '1410':
+    description: Holy + Cold Iron charm
+    marketValue: 40
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1411':
+    description: Holy + Silver charm
+    marketValue: 40
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1412':
+    description: Holy draught
+    marketValue: 50
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1413':
+    description: Hound Snuff
+    marketValue: 90
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1414':
+    description: Oil Smokeless 1 pint
+    marketValue: 0.1
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: 'SRD oil: 1 sp, 1 lb.'
+  '1415':
+    description: Vial Bandolier
+    marketValue: 2
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1416':
+    description: Ghostblight Capsule
+    marketValue: 100
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1417':
+    description: Double-mirror safety viewers (custom)
+    marketValue: 50
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Party purchase; custom design (1 week).
+  '1418':
+    description: Firebeetle Paste
+    marketValue: 50
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Party purchase. Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1419':
+    description: Ironbane Acid
+    marketValue: 30
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Party purchase. Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1420':
+    description: Spiderlily Essence
+    marketValue: 75
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Party purchase. Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1421':
+    description: Stonebreaker Acid
+    marketValue: 20
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Party purchase. Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1422':
+    description: Titan Gum
+    marketValue: 15
+    auraStrength: none
+    auraType: none
+    origin: Purchased from Ulthirmbor
+    dmNotes: Party purchase. Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
 itemMapping:
   Black Stag/equipped/0: 1
   Black Stag/equipped/1: 2

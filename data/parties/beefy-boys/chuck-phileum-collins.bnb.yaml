@@ -47,7 +47,7 @@ character:
   movement:
     speed: [20, {base: 30, heavy-load: -10}]
     run: [60, base: x3]
-    load: [50.3 lbs, {equipped: 30.8 lbs, pack: 19.5 lbs}]
+    load: [57.8 lbs, {equipped: 32.8 lbs, pack: 25 lbs}]
     capacity: {light: 23 lbs, medium: 46 lbs, heavy: 70 lbs, lift: 140 lbs, drag: 350 lbs}
   skills:
     _points: [51, {cleric: 36, mystic-theurge: 15}]
@@ -55,7 +55,7 @@ character:
     appraise: [0, int: 0]
     balance: [-7, {dex: -1, acp: -6}]
     bluff: [2, cha: 2]
-    climb: [-8, {str: -2, acp: -6}]
+    climb: [-3, {str: -2, acp: -6, competence: 5}]
     concentration: [17, {con: 2, ranks: [15, {cleric: 12, mystic-theurge: 3}]}]
     craft: [0, int: 0]
     decipher-script: [.nan, {int: 0, not-trained: .nan}]
@@ -86,7 +86,7 @@ character:
     spellcraft: [8, {int: 0, ranks: [6, {cleric: 3, mystic-theurge: 3}], knowledge-arcana-synergy: 2}]
     spot: [4, wis: 4]
     survival: [4, wis: 4]
-    swim: [-14, {str: -2, acp: -12}]
+    swim: [-9, {str: -2, acp: -12, competence: 5}]
     tumble: [.nan, {dex: -1, acp: -6, not-trained: .nan}]
     use-magic-device: [.nan, {cha: 2, not-trained: .nan}]
     use-rope: [-1, dex: -1]
@@ -143,14 +143,17 @@ character:
       - [USED: Powdered silver (25gp/casting), 1, supplies, 0.1 lbs, 72, {}, [used]]
       - [Walking cane (light mace), 1, weapon, 0.1 lbs, 73]
       - [+1 Blurring Full Plate (+9 AC; -5 ACP; 5 rounds 3/day), 1, armor, 0.1 lbs, 74, {ac: 9, max-dex: 1, acp: -5, blurring: 5 rounds 3/day}, [magic, body-slot, heavy-armor]]
-      - [+2 Ring of Protection, 1, gear, 0 lbs, 75, deflection: 2, [magic, left-ring-slot]]
-      - [Third Eye Penetrate, 1, gear, 0 lbs, 356, [magic, face-slot]]
-      - [Cloak of Charisma +2, 1, gear, 0 lbs, 357, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
+      - [+2 Ring of Protection, 1, gear, 0.1 lbs, 75, deflection: 2, [magic, left-ring-slot]]
+      - [Third Eye Penetrate, 1, gear, 0.1 lbs, 356, [magic, face-slot]]
+      - [Cloak of Charisma +2, 1, gear, 2 lbs, 1165, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
+      - [Gloves of Swimming and Climbing, 1, gear, 0.1 lbs, 1291, {}, [magic, hands-slot], [[skills.climb, competence: 5], [skills.swim, competence: 5]]]
     pack:
-      - []
+      - ["Diamond, clear (500 gp)", 3, gear, 0.01 lbs, 1295]
+      - [Powdered diamond (100 gp), 5, supplies, 0.1 lbs, 1392]
+      - [Powdered silver (100 gp), 5, supplies, 1 lb, 1393]
     horse:
-      - [Half-Celestial Bison war-trained (Sacred Cow), 1, mount, 0 lbs, 76]
-      - [Saddle exotic military (+2 ride), 1, gear, 20 lbs, 77]
+      - [Half-Celestial Bison war-trained (Sacred Cow), 1, mount, 0.1 lbs, 76]
+      - [Saddle exotic military (+2 ride), 1, gear, 40 lbs, 77]
   spells:
     cleric:
       caster-level: 12

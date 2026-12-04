@@ -64,6 +64,7 @@ character:
       ac: [25, {base: 10, natural: 9, dex: 5, bracers-armor: 1}]
       touch-ac: [15, {base: 10, dex: 5}]
       flat-footed-ac: [20, {base: 10, natural: 9, bracers-armor: 1}]
+      incorporeal-ac: [15, {base: 10, dex: 5, bracers-armor: 1}]
       fire-resistance: 15
       immunities: Sleep, Paralysis, Poison
   movement:
@@ -72,7 +73,7 @@ character:
     fly-poor: [150]
     burrow: [20]
     swim: [10]
-    load: [55.9 lbs, {equipped: 53.2 lbs, pack: 2.7 lbs}]
+    load: [105.1 lbs, {equipped: 5 lbs, pack: 100.1 lbs}]
     capacity: {light: 260 lbs, medium: 520 lbs, heavy: 780 lbs, lift: 1560 lbs, drag: 3900 lbs}
   skills:
     _points: [104, dragon: 104]
@@ -143,28 +144,33 @@ character:
       _total: 734 gp
       coins: [734 gp, 2.08 lbs, pack, {pp: 73, gp: 2, sp: 19, cp: 10}, 0.02 lbs]
     equipped:
-      - [Wooden Bowl, 1, gear, 1 lb, 40]
-      - [Smokestick, 1, supplies, 0.5 lbs, 41]
-      - [Flask, 1, container, 1.5 lbs, 42]
-      - [Quarterstaff, 1, weapon, 4 lbs, 43, {damage: 1d6, crit: x2}]
-      - [Monk's Robes, 1, clothing, 2 lbs, 44]
-      - [Sling +1 Holy, 1, weapon, 0.01 lbs, 45, {damage: 1d4, crit: x2, range: 50ft, enhancement: 1, holy: +2d6 vs evil}, [magic]]
-      - [Bracers of Armor +1, 1, gear, 1 lb, 46, {}, [magic, arms-slot], [[combat.defense.ac, bracers-armor: 1], [combat.defense.flat-footed-ac, bracers-armor: 1]]]
+      - [Bracers of Armor +1, 1, gear, 1 lb, 46, {}, [magic, arms-slot], [[combat.defense.ac, bracers-armor: 1], [combat.defense.incorporeal-ac, bracers-armor: 1]]]
       - [Everburning Candle, 1, gear, 1 lb, 48, [magic]]
-      - [Turkey bone, 1, gear, 0.1 lbs, 49]
-      - [Cloak of Charisma +2, 1, gear, 0 lbs, 50, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
-      - [Sling Ammo Adamantine, 5, ammo, 0.5 lbs, 51, [adamantine]]
-      - [Sling Ammo Silvered, 18, ammo, 0.5 lbs, 52, [silver]]
-      - [Sling Ammo Cold Iron, 58, ammo, 0.5 lbs, 53, [cold-iron]]
-      - [Potion Barkskin, 1, potion, 0.1 lbs, 54]
-      - [Potion Fly, 5, potion, 0.1 lbs, 55]
-      - [Belt of Giant's Strength +4, 1, gear, 1 lb, 60, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
-      - [Ring Gates (pair), 1, gear, 0 lbs, 358, [magic]]
+      - [Cloak of Charisma +2, 1, gear, 2 lbs, 50, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
+      - [Belt of Giant’s Strength +4, 1, gear, 1 lb, 1155.1, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
+      - [Ring Gates (pair), 1, gear, 2 lbs, 358, [magic]]
     pack:
+      - [Belt with gold and gem buckle, 1, gear, 1 lbs, 1059]
       - [diamond for resurrection, 1, gear, 0.1 lbs, 59, {}, [magic]]
       - [Potion Reduce Person, 1, potion, 0.1 lbs, 58]
       - [Potion Blur, 2, potion, 0.1 lbs, 56]
       - [Potion Cure Light Wounds 1d8+1, 2, potion, 0.1 lbs, 57]
+      - [Wooden Bowl, 1, gear, 1 lb, 40]
+      - [Smokestick, 1, supplies, 0.5 lbs, 41]
+      - [Flask, 1, container, 1.5 lbs, 42]
+      - [Quarterstaff, 1, weapon, 4 lbs, 43, {damage: 1d6, crit: x2}]
+      - [Monk’s Outfit, 1, clothing, 2 lbs, 44]
+      - [Sling +1 Holy, 1, weapon, 0.01 lbs, 45, {damage: 1d4, crit: x2, range: 50ft, enhancement: 1, holy: +2d6 vs evil}, [magic]]
+      - [Turkey bone, 1, gear, 0.1 lbs, 49]
+      - [Sling Ammo Adamantine, 5, ammo, 0.5 lbs, 51, {}, [adamantine]]
+      - [Sling Ammo Silvered, 18, ammo, 0.5 lbs, 52, {}, [silver]]
+      - [Sling Ammo Cold Iron, 58, ammo, 0.5 lbs, 53, {}, [cold-iron]]
+      - [Potion Barkskin, 1, potion, 0.1 lbs, 54]
+      - [Potion Fly, 5, potion, 0.1 lbs, 55]
+      - [Alchemical Sleep Gas, 2, supplies, 0.1 lbs, 1388]
+      - [Alchemist's Fire, 6, supplies, 1 lb, 1389]
+      - [Bandolier, 2, container, 0.5 lbs, 1390]
+      - [Oil Smokeless 1 pint (5 gal. barrel), 40, supplies, 1 lb, 1391]
   view-notes:
     movement: "Hover: move action to halt in flight, then fly any direction at half speed"
   notes:

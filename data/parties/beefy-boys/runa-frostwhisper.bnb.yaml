@@ -56,7 +56,7 @@ character:
   movement:
     speed: [20, {base: 30, medium-load: -10}]
     run: [80, base: x4]
-    load: [92.9 lbs, {equipped: 34.1 lbs, pack: 58.8 lbs}]
+    load: [84.1 lbs, {equipped: 34.1 lbs, pack: 50 lbs}]
     capacity: {light: 50 lbs, medium: 100 lbs, heavy: 150 lbs, lift: 300 lbs, drag: 750 lbs}
   skills:
     _points: [60, {ranger: 42, human: 10, first-level: 18, int-skills: -10}]
@@ -154,13 +154,13 @@ character:
       - [Cold Weather Outfit, 1, clothing, 7 lbs, 305]
       - [Backpack, 1, container, 2 lbs, 306]
       - [Bedroll, 1, gear, 5 lbs, 307]
-      - [Fishhook, 2, supplies, 0.2 lbs, 308]
+      - [Fishhook, 2, supplies, 0.1 lbs, 308]
       - [Lantern Bullseye, 1, gear, 3 lbs, 309]
       - [Oil Smokeless 1 pint, 10, supplies, 1 lbs, 310]
       - [Iron Pot, 1, gear, 10 lbs, 311]
-      - [Waterskin, 2, gear, 8 lbs, 312]
+      - [Waterskin, 2, gear, 4 lbs, 312]
       - [Silk Rope 50 ft, 1, gear, 5 lbs, 313]
-      - [Sewing Needle, 2, supplies, 0.2 lbs, 314]
+      - [Sewing Needle, 2, supplies, 0.1 lbs, 314]
   notes:
     devotee: Ehlonna
     favored-enemies: Magical Beasts +4, Giants +2

@@ -15,7 +15,7 @@ character:
     complexion: Weathered
     build: Thin
   abilities:
-    strength: [8, str: -1]
+    strength: [12, str: 1, {base: 8, belt-enhancement: 4}]
     dexterity: [10, dex: 0]
     constitution: [10, con: 0]
     intelligence: [15, int: 2]
@@ -36,59 +36,58 @@ character:
     attack:
       bab: [9, druid: 9]
       melee:
-        _: [8, {bab: 9, str: -1}]
-        quarterstaff-2: [10, 1d6+1, x2, {_: 8, enhancement: 2}, {str: -1, enhancement: 2}, [quarterstaff, 2-hand, contains-mass-bulls-strength]]
+        _: [10, {bab: 9, str: 1}]
+        quarterstaff-2: [12, 1d6+3, x2, {_: 10, enhancement: 2}, {str: 1, enhancement: 2}, [quarterstaff, 2-hand, contains-mass-bulls-strength]]
       ranged:
         _: [9, {bab: 9, dex: 0}]
-      grapple: [8, {bab: 9, str: -1}]
+      grapple: [10, {bab: 9, str: 1}]
     defense:
       ac: [16, {base: 10, armor: 6, dex: 0}]
       touch-ac: [10, {base: 10, dex: 0}]
       flat-footed-ac: [16, {base: 10, armor: 6}]
-      max-dex: [3, medium-load: 3]
   movement:
     speed: [20, {base: 30, medium-load: -10}]
     run: [80, base: x4]
     load: [42.5 lbs, {equipped: 17 lbs, pack: 25.5 lbs}]
-    capacity: {light: 26 lbs, medium: 53 lbs, heavy: 80 lbs, lift: 160 lbs, drag: 400 lbs}
+    capacity: {light: 43 lbs, medium: 86 lbs, heavy: 130 lbs, lift: 260 lbs, drag: 650 lbs}
   skills:
     _points: [83, {druid: 48, int: 2, human: 12, first-level: 21}]
-    _acp: [-3, medium-load: -3]
+    _acp: [0]
     appraise: [2, int: 2]
-    balance: [-3, {dex: 0, acp: -3}]
+    balance: [0, {dex: 0, acp: 0}]
     bluff: [1, cha: 1]
-    climb: [-4, {str: -1, acp: -3}]
+    climb: [1, {str: 1, acp: 0}]
     concentration: [0, con: 0]
     craft: [2, int: 2]
     decipher-script: [.nan, {int: 2, not-trained: .nan}]
     diplomacy: [15, {cha: 1, ranks: [14, druid: 14]}]
     disable-device: [.nan, {int: 2, not-trained: .nan}]
     disguise: [1, cha: 1]
-    escape-artist: [-3, {dex: 0, acp: -3}]
+    escape-artist: [0, {dex: 0, acp: 0}]
     forgery: [2, int: 2]
     gather-information: [1, cha: 1]
     handle-animal: [15, {cha: 1, ranks: [14, druid: 14]}]
     heal: [10, {wis: 5, ranks: [5, druid: 5]}]
-    hide: [-3, {dex: 0, acp: -3}]
+    hide: [0, {dex: 0, acp: 0}]
     intimidate: [1, cha: 1]
-    jump: [-4, {str: -1, acp: -3}]
+    jump: [1, {str: 1, acp: 0}]
     knowledge-arcana: [5, {int: 2, ranks: [3, cross-class: 6]}]
     knowledge-nature: [20, {int: 2, ranks: [14, druid: 14], nature-sense: 2, survival-synergy: 2}]
     listen: [10, {wis: 5, ranks: [5, druid: 5]}]
-    move-silently: [-3, {dex: 0, acp: -3}]
+    move-silently: [0, {dex: 0, acp: 0}]
     open-lock: [.nan, {dex: 0, not-trained: .nan}]
     perform: [1, cha: 1]
     profession: [.nan, {wis: 5, not-trained: .nan}]
     ride: [12, {dex: 0, ranks: [10, druid: 10], handle-animal-synergy: 2}]
     search: [2, int: 2]
     sense-motive: [5, wis: 5]
-    sleight-of-hand: [.nan, {dex: 0, acp: -3, not-trained: .nan}]
+    sleight-of-hand: [.nan, {dex: 0, acp: 0, not-trained: .nan}]
     speak-language: [.nan, not-trained: .nan]
     spellcraft: [13, {int: 2, ranks: [11, druid: 11]}]
     spot: [12, {wis: 5, ranks: [7, druid: 7]}]
     survival: [18, {wis: 5, ranks: [11, druid: 11], nature-sense: 2}]
-    swim: [1, {str: -1, ranks: [8, druid: 8], acp: -6}]
-    tumble: [.nan, {dex: 0, acp: -3, not-trained: .nan}]
+    swim: [9, {str: 1, ranks: [8, druid: 8], acp: 0}]
+    tumble: [.nan, {dex: 0, acp: 0, not-trained: .nan}]
     use-magic-device: [.nan, {cha: 1, not-trained: .nan}]
     use-rope: [0, dex: 0]
   spells:
@@ -185,9 +184,15 @@ character:
       - Elvish
   inventory:
     equipped:
-      - [Wildling Clasp, 2, gear, 0 lbs, 359, [magic, throat-slot]]
-      - [Druid's Vestments, 1, gear, 0 lbs, 360, [magic, torso-slot]]
+      - [Wildling Clasp, 2, gear, 0.1 lbs, 359, [magic, throat-slot]]
+      - [Druid's Vestments, 1, gear, 0.1 lbs, 360, [magic, torso-slot]]
       - [Wand of Tiger's Tooth (20 charges), 1, wand, 0.1 lbs, 361, [magic]]
+      - [Belt of Giant's Strength +4, 1, gear, 1 lb, 1155.2, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
+      - [Heward's Handy Haversack, 1, container, 5 lbs, 1405, [magic, other-slot]]
+    pack:
+      - [Backpack, 2, container, 2 lbs, 1406]
+      - ["Berry, cave", 50, supplies, 0.05 lbs, 1407]
+      - [Tiger chow (per day), 6, supplies, 20 lbs, 1408]
   notes:
     point-buy: 28
     quarterstaff-2: Contains mass Bull's Strength
