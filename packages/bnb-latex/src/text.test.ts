@@ -8,6 +8,11 @@ describe('formatTitleKey', () => {
     )
     expect(formatTitleKey('the-end')).toBe('The End')
   })
+
+  it('keeps AC in capitals', () => {
+    expect(formatTitleKey('ac-vs-incorporeal')).toBe('AC vs Incorporeal')
+    expect(formatTitleKey('touch-ac')).toBe('Touch AC')
+  })
 })
 
 describe('formatWeaponName', () => {

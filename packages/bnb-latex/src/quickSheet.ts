@@ -287,19 +287,25 @@ function listEntries(entries: string[]): string {
 
 /**
  * The Options block: `\listrow`s for the special attacks, the attack
- * options and the combat gear, after a `\blockrule`; nothing when the
+ * options, the ammunition and the combat gear, after a `\blockrule`; nothing when the
  * character has none of them.
  */
 export function buildQuickOptionsBlock(
   character: Record<string, unknown>,
 ): string {
+  const carried = getCarriedItems(toRecord(character.inventory))
   const groups: [string, string[]][] = [
     ['Special', getSpecialAttacks(character).map(([, text]) => text)],
     ['Attack', getAttackOptionNames(character)],
     [
+      'Ammo',
+      carried
+        .filter((item) => String(item[2] ?? '').toLowerCase() === 'ammo')
+        .map(formatItem),
+    ],
+    [
       'Gear',
-      getCarriedItems(toRecord(character.inventory))
-        .filter(isCombatGear)
+      carried.filter(isCombatGear)
         .map(formatItem),
     ],
   ]

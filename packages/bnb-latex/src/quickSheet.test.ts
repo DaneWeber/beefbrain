@@ -156,6 +156,20 @@ describe('buildQuickOptionsBlock', () => {
     })
     expect(block).toBe('')
   })
+
+  it('lists the ammunition between the attack options and the gear', () => {
+    const block = buildQuickOptionsBlock({
+      inventory: {
+        equipped: [
+          ['Arrows', 31, 'ammo', '0.15 lbs', 1],
+          ['Wand Cure Light (45 charges)', 1, 'wand', '0 lbs', 2],
+          ['Rope', 1, 'gear', '5 lbs', 3],
+        ],
+      },
+    })
+    expect(block).toContain('\\listrow{Ammo}{Arrows\\listtie (31)}')
+    expect(block.indexOf('{Ammo}')).toBeLessThan(block.indexOf('{Gear}'))
+  })
 })
 
 describe('buildQuickSpellBlocks', () => {

@@ -64,8 +64,8 @@ character:
     defense:
       ac: [25, {base: 10, natural: 9, dex: 5, bracers-armor: 1}]
       touch-ac: [15, {base: 10, dex: 5}]
+      vs-incorporeal: [16, {base: 10, dex: 5, bracers-armor: 1}]
       flat-footed-ac: [20, {base: 10, natural: 9, bracers-armor: 1}]
-      incorporeal-ac: [16, {base: 10, dex: 5, bracers-armor: 1}]
       fire-resistance: 15
       immunities: Sleep, Paralysis, Poison
   movement:
@@ -117,6 +117,7 @@ character:
     use-rope: [5, dex: 5]
   special:
     feats:
+      - [Improved Disarm, hd: 1]
       - [Hover, hd: 1, [[combat.attack.options.hover, begin turn hovering to full attack without wing attacks]]]
       - [Flyby Attack, hd: 3, [[combat.attack.options.flyby-attack, move before and after a standard action in flight]]]
       - [Adroit Flyby Attack, hd: 6, [[combat.attack.options.flyby-attack, target has no attack of opportunity (Adroit)]]]
@@ -146,7 +147,7 @@ character:
       _total: 734 gp
       coins: [734 gp, 2.08 lbs, sack, {pp: 73, gp: 2, sp: 19, cp: 10}, 0.02 lbs]
     equipped:
-      - [Bracers of Armor +1, 1, gear, 1 lb, 46, {}, [magic, arms-slot], [[combat.defense.ac, bracers-armor: 1], [combat.defense.incorporeal-ac, bracers-armor: 1], [combat.defense.flat-footed-ac, bracers-armor: 1]]]
+      - [Bracers of Armor +1, 1, gear, 1 lb, 46, {}, [magic, arms-slot], [[combat.defense.ac, bracers-armor: 1], [combat.defense.vs-incorporeal, bracers-armor: 1], [combat.defense.flat-footed-ac, bracers-armor: 1]]]
       - [Everburning Candle, 1, gear, 1 lb, 48, {}, [magic]]
       - [Cloak of Charisma +2, 1, gear, 2 lbs, 50, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
       - [Belt of Giant’s Strength +4, 1, gear, 1 lb, 1155.1, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
@@ -166,7 +167,7 @@ character:
       - [Potion of Cure Light Wounds (1d8+1), 2, potion, 0.1 lbs, 57]
       - [Potion of Cure Serious Wounds (3d8+5), 2, potion, 0.1 lbs, 1179, {}, [magic]]
       - [Wooden Bowl, 1, gear, 1 lb, 40]
-      - [Smokestick, 1, supplies, 0.5 lbs, 41]
+      - [Smokestick, 1, ammo, 0.5 lbs, 41]
       - [Flask, 1, container, 1.5 lbs, 42]
       - [Quarterstaff, 1, weapon, 4 lbs, 43, {damage: 1d6, crit: x2}]
       - [Monk’s Outfit, 1, clothing, 2 lbs, 44]
@@ -178,6 +179,8 @@ character:
       - [Potion of Fly (5 minutes at 60 ft speed), 5, potion, 0.1 lbs, 55]
       - [Oil Smokeless (5 gal. barrel; 40 pints), 40, supplies, 1 lb, 1391]
   view-notes:
-    movement: "Hover: move action to halt in flight, then fly any direction at half speed"
+    movement:
+      - "Hover: move action to halt in flight, then fly any direction at half speed"
+      - "Planar Travel: to the Inner or Material Planes"
   notes:
     devotee: Obad-Hai
