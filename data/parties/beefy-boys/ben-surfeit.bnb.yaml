@@ -29,7 +29,7 @@ character:
     wisdom: [16, wis: 3, {base: 15, enhancement: 1}]
     charisma: [12, cha: 1, {base: 10, cloak-enhancement: 2}]
   levels:
-    xp: 93830
+    xp: 99699
     ecl: 14
     hd: [10, d12]
     hp: [120, {max-hp: 120, damage: 0}]
