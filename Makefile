@@ -45,5 +45,11 @@ $(PDF_DIR)/%-$(1).pdf: data/parties/%.bnb.yaml FORCE
 endef
 $(foreach t,$(TEMPLATES),$(eval $(call PDF_RULE,$(t))))
 
+# Name every sheet as a target too, so shell tab-completion can offer them
+# (it lists only named targets, never pattern rules or files on disk).
+SHEETS := $(foreach f,$(wildcard data/parties/*/*.bnb.yaml),\
+	$(foreach t,$(TEMPLATES),$(patsubst data/parties/%.bnb.yaml,$(PDF_DIR)/%-$(t).pdf,$(f))))
+$(SHEETS): FORCE
+
 .PHONY: FORCE
 FORCE:
