@@ -9,17 +9,17 @@ character:
     sex: M
     age: 50 years
     height: 11 ft. (nose to tail-base)
+    weight: 320 lbs
+    eyes: Pale Lavender
+    hair: None
+    build: Draconic
+    complexion: Sparkling Lavender
+    wingspan: 24 ft. (12 ft. minimum)
     neck-length: 5 ft.
     body-length: 6 ft.
     tail-length: 5 ft.
     arm-length: 4 ft.
     shoulder-width: 3 ft.
-    wingspan: 24 ft. (12 ft. minimum)
-    weight: 320 lbs
-    eyes: Pale Lavender
-    hair: None
-    complexion: Sparkling Lavender
-    build: Draconic
     legs: 4
   abilities:
     strength: [22, str: 6, {base: 14, racial: 4, belt-enhancement: 4}]

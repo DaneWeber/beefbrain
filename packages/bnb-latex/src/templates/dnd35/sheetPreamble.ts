@@ -231,7 +231,7 @@ ${EMOJI_ON}
   \setlength{\stackindent}{\blocklabel}%
   \setlength{\stackwidth}{\dimexpr\linewidth-\blocklabel\relax}%
   \setlength{\invname}{\dimexpr\stackwidth-\invqty-\invwt-6\tabcolsep\relax}%
-  \setlength{\slotname}{0.27\stackwidth}%
+  \setlength{\slotname}{0.293\stackwidth}%
   \setlength{\slotitems}{\dimexpr\stackwidth-\slotname-4\tabcolsep\relax}%
   \setlength{\traitname}{0.4\stackwidth}%
   \setlength{\traitdetail}{\dimexpr\stackwidth-\traitname-4\tabcolsep\relax}}

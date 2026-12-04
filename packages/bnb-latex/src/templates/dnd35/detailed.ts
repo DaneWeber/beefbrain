@@ -195,7 +195,6 @@ Current load & {{movement.load}} \\
 Light load & up to {{movement.capacity.light}} \\
 Medium load & up to {{movement.capacity.medium}} \\
 Heavy load & up to {{movement.capacity.heavy}} \\
-Lift over head & {{movement.capacity.heavy}} \\
 Lift off ground & {{movement.capacity.lift}} \\
 Push or drag & {{movement.capacity.drag}} \\
 \end{tabular}
