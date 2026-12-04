@@ -22,11 +22,11 @@ character:
     shoulder-width: 3 ft.
     legs: 4
   abilities:
-    strength: [22, str: 6, {base: 14, racial: 4, belt-enhancement: 4}]
-    dexterity: [20, dex: 5, {base: 18, enhancement: 2}]
-    constitution: [18, con: 4, {base: 15, racial: -1, enhancement: 4}]
+    strength: [22, str: 6, {base: 14, dragon: 4, belt-enhancement: 4}]
+    dexterity: [20, dex: 5, {base: 18, dragon: 2}]
+    constitution: [19, con: 4, {base: 15, dragon: 4}]
     intelligence: [15, int: 2]
-    wisdom: [16, wis: 3, {base: 15, enhancement: 1}]
+    wisdom: [16, wis: 3, {base: 15, hd: 1}]
     charisma: [12, cha: 1, {base: 10, cloak-enhancement: 2}]
   levels:
     xp: 99699
@@ -53,7 +53,8 @@ character:
         full-attack: [[bite, 16, 1d8+6, x2], [claw, 14, 1d6+3, x2], [claw, 14, 1d6+3, x2], [wing, 14, 1d4+3, x2], [wing, 14, 1d4+3, x2]]
       ranged:
         _: [15, {bab: 10, dex: 5}]
-        holy-sling-1: [17, 1d4+7, x2, {_: 15, enhancement: 2}, {str: 6, enhancement: 1}, [sling, holy, good-2d6-vs-evil, 50ft]]
+        holy-sling-1: [16, 1d4+7, x2, {_: 15, enhancement: 1}, {str: 6, enhancement: 1}, [sling, holy, good-2d6-vs-evil, 50ft]]
+        holy-sling-1-vs-evil: [16, 1d4+7+2d6, x2, {_: 15, enhancement: 1}, {str: 6, enhancement: 1, holy: 2d6}, [sling, holy, good-2d6-vs-evil, 50ft]]
       grapple: [16, {bab: 10, str: 6}]
       options:
         hover: [begin turn hovering to full attack without wing attacks]
@@ -123,6 +124,7 @@ character:
     dragon:
       - Immune to Sleep and Paralysis
       - Immune to Poison
+      - [Ability score adjustments, [[abilities.strength, dragon: 4], [abilities.dexterity, dragon: 2], [abilities.constitution, dragon: 4]]]
       - Blindsense 60 ft
       - Keen Senses (2x normal illumination, 4x shadowy)
       - Darkvision 120 ft
@@ -149,6 +151,7 @@ character:
       - [Cloak of Charisma +2, 1, gear, 2 lbs, 50, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
       - [Belt of Giant’s Strength +4, 1, gear, 1 lb, 1155.1, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
       - [Ring Gates (pair with holsters), 1, gear, 2 lbs, 358, {}, [magic]]
+      - [Sling +1 Holy, 1, weapon, 0.01 lbs, 45, {damage: 1d4, crit: x2, range: 50ft, enhancement: 1, holy: +2d6 vs evil}, [magic]]
     bandoliers:
       - [Bandolier (8 items), 2, container, 0.5 lbs, 1390]
       - [Alchemical Sleep Gas, 2, ammo, 0.1 lbs, 1388, {damage: Fort DC 15 or sleep 1 round followed by another save or 1d4 minutes, range: 10ft}]
@@ -167,7 +170,6 @@ character:
       - [Flask, 1, container, 1.5 lbs, 42]
       - [Quarterstaff, 1, weapon, 4 lbs, 43, {damage: 1d6, crit: x2}]
       - [Monk’s Outfit, 1, clothing, 2 lbs, 44]
-      - [Sling +1 Holy, 1, weapon, 0.01 lbs, 45, {damage: 1d4, crit: x2, range: 50ft, enhancement: 1, holy: +2d6 vs evil}, [magic]]
       - [Turkey bone, 1, gear, 0.1 lbs, 49]
       - [Sling Ammo Adamantine, 5, ammo, 0.5 lbs, 51, {}, [adamantine]]
       - [Sling Ammo Silvered, 18, ammo, 0.5 lbs, 52, {}, [silver]]
