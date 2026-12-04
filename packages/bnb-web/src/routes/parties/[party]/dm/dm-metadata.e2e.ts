@@ -149,7 +149,7 @@ test.describe('editing the DM inventory', () => {
 		await editor.getByLabel('Character').selectOption({ label: 'Runa Frostwhisper' });
 		await editor.getByRole('combobox', { name: 'Location', exact: true }).selectOption('pack');
 		await editor.getByLabel('Name', { exact: true }).fill('Cloak of Resistance +1');
-		await editor.getByLabel('Category').fill('gear');
+		await editor.getByRole('combobox', { name: 'Category', exact: true }).selectOption('gear');
 		await editor.getByLabel('Weight (each)').fill('1');
 		await editor.getByLabel(/^Tags/).fill('magic, shoulders-slot');
 		await editor.getByLabel('Market value (gp, each)').fill('1000');
@@ -182,7 +182,8 @@ test.describe('editing the DM inventory', () => {
 			'thrown'
 		);
 
-		await bar.getByLabel('Category').fill('sidearm');
+		await bar.getByLabel('Category', { exact: true }).selectOption('New category…');
+		await bar.getByLabel('New category').fill('sidearm');
 		await bar.getByRole('button', { name: 'Set' }).click();
 		await expect(page.getByText('Set category "sidearm" on 2 items.')).toBeVisible();
 

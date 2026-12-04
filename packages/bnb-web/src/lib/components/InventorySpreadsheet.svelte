@@ -348,12 +348,13 @@
 		lastToggled = null;
 	}
 
-	/** Select value meaning "type a new location". */
-	const NEW_LOCATION = '__new__';
+	/** Select value meaning "type a new location" or "type a new category". */
+	const NEW_OPTION = '__new__';
 	let bulkSlug = $state('');
 	let bulkLocationChoice = $state('');
 	let bulkNewLocation = $state('');
-	let bulkCategory = $state('');
+	let bulkCategoryChoice = $state('');
+	let bulkNewCategory = $state('');
 	let bulkAddTag = $state('');
 	let bulkRemoveTag = $state('');
 	let bulkBusy = $state(false);
@@ -363,14 +364,22 @@
 	);
 	const bulkLocationOptions = $derived(bulkCharacter?.locations ?? []);
 	const bulkShownLocation = $derived(
-		bulkLocationChoice === NEW_LOCATION || bulkLocationOptions.includes(bulkLocationChoice)
+		bulkLocationChoice === NEW_OPTION || bulkLocationOptions.includes(bulkLocationChoice)
 			? bulkLocationChoice
-			: (bulkLocationOptions[0] ?? NEW_LOCATION)
+			: (bulkLocationOptions[0] ?? NEW_OPTION)
 	);
 	const bulkLocation = $derived(
-		bulkShownLocation === NEW_LOCATION
+		bulkShownLocation === NEW_OPTION
 			? bulkNewLocation.trim().toLowerCase().replace(/\s+/g, '-')
 			: bulkShownLocation
+	);
+	const bulkShownCategory = $derived(
+		bulkCategoryChoice === NEW_OPTION || categories.includes(bulkCategoryChoice)
+			? bulkCategoryChoice
+			: (categories[0] ?? NEW_OPTION)
+	);
+	const bulkCategory = $derived(
+		bulkShownCategory === NEW_OPTION ? bulkNewCategory.trim() : bulkShownCategory
 	);
 	/** Tags on at least one selected row, with how many carry each. */
 	const selectedTags = $derived.by(() => {
@@ -654,9 +663,9 @@
 					{#each bulkLocationOptions as option (option)}
 						<option value={option}>{option}</option>
 					{/each}
-					<option value={NEW_LOCATION}>New location…</option>
+					<option value={NEW_OPTION}>New location…</option>
 				</select>
-				{#if bulkShownLocation === NEW_LOCATION}
+				{#if bulkShownLocation === NEW_OPTION}
 					<input
 						aria-label="New location"
 						bind:value={bulkNewLocation}
@@ -674,19 +683,25 @@
 				}}
 			>
 				<label for="bulk-category">Category</label>
-				<input
+				<select
 					id="bulk-category"
-					bind:value={bulkCategory}
-					list="bulk-categories"
-					size="10"
-					autocomplete="off"
-				/>
-				<datalist id="bulk-categories">
+					value={bulkShownCategory}
+					onchange={(event) => (bulkCategoryChoice = event.currentTarget.value)}
+				>
 					{#each categories as option (option)}
-						<option value={option}></option>
+						<option value={option}>{option}</option>
 					{/each}
-				</datalist>
-				<button type="submit" disabled={bulkBusy || !bulkCategory.trim()}>Set</button>
+					<option value={NEW_OPTION}>New category…</option>
+				</select>
+				{#if bulkShownCategory === NEW_OPTION}
+					<input
+						aria-label="New category"
+						bind:value={bulkNewCategory}
+						placeholder="gear"
+						size="10"
+					/>
+				{/if}
+				<button type="submit" disabled={bulkBusy || !bulkCategory}>Set</button>
 			</form>
 			<form
 				class="bulk-group"

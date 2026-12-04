@@ -58,7 +58,7 @@
 		onCancel
 	}: Props = $props();
 
-	/** Select value meaning "type a new one" for locations and standard items. */
+	/** Select value meaning "type a new one" for locations, categories and standard items. */
 	const NEW = '__new__';
 
 	const AURA_STRENGTHS = ['none', 'faint', 'moderate', 'strong', 'overwhelming'];
@@ -110,7 +110,8 @@
 	let idText = $state(seed.idText);
 	let name = $state(seed.name);
 	let quantity = $state(seed.quantity);
-	let category = $state(seed.category);
+	let categoryChoice = $state(seed.category);
+	let newCategory = $state('');
 	let weight = $state(seed.weight);
 	let tags: string[] = $state(seed.tags);
 	let details = $state(seed.details);
@@ -138,7 +139,8 @@
 		idText = item && item.itemId > 0 ? String(item.itemId) : '';
 		name = item?.description ?? '';
 		quantity = item?.quantity ?? 1;
-		category = item?.category ?? 'gear';
+		categoryChoice = item?.category ?? 'gear';
+		newCategory = '';
 		weight = item?.weightText ?? '0 lbs';
 		tags = [...(item?.tags ?? [])];
 		details = item?.detailLines ?? '';
@@ -163,6 +165,14 @@
 	const location = $derived(
 		shownLocation === NEW ? newLocation.trim().toLowerCase().replace(/\s+/g, '-') : shownLocation
 	);
+
+	// Keep the row's own category selectable even when no other item uses it.
+	const categoryOptions = $derived(
+		categoryChoice === NEW || categories.includes(categoryChoice)
+			? categories
+			: [...categories, categoryChoice].sort()
+	);
+	const category = $derived(categoryChoice === NEW ? newCategory.trim() : categoryChoice);
 
 	function slugify(text: string): string {
 		return text
@@ -291,6 +301,10 @@
 			error = 'Give the new location a name.';
 			return;
 		}
+		if (!category) {
+			error = 'Give the new category a name.';
+			return;
+		}
 		saving = true;
 		error = null;
 		try {
@@ -402,13 +416,19 @@
 		</label>
 		<label>
 			Category
-			<input name="category" bind:value={category} list="editor-categories" required />
-			<datalist id="editor-categories">
-				{#each categories as option (option)}
-					<option value={option}></option>
+			<select name="category" bind:value={categoryChoice}>
+				{#each categoryOptions as option (option)}
+					<option value={option}>{option}</option>
 				{/each}
-			</datalist>
+				<option value={NEW}>Add another category…</option>
+			</select>
 		</label>
+		{#if categoryChoice === NEW}
+			<label>
+				New category
+				<input name="newCategory" bind:value={newCategory} placeholder="gear" required />
+			</label>
+		{/if}
 		<label>
 			Weight (each)
 			<input name="weight" bind:value={weight} placeholder="2 lbs" />
