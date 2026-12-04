@@ -3,6 +3,7 @@ import {
 	extractAllInventoryItems,
 	formatMissingItemIdWarning,
 	getMissingItemIds,
+	nextFreeItemId,
 	type CharacterData
 } from './inventory';
 
@@ -84,5 +85,33 @@ describe('missing item IDs', () => {
 
 		expect(ids.every((id) => id < 0)).toBe(true);
 		expect(new Set(ids).size).toBe(ids.length);
+	});
+});
+
+describe('decimal item IDs', () => {
+	it('reads the DM notes of the whole part', () => {
+		const items = extractAllInventoryItems(
+			[
+				character('Landorf', [['Arrow +1', 20, 'ammo', '3 lbs', 316]]),
+				character('Runa', [['Arrow +1', 10, 'ammo', '1.5 lbs', 316.1]])
+			],
+			{ items: { 316: { description: 'Arrows +1 (bane)', marketValue: 47 } }, itemMapping: {} }
+		);
+		expect(items.map((i) => [i.itemId, i.id, i.trueDescription, i.marketValue])).toEqual([
+			[316, '316', 'Arrows +1 (bane)', 47],
+			[316.1, '316.1', 'Arrows +1 (bane)', 47]
+		]);
+	});
+
+	it('counts as a real ID, not a missing one', () => {
+		const items = extractAllInventoryItems([
+			character('Runa', [['Arrow', 1, 'ammo', '0 lbs', 3.5]])
+		]);
+		expect(getMissingItemIds(items)).toBeUndefined();
+	});
+
+	it('advances the next free ID by whole part', () => {
+		expect(nextFreeItemId(1, [316.1, 12])).toBe(317);
+		expect(nextFreeItemId(400, [316.9])).toBe(400);
 	});
 });

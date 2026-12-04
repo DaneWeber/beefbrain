@@ -32,7 +32,7 @@ export type CharacterData = Record<string, any>;
  * Represents an inventory item with all relevant fields
  */
 export interface InventoryItem {
-	itemId: number; // Unique integer ID tracking the item across transfers
+	itemId: number; // Unique ID tracking the item across transfers; may be decimal (see notesIdOf)
 	id: string; // Display identifier (e.g., "001" or "Illigrim/equipped/0")
 	key: string; // Row identity on disk: "<slug>/<location>/<index>" (IDs can be missing)
 	slug: string; // Character file slug
@@ -109,14 +109,33 @@ export function parsePriceGp(value: unknown): number | null {
 }
 
 /**
+ * A row's item ID is a number of 1 or more, unique across the party. A whole
+ * ID such as 316 has DM notes of its own. A decimal ID such as 316.1 shares
+ * the notes of its whole part (316): one stack of identical items split
+ * between characters keeps a single set of notes while every row stays
+ * uniquely identified.
+ */
+export function isItemId(id: unknown): id is number {
+	return typeof id === 'number' && Number.isFinite(id) && id >= 1 && id <= Number.MAX_SAFE_INTEGER;
+}
+
+/** The DM-notes key for an item ID: its whole part (316.1 → 316). */
+export function notesIdOf(id: number): number {
+	return Math.trunc(id);
+}
+
+/**
  * The next item ID nothing has claimed: past the metadata's own counter, every
- * ID on a character row, and every ID the metadata has notes for (including
- * notes no row points at any more, so they are never silently adopted).
+ * ID on a character row (decimal ones by their whole part), and every ID the
+ * metadata has notes for (including notes no row points at any more, so they
+ * are never silently adopted).
  */
 export function nextFreeItemId(metadataNextId: number, usedIds: Iterable<number>): number {
 	let next = Number.isSafeInteger(metadataNextId) && metadataNextId > 0 ? metadataNextId : 1;
 	for (const id of usedIds) {
-		if (Number.isSafeInteger(id) && id >= next) next = id + 1;
+		if (!isItemId(id)) continue;
+		const whole = notesIdOf(id);
+		if (whole >= next) next = whole + 1;
 	}
 	return next;
 }
@@ -153,12 +172,13 @@ function parseItem(
 	// Get metadata for this item
 	let enrichedMetadata = null;
 	let templateKey = '';
-	if (dmMetadata && itemId >= 0 && dmMetadata.items && itemId in dmMetadata.items) {
+	const notesId = notesIdOf(itemId);
+	if (dmMetadata && itemId >= 1 && dmMetadata.items && notesId in dmMetadata.items) {
 		enrichedMetadata = resolveItemMetadata(
-			dmMetadata.items[itemId] as Record<string, unknown>,
+			dmMetadata.items[notesId] as Record<string, unknown>,
 			dmMetadata.templates
 		);
-		templateKey = String((dmMetadata.items[itemId] as Record<string, unknown>).template ?? '');
+		templateKey = String((dmMetadata.items[notesId] as Record<string, unknown>).template ?? '');
 	}
 
 	// Extract metadata values with fallbacks to YAML/auto-detected values

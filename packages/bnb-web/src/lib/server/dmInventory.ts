@@ -4,7 +4,9 @@
  * that don't have one yet.
  *
  * An item ID (position 4 of an inventory row) is what links the row to its DM
- * metadata, and it must be unique across the whole party. Every change here
+ * metadata, and it must be unique across the whole party. A decimal ID such as
+ * 316.1 uses the notes of its whole part (316), so a split stack can sit in
+ * several inventories under one set of notes (see notesIdOf). Every change here
  * therefore reads every character in the party plus the metadata, checks the
  * result, and only then writes, all inside the party's write lock.
  */
@@ -19,7 +21,9 @@ import {
 	extractAuraType,
 	getAuraStrength,
 	inventoryLocations,
+	isItemId,
 	nextFreeItemId,
+	notesIdOf,
 	parsePriceGp,
 	resolveItemMetadata
 } from '$lib/inventory';
@@ -194,6 +198,20 @@ function rowId(row: unknown[]): number | null {
 	return typeof row[4] === 'number' ? row[4] : null;
 }
 
+/** Rows other than `except` whose IDs use the DM notes filed under `notesId`. */
+function rowsUsingNotes(
+	snapshot: PartySnapshot,
+	notesId: number,
+	except: unknown[] | undefined
+): RowHolder[] {
+	const holders: RowHolder[] = [];
+	for (const holder of allRows(snapshot)) {
+		const id = rowId(holder.row);
+		if (holder.row !== except && id !== null && notesIdOf(id) === notesId) holders.push(holder);
+	}
+	return holders;
+}
+
 function describeHolder(holder: RowHolder): string {
 	return `${holder.character.name}'s "${String(holder.row[0])}" (${holder.location})`;
 }
@@ -248,8 +266,8 @@ function normalizeWeight(value: string): string {
 }
 
 function checkId(id: number): number {
-	if (!Number.isSafeInteger(id) || id < 1) {
-		throw new InventoryEditError(`Item ID must be a whole number of 1 or more (got ${id})`, 400);
+	if (!isItemId(id)) {
+		throw new InventoryEditError(`Item ID must be a number of 1 or more (got ${id})`, 400);
 	}
 	return id;
 }
@@ -406,6 +424,11 @@ function applySave(
 	const templateKey = checkTemplateKey(request.templateKey);
 	const previousId = source ? rowId(source.row) : null;
 
+	const previousNotesId = previousId === null ? null : notesIdOf(previousId);
+	// Whether other rows still use this row's current notes, so they must stay put.
+	const previousNotesShared =
+		previousNotesId !== null && rowsUsingNotes(snapshot, previousNotesId, source?.row).length > 0;
+
 	// Settle the ID before touching anything.
 	let id: number;
 	let linkedExistingMetadata = false;
@@ -429,28 +452,33 @@ function applySave(
 					'duplicate-id'
 				);
 			}
-			const existing = snapshot.metadata.items[id];
-			if (existing) {
-				if (!request.linkExistingMetadata) {
-					const description = resolveItemMetadata(
-						existing,
-						snapshot.metadata.templates
-					).description;
-					const label = description ? `"${description}"` : 'an unnamed item';
-					throw new InventoryEditError(
-						`ID ${id} isn't on any character, but the DM notes already describe it as ${label}. ` +
-							'Linking keeps those notes as they are and ignores the notes in this form' +
-							(previousId !== null && snapshot.metadata.items[previousId]
-								? `; the notes under ID ${previousId} stay on file, unattached.`
-								: '.'),
-						409,
-						'needs-link'
-					);
-				}
+		}
+		const notesId = notesIdOf(id);
+		const existing = snapshot.metadata.items[notesId];
+		if (notesId !== previousNotesId && existing) {
+			if (rowsUsingNotes(snapshot, notesId, source?.row).length > 0) {
+				// Another row already uses these notes (as 316 or 316.x): share them as they are.
+				linkedExistingMetadata = true;
+			} else if (!request.linkExistingMetadata) {
+				const description = resolveItemMetadata(existing, snapshot.metadata.templates).description;
+				const label = description ? `"${description}"` : 'an unnamed item';
+				throw new InventoryEditError(
+					`ID ${notesId} isn't on any character, but the DM notes already describe it as ${label}. ` +
+						'Linking keeps those notes as they are and ignores the notes in this form' +
+						(previousNotesId !== null &&
+						!previousNotesShared &&
+						snapshot.metadata.items[previousNotesId]
+							? `; the notes under ID ${previousNotesId} stay on file, unattached.`
+							: '.'),
+					409,
+					'needs-link'
+				);
+			} else {
 				linkedExistingMetadata = true;
 			}
 		}
 	}
+	const notesId = notesIdOf(id);
 
 	const row = buildRow(source?.row ?? null, item, id);
 
@@ -469,8 +497,9 @@ function applySave(
 
 	// Then the metadata.
 	if (!linkedExistingMetadata) {
-		if (previousId !== null && previousId !== id)
-			renumberMetadata(snapshot.metadata, previousId, id);
+		// Notes this row alone used follow it to its new ID; shared ones stay for the others.
+		if (previousNotesId !== null && previousNotesId !== notesId && !previousNotesShared)
+			renumberMetadata(snapshot.metadata, previousNotesId, notesId);
 		if (templateKey) {
 			snapshot.metadata.templates[templateKey] = {
 				description: metadata.description || cleanText(item.name, 'Name'),
@@ -478,16 +507,16 @@ function applySave(
 				auraStrength: metadata.auraStrength,
 				auraType: metadata.auraType
 			};
-			snapshot.metadata.items[id] = {
+			snapshot.metadata.items[notesId] = {
 				template: templateKey,
 				origin: metadata.origin,
 				dmNotes: metadata.dmNotes
 			};
 		} else {
-			snapshot.metadata.items[id] = metadata;
+			snapshot.metadata.items[notesId] = metadata;
 		}
 	}
-	snapshot.metadata.nextId = Math.max(Number(snapshot.metadata.nextId) || 1, id + 1);
+	snapshot.metadata.nextId = Math.max(Number(snapshot.metadata.nextId) || 1, notesId + 1);
 
 	return { id, slug: target.slug, location, linkedExistingMetadata };
 }

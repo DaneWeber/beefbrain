@@ -9,7 +9,7 @@
 	export interface IdContext {
 		/** Every listed row with an ID: who holds it. */
 		rowIds: Map<number, { key: string; label: string }>;
-		/** DM notes on file, by ID. */
+		/** DM notes on file, by whole ID (316.1 uses the notes of 316). */
 		metadataDescriptions: Record<number, string>;
 		nextId: number;
 	}
@@ -29,7 +29,7 @@
 	import { base } from '$app/paths';
 	import { onMount, untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
-	import { AURA_TYPES, type InventoryItem } from '$lib/inventory';
+	import { AURA_TYPES, isItemId, notesIdOf, type InventoryItem } from '$lib/inventory';
 	import TagInput from './TagInput.svelte';
 
 	interface Props {
@@ -198,8 +198,8 @@
 				: { kind: 'error', text: 'An ID can be changed but not removed.' };
 		}
 		const id = Number(text);
-		if (!Number.isSafeInteger(id) || id < 1) {
-			return { kind: 'error', text: 'IDs are whole numbers of 1 or more.' };
+		if (!isItemId(id)) {
+			return { kind: 'error', text: 'IDs are numbers of 1 or more, such as 316 or 316.1.' };
 		}
 		if (id === originalId) return { kind: 'ok', text: '' };
 		const holder = idContext.rowIds.get(id);
@@ -209,19 +209,45 @@
 				text: `Already used by ${holder.label}. Next free ID: ${idContext.nextId}.`
 			};
 		}
-		if (id in idContext.metadataDescriptions) {
-			const label = idContext.metadataDescriptions[id] || 'an unnamed item';
+		const notesId = notesIdOf(id);
+		const originalNotesId = originalId === null ? null : notesIdOf(originalId);
+		const othersOnNotes = [...idContext.rowIds]
+			.filter(([other, row]) => notesIdOf(other) === notesId && row.key !== original?.key)
+			.map(([, row]) => row.label);
+		if (notesId === originalNotesId) {
 			return {
-				kind: 'warn',
-				text: `No item has this ID, but DM notes for "${label}" are on file under it. Saving will ask whether to link this item to those notes.`
+				kind: 'ok',
+				text: othersOnNotes.length
+					? `Free. Keeps sharing the DM notes of ${notesId} with ${othersOnNotes.join(', ')}.`
+					: 'Free.'
 			};
 		}
+		if (othersOnNotes.length) {
+			return {
+				kind: 'warn',
+				text: `Will share the DM notes of ${notesId} with ${othersOnNotes.join(', ')}; the notes in this form are ignored.`
+			};
+		}
+		if (notesId in idContext.metadataDescriptions) {
+			const label = idContext.metadataDescriptions[notesId] || 'an unnamed item';
+			return {
+				kind: 'warn',
+				text: `No item uses ID ${notesId}, but DM notes for "${label}" are on file under it. Saving will ask whether to link this item to those notes.`
+			};
+		}
+		const originalShared =
+			originalNotesId !== null &&
+			[...idContext.rowIds].some(
+				([other, row]) => notesIdOf(other) === originalNotesId && row.key !== original?.key
+			);
 		return {
 			kind: 'ok',
 			text:
-				originalId !== null
-					? `Free. The DM notes for ID ${originalId} will move to ${id}.`
-					: 'Free.'
+				originalNotesId === null
+					? 'Free.'
+					: originalShared
+						? `Free. The DM notes of ${originalNotesId} stay with the items still using them; this item gets a copy under ${notesId}.`
+						: `Free. The DM notes for ID ${originalNotesId} will move to ${notesId}.`
 		};
 	});
 
@@ -357,7 +383,7 @@
 			Item ID
 			<input
 				name="id"
-				inputmode="numeric"
+				inputmode="decimal"
 				bind:value={idText}
 				placeholder={`auto (${idContext.nextId})`}
 				aria-describedby="editor-id-status"

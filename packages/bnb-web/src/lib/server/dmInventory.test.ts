@@ -385,6 +385,95 @@ describe.sequential('DM inventory editing', () => {
 		});
 	});
 
+	describe('decimal IDs (a stack split between characters)', () => {
+		async function rowById(slug: string, id: number): Promise<{ ref: ItemRef; row: unknown[] }> {
+			const inventory = (await readCharacter(slug)).character.inventory;
+			for (const [location, rows] of Object.entries(inventory)) {
+				if (!Array.isArray(rows)) continue;
+				const index = rows.findIndex((row) => Array.isArray(row) && row[4] === id);
+				if (index !== -1) {
+					const row = rows[index] as unknown[];
+					return { ref: { slug, location, index, id, name: String(row[0]) }, row };
+				}
+			}
+			throw new Error(`no row ${id} for ${slug}`);
+		}
+
+		it('shares the notes of the whole ID with no prompt, and leaves them as they were', async () => {
+			const before = await readMetadata();
+			const result = await addInventoryItem(PARTY, {
+				item: item({ slug: 'runa-frostwhisper', id: 209.1 }),
+				metadata: meta({ description: 'typed in form' })
+			});
+
+			expect(result).toMatchObject({ id: 209.1, linkedExistingMetadata: true });
+			expect((await rowById('runa-frostwhisper', 209.1)).row[4]).toBe(209.1);
+			const after = await readMetadata();
+			expect(after.items[209]).toEqual(before.items[209]);
+			expect(Object.keys(after.items)).not.toContain('209.1');
+			expect(after.nextId).toBe(before.nextId);
+		});
+
+		it('saves an edit to a decimal row into the shared notes', async () => {
+			await addInventoryItem(PARTY, {
+				item: item({ slug: 'runa-frostwhisper', id: 209.1 }),
+				metadata: meta()
+			});
+			const { ref, row } = await rowById('runa-frostwhisper', 209.1);
+			const result = await updateInventoryItem(PARTY, ref, {
+				item: {
+					...item({ slug: ref.slug, location: ref.location, id: 209.1 }),
+					name: String(row[0])
+				},
+				metadata: meta({ description: 'Shared notes', dmNotes: 'edited from 209.1' })
+			});
+
+			expect(result.linkedExistingMetadata).toBe(false);
+			expect((await readMetadata()).items[209]).toMatchObject({
+				description: 'Shared notes',
+				dmNotes: 'edited from 209.1'
+			});
+		});
+
+		it('refuses a decimal ID another row already uses', async () => {
+			await addInventoryItem(PARTY, {
+				item: item({ slug: 'runa-frostwhisper', id: 209.1 }),
+				metadata: meta()
+			});
+			await expect(
+				addInventoryItem(PARTY, { item: item({ id: 209.1 }), metadata: meta() })
+			).rejects.toMatchObject({ status: 409, code: 'duplicate-id' });
+		});
+
+		it('leaves shared notes in place when one part of the stack moves to a new ID', async () => {
+			const before = await readMetadata();
+			await addInventoryItem(PARTY, {
+				item: item({ slug: 'runa-frostwhisper', id: 209.1 }),
+				metadata: meta()
+			});
+			const { ref, row } = await rowById('runa-frostwhisper', 209.1);
+			await updateInventoryItem(PARTY, ref, {
+				item: {
+					...item({ slug: ref.slug, location: ref.location, id: 5000 }),
+					name: String(row[0])
+				},
+				metadata: meta({ description: 'Copied notes' })
+			});
+
+			const after = await readMetadata();
+			expect(after.items[209]).toEqual(before.items[209]);
+			expect(after.items[5000]).toMatchObject({ description: 'Copied notes' });
+		});
+
+		it('allocates the next whole ID past decimal ones', async () => {
+			const before = await readMetadata();
+			const high = before.nextId + 10;
+			await addInventoryItem(PARTY, { item: item({ id: high + 0.5 }), metadata: meta() });
+			const result = await addInventoryItem(PARTY, { item: item(), metadata: meta() });
+			expect(result.id).toBe(high + 1);
+		});
+	});
+
 	it('will not overwrite a DM metadata file it cannot parse', async () => {
 		await writeFile(join(partyRoot, 'dm', 'item-metadata.yaml'), 'items: [unclosed');
 		const files = await snapshotFiles();
