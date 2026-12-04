@@ -64,7 +64,7 @@ character:
       ac: [25, {base: 10, natural: 9, dex: 5, bracers-armor: 1}]
       touch-ac: [15, {base: 10, dex: 5}]
       flat-footed-ac: [20, {base: 10, natural: 9, bracers-armor: 1}]
-      incorporeal-ac: [15, {base: 10, dex: 5, bracers-armor: 1}]
+      incorporeal-ac: [16, {base: 10, dex: 5, bracers-armor: 1}]
       fire-resistance: 15
       immunities: Sleep, Paralysis, Poison
   movement:
@@ -73,7 +73,7 @@ character:
     fly-poor: [150]
     burrow: [20]
     swim: [10]
-    load: [105.1 lbs, {equipped: 5 lbs, pack: 100.1 lbs}]
+    load: [109 lbs, {equipped: 7 lbs, sack: 94.8 lbs, bandoliers: 7.2 lbs}]
     capacity: {light: 260 lbs, medium: 520 lbs, heavy: 780 lbs, lift: 1560 lbs, drag: 3900 lbs}
   skills:
     _points: [104, dragon: 104]
@@ -139,22 +139,29 @@ character:
       - Sylvan
       - Draconic
   inventory:
-    _on: [equipped, pack]
+    _on: [equipped, bandoliers, sack]
     money:
       _total: 734 gp
-      coins: [734 gp, 2.08 lbs, pack, {pp: 73, gp: 2, sp: 19, cp: 10}, 0.02 lbs]
+      coins: [734 gp, 2.08 lbs, sack, {pp: 73, gp: 2, sp: 19, cp: 10}, 0.02 lbs]
     equipped:
-      - [Bracers of Armor +1, 1, gear, 1 lb, 46, {}, [magic, arms-slot], [[combat.defense.ac, bracers-armor: 1], [combat.defense.incorporeal-ac, bracers-armor: 1]]]
-      - [Everburning Candle, 1, gear, 1 lb, 48, [magic]]
+      - [Bracers of Armor +1, 1, gear, 1 lb, 46, {}, [magic, arms-slot], [[combat.defense.ac, bracers-armor: 1], [combat.defense.incorporeal-ac, bracers-armor: 1], [combat.defense.flat-footed-ac, bracers-armor: 1]]]
+      - [Everburning Candle, 1, gear, 1 lb, 48, {}, [magic]]
       - [Cloak of Charisma +2, 1, gear, 2 lbs, 50, {}, [magic, shoulders-slot], [[abilities.charisma, cloak-enhancement: 2]]]
       - [Belt of Giant’s Strength +4, 1, gear, 1 lb, 1155.1, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
-      - [Ring Gates (pair), 1, gear, 2 lbs, 358, [magic]]
-    pack:
+      - [Ring Gates (pair with holsters), 1, gear, 2 lbs, 358, {}, [magic]]
+    bandoliers:
+      - [Bandolier (8 items), 2, container, 0.5 lbs, 1390]
+      - [Alchemical Sleep Gas, 2, ammo, 0.1 lbs, 1388, {damage: Fort DC 15 or sleep 1 round followed by another save or 1d4 minutes, range: 10ft}]
+      - [Alchemist's Fire, 6, ammo, 1 lb, 1389]
+    sack:
+      - [Sack, 1, container, 0.5 lb, 1425]
       - [Belt with gold and gem buckle, 1, gear, 1 lbs, 1059]
-      - [diamond for resurrection, 1, gear, 0.1 lbs, 59, {}, [magic]]
-      - [Potion Reduce Person, 1, potion, 0.1 lbs, 58]
-      - [Potion Blur, 2, potion, 0.1 lbs, 56]
-      - [Potion Cure Light Wounds 1d8+1, 2, potion, 0.1 lbs, 57]
+      - [diamond (for resurrection), 1, gear, 0.1 lbs, 59, {}, [magic]]
+      - [Potion of Reduce Person (1 min), 1, potion, 0.1 lbs, 58]
+      - [Potion of Blur (3 min), 2, potion, 0.1 lbs, 56]
+      - [Potion of Bull’s Strength +4 (3 min), 2, potion, 0.1 lbs, 1182, {}, [magic]]
+      - [Potion of Cure Light Wounds (1d8+1), 2, potion, 0.1 lbs, 57]
+      - [Potion of Cure Serious Wounds (3d8+5), 2, potion, 0.1 lbs, 1179, {}, [magic]]
       - [Wooden Bowl, 1, gear, 1 lb, 40]
       - [Smokestick, 1, supplies, 0.5 lbs, 41]
       - [Flask, 1, container, 1.5 lbs, 42]
@@ -165,12 +172,9 @@ character:
       - [Sling Ammo Adamantine, 5, ammo, 0.5 lbs, 51, {}, [adamantine]]
       - [Sling Ammo Silvered, 18, ammo, 0.5 lbs, 52, {}, [silver]]
       - [Sling Ammo Cold Iron, 58, ammo, 0.5 lbs, 53, {}, [cold-iron]]
-      - [Potion Barkskin, 1, potion, 0.1 lbs, 54]
-      - [Potion Fly, 5, potion, 0.1 lbs, 55]
-      - [Alchemical Sleep Gas, 2, supplies, 0.1 lbs, 1388]
-      - [Alchemist's Fire, 6, supplies, 1 lb, 1389]
-      - [Bandolier, 2, container, 0.5 lbs, 1390]
-      - [Oil Smokeless 1 pint (5 gal. barrel), 40, supplies, 1 lb, 1391]
+      - [Potion of Barkskin +2 (natural armor for 30 min), 1, potion, 0.1 lbs, 54]
+      - [Potion of Fly (5 minutes at 60 ft speed), 5, potion, 0.1 lbs, 55]
+      - [Oil Smokeless (5 gal. barrel; 40 pints), 40, supplies, 1 lb, 1391]
   view-notes:
     movement: "Hover: move action to halt in flight, then fly any direction at half speed"
   notes:

@@ -1,4 +1,4 @@
-nextId: 1425
+nextId: 1426
 templates:
   smokestick:
     description: Smokestick
@@ -25,6 +25,11 @@ templates:
     marketValue: 50
     auraStrength: faint
     auraType: conjuration
+  sack:
+    description: Sack
+    marketValue: 0.1
+    auraStrength: none
+    auraType: none
 items:
   '1':
     description: Heward's Handy Haversack
@@ -3172,6 +3177,10 @@ items:
     auraType: none
     origin: Purchased from Ulthirmbor
     dmNotes: Party purchase. Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+  '1425':
+    template: sack
+    origin: ''
+    dmNotes: ''
 itemMapping:
   Black Stag/equipped/0: 1
   Black Stag/equipped/1: 2
