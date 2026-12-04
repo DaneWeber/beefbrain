@@ -119,38 +119,38 @@ character:
         - Detect Magic
         - Detect Magic
       "1":
-        - Summon Nature's Ally I
-        - Summon Nature's Ally I
-        - Summon Nature's Ally I
-        - Summon Nature's Ally I
-        - Summon Nature's Ally I
-        - Summon Nature's Ally I
-        - Summon Nature's Ally I
+        - Summon Nature’s Ally I
+        - Summon Nature’s Ally I
+        - Summon Nature’s Ally I
+        - Summon Nature’s Ally I
+        - Summon Nature’s Ally I
+        - Summon Nature’s Ally I
+        - Summon Nature’s Ally I
       "2":
-        - Summon Nature's Ally II
-        - Summon Nature's Ally II
-        - Summon Nature's Ally II
-        - Summon Nature's Ally II
-        - Summon Nature's Ally II
+        - Summon Nature’s Ally II
+        - Summon Nature’s Ally II
+        - Summon Nature’s Ally II
+        - Summon Nature’s Ally II
+        - Summon Nature’s Ally II
       "3":
-        - Summon Nature's Ally III
-        - Summon Nature's Ally III
-        - Summon Nature's Ally III
-        - Summon Nature's Ally III
-        - Summon Nature's Ally III
+        - Summon Nature’s Ally III
+        - Summon Nature’s Ally III
+        - Summon Nature’s Ally III
+        - Summon Nature’s Ally III
+        - Summon Nature’s Ally III
       "4":
-        - Summon Nature's Ally IV
-        - Summon Nature's Ally IV
-        - Summon Nature's Ally IV
-        - Summon Nature's Ally IV
+        - Summon Nature’s Ally IV
+        - Summon Nature’s Ally IV
+        - Summon Nature’s Ally IV
+        - Summon Nature’s Ally IV
       "5":
-        - Summon Nature's Ally V
-        - Summon Nature's Ally V
-        - Summon Nature's Ally V
-        - Summon Nature's Ally V
+        - Summon Nature’s Ally V
+        - Summon Nature’s Ally V
+        - Summon Nature’s Ally V
+        - Summon Nature’s Ally V
       "6":
-        - Summon Nature's Ally VI
-        - Summon Nature's Ally VI
+        - Summon Nature’s Ally VI
+        - Summon Nature’s Ally VI
   special:
     feats:
       - [Natural Spell, human: 1, [allows casting in wild shape]]
@@ -172,7 +172,7 @@ character:
       - Wild Empathy +15
       - Woodland Stride
       - Trackless Step
-      - Resist Nature's Lure (+4 save vs. fey)
+      - Resist Nature’s Lure (+4 save vs. fey)
       - Wild Shape (4/day) — tiny, small, medium, large
       - Wild Shape (plants)
       - Venom Immunity (all poisons)
@@ -185,17 +185,17 @@ character:
   inventory:
     equipped:
       - [Wildling Clasp, 2, gear, 0.1 lbs, 359, [magic, throat-slot]]
-      - [Druid's Vestments, 1, gear, 0.1 lbs, 360, [magic, torso-slot]]
-      - [Wand of Tiger's Tooth (20 charges), 1, wand, 0.1 lbs, 361, [magic]]
-      - [Belt of Giant's Strength +4, 1, gear, 1 lb, 1155.2, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
-      - [Heward's Handy Haversack, 1, container, 5 lbs, 1405, [magic, other-slot]]
+      - [Druid’s Vestments, 1, gear, 0.1 lbs, 360, [magic, torso-slot]]
+      - [Wand of Tiger’s Tooth (20 charges), 1, wand, 0.1 lbs, 361, [magic]]
+      - [Belt of Giant’s Strength +4, 1, gear, 1 lb, 1155.2, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
+      - [Heward’s Handy Haversack, 1, container, 5 lbs, 1405, [magic, other-slot]]
     pack:
       - [Backpack, 2, container, 2 lbs, 1406]
       - ["Berry, cave", 50, supplies, 0.05 lbs, 1407]
       - [Tiger chow (per day), 6, supplies, 20 lbs, 1408]
   notes:
     point-buy: 28
-    quarterstaff-2: Contains mass Bull's Strength
+    quarterstaff-2: Contains mass Bull’s Strength
     natural-bond: No effect currently, should be replaced
     spell-focus: School not specified
     load-note: Str 8 light capacity is 26 lbs but total load is 42.5 lbs (medium). CSV shows speed 30 — animal companion likely carries the pack.

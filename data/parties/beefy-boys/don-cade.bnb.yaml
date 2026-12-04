@@ -145,7 +145,7 @@ character:
       - [Ring of Protection +2, 1, gear, 0.1 lbs, 82, deflection: 2, [magic, right-ring-slot]]
       - [Ring of Mind Shielding, 1, gear, 0.1 lbs, 83, [magic, left-ring-slot]]
       - [Wand Magic Missile 9th level (48/50 charges), 1, wand, 0.1 lbs, 84, [magic]]
-      - [Wand Bull's Strength 3rd level (50/50), 1, wand, 0.1 lbs, 85, [magic]]
+      - [Wand Bull’s Strength 3rd level (50/50), 1, wand, 0.1 lbs, 85, [magic]]
       - [Spell Component Pouch, 1, gear, 2 lbs, 86]
       - [Sling, 1, weapon, 0.1 lbs, 87, {damage: 1d3, crit: x2, range: 50ft}]
       - [Wand of Detect Secret Doors (30 charges), 1, wand, 0.1 lbs, 332, [magic]]
@@ -191,7 +191,7 @@ character:
       - [Diamond Dust (50 gp), 20, supplies, 0.1 lbs, 353]
       - ["Tuning Fork, Elysium", 1, gear, 0.1 lbs, 354]
       - [Pearls (100 gp), 12, supplies, 0.01 lbs, 1324]
-      - [Alchemist's Fire, 6, supplies, 1 lb, 1394]
+      - [Alchemist’s Fire, 6, supplies, 1 lb, 1394]
       - [Flame bullets (for sling), 1, ammo, 0.7 lbs, 1395]
       - [Lantern Bullseye, 1, gear, 3 lbs, 1396]
       - [Oil Smokeless 1 pint, 4, supplies, 1 lb, 1397]
@@ -240,7 +240,7 @@ character:
         - Blur
         - Invisibility
         - Invisibility
-        - Fox's Cunning
+        - Fox’s Cunning
         - See Invisibility
       "3":
         - Sound Lance
@@ -302,15 +302,15 @@ character:
         - Shield
         - Sleep
       "2":
-        - Bear's Endurance
+        - Bear’s Endurance
         - Blindness
         - Blur
-        - Bull's Strength
-        - Cat's Grace
+        - Bull’s Strength
+        - Cat’s Grace
         - Daze Monster
         - Deafness
-        - Eagle's Splendor
-        - Fox's Cunning
+        - Eagle’s Splendor
+        - Fox’s Cunning
         - Glitterdust
         - Invisibility
         - Mirror Image
@@ -348,7 +348,7 @@ character:
         - Stoneskin
         - Wall of Ice
       "5":
-        - Bigby's Interposing Hand
+        - Bigby’s Interposing Hand
         - Cone of Cold
         - Feeble Mind
         - Hold Monster

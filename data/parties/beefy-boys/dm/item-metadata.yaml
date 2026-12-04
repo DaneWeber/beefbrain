@@ -16,7 +16,7 @@ templates:
     auraStrength: none
     auraType: none
   monk-s-outfit:
-    description: Monk's Outfit
+    description: Monk’s Outfit
     marketValue: 5
     auraStrength: none
     auraType: none
@@ -32,7 +32,7 @@ templates:
     auraType: none
 items:
   '1':
-    description: Heward's Handy Haversack
+    description: Heward’s Handy Haversack
     marketValue: 2000
     auraStrength: moderate
     auraType: conjuration
@@ -172,7 +172,7 @@ items:
     origin: ''
     dmNotes: ''
   '21':
-    description: Filcher's Friend (+5 Sleight of Hand/metal)
+    description: Filcher’s Friend (+5 Sleight of Hand/metal)
     marketValue: 2500
     auraStrength: faint
     auraType: transmutation
@@ -591,7 +591,7 @@ items:
     origin: ''
     dmNotes: ''
   '85':
-    description: Wand Bull's Strength 3rd level (50/50)
+    description: Wand Bull’s Strength 3rd level (50/50)
     marketValue: 4500
     auraStrength: faint
     auraType: transmutation
@@ -647,7 +647,7 @@ items:
     origin: ''
     dmNotes: ''
   '93':
-    description: Heward's Handy Haversack
+    description: Heward’s Handy Haversack
     marketValue: 2000
     auraStrength: moderate
     auraType: conjuration
@@ -885,7 +885,7 @@ items:
     origin: ''
     dmNotes: ''
   '130':
-    description: Rogue's Vest
+    description: Rogue’s Vest
     marketValue: 0
     auraStrength: moderate
     auraType: transmutation
@@ -1137,7 +1137,7 @@ items:
     origin: ''
     dmNotes: ''
   '167':
-    description: Kit Healer's
+    description: Kit Healer’s
     marketValue: 50
     auraStrength: none
     auraType: none
@@ -1340,7 +1340,7 @@ items:
     origin: ''
     dmNotes: ''
   '197':
-    description: Traveler's Outfit
+    description: Traveler’s Outfit
     marketValue: 2
     auraStrength: none
     auraType: none
@@ -1788,21 +1788,21 @@ items:
     origin: ''
     dmNotes: ''
   '263':
-    description: Giant's sack
+    description: Giant’s sack
     marketValue: 0
     auraStrength: none
     auraType: universal
     origin: ''
     dmNotes: ''
   '264':
-    description: Giant's head
+    description: Giant’s head
     marketValue: 0
     auraStrength: none
     auraType: universal
     origin: ''
     dmNotes: ''
   '265':
-    description: Giant's heart
+    description: Giant’s heart
     marketValue: 0
     auraStrength: none
     auraType: universal
@@ -2061,7 +2061,7 @@ items:
     origin: Purchased from Ulthirmbor
     dmNotes: ''
   '303':
-    description: Traveler's Outfit
+    description: Traveler’s Outfit
     marketValue: 2
     auraStrength: none
     auraType: universal
@@ -2453,14 +2453,14 @@ items:
     origin: Purchased from Mercane
     dmNotes: One in hand, one on order from Mercane (2026-12-03).
   '360':
-    description: Druid's Vestments
+    description: Druid’s Vestments
     marketValue: 10000
     auraStrength: strong
     auraType: transmutation
     origin: Purchased from Mercane
     dmNotes: ''
   '361':
-    description: Wand of Tiger's Tooth (20 charges)
+    description: Wand of Tiger’s Tooth (20 charges)
     marketValue: 1800
     auraStrength: moderate
     auraType: transmutation
@@ -2796,7 +2796,7 @@ items:
     origin: Purchased from Ulthirmbor
     dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
   '1370':
-    description: Alchemist's Silence
+    description: Alchemist’s Silence
     marketValue: 350
     auraStrength: none
     auraType: none
@@ -2940,7 +2940,7 @@ items:
 
       The Alchemy DC to make alchemical sleep gas is 25.
   '1389':
-    description: Alchemist's Fire
+    description: Alchemist’s Fire
     marketValue: 20
     auraStrength: none
     auraType: none
@@ -2975,7 +2975,7 @@ items:
     origin: Purchased from Ulthirmbor
     dmNotes: ''
   '1394':
-    description: Alchemist's Fire
+    description: Alchemist’s Fire
     marketValue: 20
     auraStrength: none
     auraType: none
@@ -3052,7 +3052,7 @@ items:
     origin: Purchased from Ulthirmbor
     dmNotes: 'SRD: 5 sp, 1 lb per day.'
   '1405':
-    description: Heward's Handy Haversack
+    description: Heward’s Handy Haversack
     marketValue: 2000
     auraStrength: moderate
     auraType: conjuration

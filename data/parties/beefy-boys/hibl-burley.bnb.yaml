@@ -117,7 +117,7 @@ character:
       coins: [-2195 gp, 0.1 lbs, pack, {pp: 0, gp: -2195, sp: 0, cp: 0}, 0.02 lbs]
     equipped:
       - [Dagger, 1, weapon, 1 lb, 92, {damage: 1d4, crit: 19-20/x2}]
-      - [Heward's Handy Haversack, 1, container, 5 lbs, 93, [magic, other-slot]]
+      - [Heward’s Handy Haversack, 1, container, 5 lbs, 93, [magic, other-slot]]
       - [Robe of the Archmagi, 1, armor, 1 lb, 94, {ac: 5, sr: 18, saves-resistance: 4, spell-resistance: 2}, [magic, body-slot]]
       - [+2 Gloves of Dexterity, 1, gear, 0.1 lbs, 95, {}, [magic, hands-slot], [[abilities.dexterity, gloves-enhancement: 2]]]
       - [+3 Amulet of Natural Armor, 1, gear, 0.1 lbs, 96, natural: 3, [magic, throat-slot]]

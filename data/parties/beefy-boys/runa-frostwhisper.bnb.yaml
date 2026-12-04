@@ -148,7 +148,7 @@ character:
       - [Arrows, 19, ammo, 0.15 lbs, 300]
       - [Arrows Cold Iron, 17, ammo, 0.15 lbs, 301]
       - [Arrows Silvered, 17, ammo, 0.15 lbs, 302]
-      - [Traveler's Outfit, 1, clothing, 5 lbs, 303]
+      - [Traveler’s Outfit, 1, clothing, 5 lbs, 303]
       - [Wand of Cure Light Wounds (50 charges), 1, magic-wand, 0.1 lbs, 304]
     pack:
       - [Cold Weather Outfit, 1, clothing, 7 lbs, 305]

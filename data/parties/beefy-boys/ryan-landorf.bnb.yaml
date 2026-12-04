@@ -147,7 +147,7 @@ character:
       - [Life Saver, 1, supplies, 0.1 lbs, 222]
       - [Vigor, 5, potion, 0.1 lbs, 223]
       - [Ornate Iron Key, 1, gear, 0.25 lbs, 224]
-      - [Belt of Giant's Strength +4, 1, gear, 1 lb, 1155.4, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
+      - [Belt of Giant’s Strength +4, 1, gear, 1 lb, 1155.4, {}, [magic, waist-slot], [[abilities.strength, belt-enhancement: 4]]]
       - [Bastard Sword +2 Shocking Burst, 1, weapon, 6 lbs, 355, {damage: 1d10, crit: 19-20/x2, enhancement: 2, shocking-burst: +1d6 electricity (+1d10 on crit)}, [magic]]
     pack:
       - [Backpack, 1, container, 2 lbs, 226]

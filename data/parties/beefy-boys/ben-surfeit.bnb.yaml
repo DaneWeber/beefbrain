@@ -155,7 +155,7 @@ character:
     bandoliers:
       - [Bandolier (8 items), 2, container, 0.5 lbs, 1390]
       - [Alchemical Sleep Gas, 2, ammo, 0.1 lbs, 1388, {damage: Fort DC 15 or sleep 1 round followed by another save or 1d4 minutes, range: 10ft}]
-      - [Alchemist's Fire, 6, ammo, 1 lb, 1389]
+      - [Alchemist’s Fire, 6, ammo, 1 lb, 1389]
     sack:
       - [Sack, 1, container, 0.5 lb, 1425]
       - [Belt with gold and gem buckle, 1, gear, 1 lbs, 1059]
