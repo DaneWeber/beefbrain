@@ -1,4 +1,4 @@
-nextId: 1423
+nextId: 1425
 templates:
   smokestick:
     description: Smokestick
@@ -20,6 +20,11 @@ templates:
     marketValue: 5
     auraStrength: none
     auraType: none
+  potion-of-cure-light-wounds-1d8-1:
+    description: Potion of Cure Light Wounds (1d8+1)
+    marketValue: 50
+    auraStrength: faint
+    auraType: conjuration
 items:
   '1':
     description: Heward's Handy Haversack
@@ -292,7 +297,7 @@ items:
     marketValue: 0.02
     auraStrength: none
     auraType: none
-    origin: ''
+    origin: original gear
     dmNotes: ''
   '41':
     template: smokestick
@@ -374,42 +379,39 @@ items:
     origin: ''
     dmNotes: ''
   '54':
-    description: Potion Barkskin
+    description: Potion of Barkskin +2 (natural armor for 30 min)
     marketValue: 300
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '55':
-    description: Potion Fly
+    description: Potion of Fly (5 minutes at 60 ft speed)
     marketValue: 750
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '56':
-    description: Potion Blur
+    description: Potion of Blur (3 min)
     marketValue: 300
     auraStrength: faint
     auraType: illusion
     origin: ''
     dmNotes: ''
   '57':
-    description: Potion Cure Light Wounds 1d8+1
-    marketValue: 50
-    auraStrength: faint
-    auraType: conjuration
+    template: potion-of-cure-light-wounds-1d8-1
     origin: ''
     dmNotes: ''
   '58':
-    description: Potion Reduce Person
+    description: Potion of Reduce Person (1 min)
     marketValue: 250
     auraStrength: faint
     auraType: transmutation
     origin: ''
     dmNotes: ''
   '59':
-    description: diamond for resurrection
+    description: diamond (for resurrection)
     marketValue: 10000
     auraStrength: none
     auraType: none
@@ -2432,7 +2434,7 @@ items:
     origin: Purchased from Mercane
     dmNotes: ''
   '358':
-    description: Ring Gates (pair)
+    description: Ring Gates (pair with holsters)
     marketValue: 40000
     auraStrength: overwhelming
     auraType: conjuration
@@ -2498,7 +2500,7 @@ items:
     description: Belt with gold and gem buckle
     marketValue: 1400
     auraStrength: none
-    auraType: universal
+    auraType: none
     origin: Giants' Lodge
     dmNotes: ''
   '1073':
@@ -2550,6 +2552,20 @@ items:
     auraType: abjuration
     origin: Frost Giant Sorceress
     dmNotes: Loot serial 1171 (was ID 97). Assumed to be the ring already on the sheet; Sheet7 gives Burley one +2 ring.
+  '1179':
+    description: Potion of Cure Serious Wounds (3d8+5)
+    marketValue: 750
+    auraStrength: none
+    auraType: conjuration
+    origin: Frost Giant Sorceress
+    dmNotes: ''
+  '1182':
+    description: Potion of Bull’s Strength +4 (3 min)
+    marketValue: 300
+    auraStrength: faint
+    auraType: transmutation
+    origin: Frost Giant Sorceress
+    dmNotes: ''
   '1191':
     description: Vellum map with notes on route through tunnels
     marketValue: 0
@@ -2906,7 +2922,18 @@ items:
     auraStrength: none
     auraType: none
     origin: Purchased from Ulthirmbor
-    dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+    dmNotes: |-
+      Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
+
+      This liquid evaporates quickly when exposed to air, creating a temporary, mildly toxic cloud that puts living creatures to sleep. You can throw a flask of sleep gas as a grenade-like weapon. It has a range increment of 10 feet.
+
+      On a direct hit (splashes have no effect because the gas dissipates instantly), a living target must succeed on a Fortitude save (DC 15) or fall asleep for 1 round. After 1 round, the target must make another Fortitude save (DC 15) or sleep 1d4 additional minutes. The sleep gas affects creatures that are immune to magical sleep effects but not creatures that are immune to poison. Spells and effects that cancel or counter poisons (such as neutralize poison) are effective against the gas.
+
+      The gas affects only one creature of Small or larger size. The gas affects all creatures of Tiny or smaller size in the 5-foot square where it strikes.
+
+      Note: A sleeping creature is helpless. Slapping or wounding awakens the creature, but normal noise does not. Awakening the creature is a standard action.
+
+      The Alchemy DC to make alchemical sleep gas is 25.
   '1389':
     description: Alchemist's Fire
     marketValue: 20
@@ -2922,7 +2949,7 @@ items:
     origin: Purchased from Ulthirmbor
     dmNotes: Published alchemy item (not SRD); price and weight from the Ulthirmbor list.
   '1391':
-    description: Oil Smokeless 1 pint (5 gal. barrel)
+    description: Oil Smokeless (5 gal. barrel; 40 pints)
     marketValue: 0.1
     auraStrength: none
     auraType: none

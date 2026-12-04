@@ -3,15 +3,42 @@ import { copyFile, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 async function openInventoryTab(page: Page, party: string) {
-	await page.goto(`/parties/${party}/dm`);
-	const inventoryTab = page.getByRole('button', { name: 'Inventory' });
-
-	// The tab is driven by client state, so wait for hydration to pick up the click.
-	await expect(async () => {
-		await inventoryTab.click();
-		await expect(page.locator('.inventory-table')).toBeVisible({ timeout: 1_000 });
-	}).toPass();
+	// Wait for the network to settle so the page has hydrated before tests interact with it.
+	await page.goto(`/parties/${party}/dm/inventory`, { waitUntil: 'networkidle' });
+	await expect(page.locator('.inventory-table')).toBeVisible();
 }
+
+test('reaches the inventory from the DM View tabs', async ({ page }) => {
+	await page.goto('/parties/beefy-boys/dm');
+	await page.getByRole('link', { name: 'Inventory' }).click();
+
+	await expect(page).toHaveURL('/parties/beefy-boys/dm/inventory');
+	await expect(page.locator('.inventory-table')).toBeVisible();
+});
+
+test('keeps inventory filters across a refresh', async ({ page }) => {
+	await openInventoryTab(page, 'beefy-boys');
+
+	const [pcFilter, , categoryFilter] = await page.locator('.filter-select').all();
+	await pcFilter.selectOption('Landorf');
+	await expect(page).toHaveURL('/parties/beefy-boys/dm/inventory?pc=Landorf');
+	const category = (await page
+		.locator('.inventory-table tbody .category-cell')
+		.first()
+		.textContent())!;
+	await categoryFilter.selectOption(category);
+	await expect(page).toHaveURL(
+		`/parties/beefy-boys/dm/inventory?${new URLSearchParams({ pc: 'Landorf', category })}`
+	);
+
+	await page.reload();
+
+	await expect(pcFilter).toHaveValue('Landorf');
+	await expect(categoryFilter).toHaveValue(category);
+	const pcCells = page.locator('.inventory-table tbody .pc-cell');
+	await expect(pcCells.first()).toBeVisible();
+	for (const text of await pcCells.allTextContents()) expect(text.trim()).toBe('Landorf');
+});
 
 test('enriches the DM inventory from the party-scoped metadata file', async ({ page }) => {
 	await openInventoryTab(page, 'beefy-boys');

@@ -2,7 +2,9 @@
 	import { tick, untrack } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { base } from '$app/paths';
-	import { invalidateAll } from '$app/navigation';
+	import { building } from '$app/environment';
+	import { invalidateAll, replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { downloadInventoryCSV } from '$lib/csvExport';
 	import {
 		formatMissingItemIdWarning,
@@ -170,10 +172,36 @@
 
 	let sortField: SortField = $state('itemId');
 	let sortOrder: SortOrder = $state('asc');
-	let filterCategory = $state('');
-	let filterPC = $state('');
-	let filterLocation = $state('');
-	let searchText = $state('');
+	// Filters live in the query string so a refresh keeps them. Prerendered pages
+	// have no query string to read (and SvelteKit forbids reading it while building).
+	const filterParams = {
+		pc: 'pc',
+		location: 'location',
+		category: 'category',
+		search: 'q'
+	} as const;
+	const initialParams = building ? new URLSearchParams() : page.url.searchParams;
+	let filterCategory = $state(initialParams.get(filterParams.category) ?? '');
+	let filterPC = $state(initialParams.get(filterParams.pc) ?? '');
+	let filterLocation = $state(initialParams.get(filterParams.location) ?? '');
+	let searchText = $state(initialParams.get(filterParams.search) ?? '');
+
+	$effect(() => {
+		const values: Record<string, string> = {
+			[filterParams.pc]: filterPC,
+			[filterParams.location]: filterLocation,
+			[filterParams.category]: filterCategory,
+			[filterParams.search]: searchText
+		};
+		untrack(() => {
+			const url = new URL(page.url);
+			for (const [param, value] of Object.entries(values)) {
+				if (value) url.searchParams.set(param, value);
+				else url.searchParams.delete(param);
+			}
+			if (url.search !== page.url.search) replaceState(url, page.state);
+		});
+	});
 
 	const missingItemIds = $derived(getMissingItemIds(items));
 
